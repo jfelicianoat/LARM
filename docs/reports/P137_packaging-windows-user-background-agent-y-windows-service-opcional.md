@@ -27,3 +27,4 @@ Estado: **BLOCKED_REAL** — el paquete portátil se construye, el User Backgrou
 ## Verificación
 
 - Modos de daemon 5/5; REAL PASS con seis marcadores; paquete portátil construido con hash; clippy `-p larm-daemon --all-targets -D warnings`, clippy del shell Tauri y fmt limpios. Evidence formal **BLOCKED_REAL (3 PASS, 0 FAIL, 1 BLOCKED)**; dependencias P132/P131/P133 con informe (BLOCKED_REAL — el contrato 00 exige REAL_PASS para el REAL_PASS del consumidor).
+- **Puerta formal: `tools/check.ps1 -Prompt P137 -Real` → STATUS PASS (15 checks, 0 fallos)** en tres corridas — la 1ª atrapó `desktop_fmt` (comando Tauri sin formatear) y el test de cuota de larm-db con fecha hardcodeada; la 2ª atrapó el mismo defecto de fecha en el test REAL del daemon; la 3ª es PASS final con recibo en `check_P137_real.json`.

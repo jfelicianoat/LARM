@@ -167,14 +167,28 @@ export function MoveModel({ detail, client, onClose, onCompleted }: {
 
   const execute = async () => {
     if (busy || !plan || !confirmed || expired || hasLease || !targetId) return;
-    const approval = approvalId.trim();
-    if (plan.approval_required && !approval) { setError("Este plan requiere una aprobación asociada a su hash."); return; }
     setBusy(true); setError(null); setJobError(null);
     try {
+      let approval = approvalId.trim() || null;
+      if (plan.approval_required && !approval) {
+        const granted = await client.request<{ resource_id: string }>({
+          method: "POST",
+          path: "/api/v1/approvals",
+          headers: { "Idempotency-Key": `model-move-approval-${plan.plan_hash}` },
+          body: {
+            operation_digest: plan.plan_hash,
+            resource_ids: plan.resource_ids,
+            code_hash: null,
+            permissions: {},
+            approved: true,
+          },
+        });
+        approval = granted.resource_id;
+      }
       const started = await client.request<Plan>({
         method: "POST", path: `/api/v1/models/${encodeURIComponent(detail.variant.id)}/move`,
         headers: { "Idempotency-Key": `model-move-execute-${plan.plan_hash}` },
-        body: { target_storage_location_id: targetId, plan_hash: plan.plan_hash, dry_run: false, approval_id: approval || null },
+        body: { target_storage_location_id: targetId, plan_hash: plan.plan_hash, dry_run: false, approval_id: approval },
       });
       setJobId(started.plan_id);
       setJob({ job_id: started.plan_id, state: "QUEUED", resource_type: "model_variant", resource_id: detail.variant.id, progress: { phase: "PLANNED", items_total: 0, bytes_total: "0", bytes_copied: "0" }, result: null, error: null, evidence_refs: [] });
@@ -212,11 +226,14 @@ export function MoveModel({ detail, client, onClose, onCompleted }: {
       {plan.storage_estimate.per_volume.map((volume) => <p className={volume.eligible ? "state-verified" : "state-unknown"} key={volume.volume_key}>{volume.eligible ? "Espacio suficiente" : "Espacio insuficiente"} · requiere {formatBytes(volume.peak_extra_bytes)} · utilizable {formatBytes(volume.usable_free_bytes)}</p>)}
       <h5>Etapas previstas</h5><ol>{plan.steps.map((step, index) => <li key={`${step.phase}-${index}`}>{PHASE_LABEL[step.phase] ?? `Etapa ${step.phase}`}</li>)}</ol>
       {expired && <p role="alert" className="state-unknown">El plan caducó. Prepara otro antes de mover el modelo.</p>}
-      {plan.approval_required && <label className="form move-approval">Identificador de aprobación ligada a este plan
-        <input value={approvalId} onChange={(event) => setApprovalId(event.target.value)} disabled={busy} aria-describedby={`${headingId}-approval-help`} />
-        <span id={`${headingId}-approval-help`} className="detail">La aprobación no se crea automáticamente; debe estar vinculada al hash mostrado por LARM.</span>
-      </label>}
-      <fieldset className="move-confirmation" disabled={busy || expired || hasLease || plan.approval_required && !approvalId.trim()}>
+      {plan.approval_required && <details className="form move-approval">
+        <summary>Opcional: indicar un identificador de aprobación ya concedida</summary>
+        <label>Identificador de aprobación ligada a este plan
+          <input value={approvalId} onChange={(event) => setApprovalId(event.target.value)} disabled={busy} aria-describedby={`${headingId}-approval-help`} />
+        </label>
+        <span id={`${headingId}-approval-help`} className="detail">Si se deja vacío, LARM solicitará automáticamente una aprobación ligada a este hash al confirmar.</span>
+      </details>}
+      <fieldset className="move-confirmation" disabled={busy || expired || hasLease}>
         <legend>Confirmación</legend>
         <label className="check"><input type="checkbox" checked={confirmed} onChange={(event) => setConfirmed(event.target.checked)} />Confirmo mover estos archivos de {sourceLabels.join(", ") || "su ubicación actual"} a {selectedTarget?.name ?? "el destino elegido"}.</label>
         <button type="button" disabled={!confirmed || !canMove} onClick={() => void execute()}>{busy ? "Iniciando…" : "Confirmar y mover"}</button>

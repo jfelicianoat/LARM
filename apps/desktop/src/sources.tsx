@@ -261,7 +261,7 @@ function SourceForm({ initial, connectors, editing, onSave, onCancel }: {
     <select id={field("auth")} value={draft.auth_mode} onChange={(e) => setDraft({ ...draft, auth_mode: e.target.value as AuthMode })} disabled={busy} aria-describedby={field("auth-help")}>
       {Object.entries(AUTH).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
     </select>
-    <p id={field("auth-help")} className="detail">{draft.account_id ? "Se conservará la cuenta asociada a esta fuente." : "Este formulario guarda la configuración. La vinculación de cuentas todavía no está disponible."}</p>
+    <p id={field("auth-help")} className="detail">{draft.account_id ? "Se conservará la cuenta asociada a esta fuente." : "Este formulario guarda la configuración. Tras guardar, puedes crear y vincular cuentas o credenciales desde el panel de cuentas en esta misma pantalla."}</p>
     <label htmlFor={field("priority")}>Prioridad (mayor = preferida)</label>
     <input id={field("priority")} inputMode="numeric" value={priority} onChange={(e) => setPriority(e.target.value)} disabled={busy} />
     <label className="check"><input type="checkbox" checked={draft.enabled} disabled={busy || (!selected?.qualified && !draft.enabled)} aria-describedby={field("enable-help")} onChange={(e) => setDraft({ ...draft, enabled: e.target.checked })} />Activar fuente</label>

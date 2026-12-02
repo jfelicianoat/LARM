@@ -1,0 +1,61 @@
+{
+  "prompt_id": "P094",
+  "status": "BLOCKED_REAL",
+  "host_id": "A9_Mega (Windows-11-10.0.26200-SP0)",
+  "environment_lock_hash": "73a9a32c864be998438fd047e13731e5a4b4595c4b799182e99e1f6fe4cbcd58",
+  "inputs_hash": "65ca6b09b289b648e2f42e32bd0b611bc2abd26bc058f0b29e46b155af8fd603",
+  "changed_files": [
+    "crates/larm-transform/src/gguf.rs",
+    "crates/larm-transform/src/lib.rs",
+    "docs/implementation/STATE.md",
+    "docs/reports/P094_pipeline-gguf-conversion-y-cuantizacion.evidence.json",
+    "docs/reports/P094_pipeline-gguf-conversion-y-cuantizacion.md",
+    "docs/reports/P094_runs/real-pipeline.json",
+    "docs/reports/P094_runs/supported-archs.json",
+    "tools/p094_evidence.py",
+    "tools/p094_pipeline.py",
+    "tools/p094_probe_archs.py"
+  ],
+  "tests": [
+    {
+      "id": "P094-CONTRACT-plan-gguf",
+      "kind": "CONTRACT",
+      "command": "cargo test -p larm-transform --lib gguf",
+      "fixture_hashes": [],
+      "expected": "plan determinista del pipeline: arch contra la lista sondeada de la versión pinned (conversion_arch_unsupported), config.json+tokenizer+shards exigidos (conversion_file_missing), multi-shard en orden con shard ausente fallando cerrado, cuantización separada y trazable (quantize_input_missing), política DeleteAfterVerify del intermedio",
+      "observed": "exit=0; Finished `test` profile [unoptimized + debuginfo] target(s) in 0.24s | Running unittests src\\lib.rs (target\\debug\\deps\\larm_transform-c9063bc4851b6bfd.exe)",
+      "result": "PASS",
+      "evidence_paths": [
+        "docs/reports/P094_runs/P094-CONTRACT-plan-gguf.log#sha256=66479dba7e5d49324b09d288de840d356d1a2aadc26618097cc22588d3906264"
+      ]
+    },
+    {
+      "id": "P094-REAL-pipeline-pc-ia",
+      "kind": "REAL",
+      "command": "C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\.venv-tools\\Scripts\\python.exe -X utf8 tools/p094_pipeline.py",
+      "fixture_hashes": [],
+      "expected": "REAL sobre el PC IA con la versión pinned de llama.cpp (b79696f): sondeo de arquitecturas soportadas (312 text + 93 mmproj), plan de ficheros del fixture HF (tiny-random-LlamaForCausalLM), conversión REAL a GGUF f16 intermedio (2.1M, 21 tensores), cuantización separada Q4_K_M con llama-quantize.exe (15.98 BPW), validación de metadata GGUF con el lector propio del adaptador (36 claves, arch llama en ambos) y smoke de carga con llama-cli (8 tokens generados)",
+      "observed": "exit=0; == cuantización separada (Q4_K_M) | == validación de metadata GGUF (lector P061) | == smoke de carga con llama-cli | PASS: pipeline completo; transcripción en C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\docs\\reports\\P094_runs\\real-pipeline.json",
+      "result": "PASS",
+      "evidence_paths": [
+        "docs/reports/P094_runs/P094-REAL-pipeline-pc-ia.log#sha256=b571ee29b5cb06bf500a0cb0a848e36642b188dd3e6fd75d7f88c8c8be2d89da"
+      ]
+    },
+    {
+      "id": "P094-REAL-multishard-y-promotion",
+      "kind": "REAL",
+      "command": "conversión real multi-shard con un modelo grande real y el paso de promotion tras verify+smoke",
+      "fixture_hashes": [],
+      "expected": "un modelo real multi-shard (varios GB) convertido y cuantizado, y la promoción del GGUF verificado dentro del ciclo de vida de artefactos",
+      "observed": "NO EJECUTADA: el plan multi-shard está probado en el CONTRACT (shard ausente falla cerrado); una conversión multi-shard real exige un modelo de varios GB y la promotion queda ligada al ciclo de vida de artefactos (P017/P042) en BLOCKED_REAL",
+      "result": "BLOCKED",
+      "evidence_paths": []
+    }
+  ],
+  "blockers": [
+    "conversión multi-shard real con un modelo grande y promotion tras verify+smoke: exige un modelo de varios GB y el ciclo de vida de artefactos (P017/P042) en BLOCKED_REAL",
+    "dependencia P060 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P093 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)"
+  ],
+  "generated_at": "2026-11-17T18:42:00.540Z"
+}

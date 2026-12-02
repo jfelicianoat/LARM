@@ -1,7 +1,7 @@
 {
     "prompt":  "P052",
     "real":  true,
-    "status":  "FAIL",
+    "status":  "PASS",
     "checks":  [
                    {
                        "check":  "cargo_fmt",
@@ -11,27 +11,32 @@
                    {
                        "check":  "cargo_clippy",
                        "result":  "PASS",
-                       "detail":  "exit=0 warning: `larm-db` (example \"guard_worker\") generated 1 warning | warning: `larm-db` (test \"security\") generated 1 warning | warning: `larm-adapter-host` (test \"conformance_profiles\") generated 1 warning | warning: `larm-db` (test \"conformance_profiles\") generated 1 warning |     Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.80s"
+                       "detail":  "exit=0     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.68s"
                    },
                    {
                        "check":  "test_fixtures",
                        "result":  "PASS",
-                       "detail":  "exit=0 warning: `larm-adapter-host` (example \"fake_runtime_worker\") generated 1 warning | warning: `larm-adapter-sdk` (bin \"larm-generic-adapter\") generated 1 warning | warning: `larm-adapter-sdk` (bin \"larm-reference-runtime\") generated 1 warning | warning: `larm-adapter-host` (example \"conformance_host\") generated 1 warning |     Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.81s"
+                       "detail":  "exit=0     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.55s"
                    },
                    {
                        "check":  "cargo_test",
-                       "result":  "FAIL",
-                       "detail":  "exit=101     health_degradado_caido_y_parada_http |  | test result: FAILED. 4 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 53.92s |  | error: test failed, to rerun pass `-p larm-adapter-host --test declarative`"
+                       "result":  "PASS",
+                       "detail":  "exit=0  | running 0 tests |  | test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s | "
                    },
                    {
                        "check":  "architecture",
                        "result":  "PASS",
-                       "detail":  "exit=0   \"status\": \"PASS\", |   \"workspace\": \"C:\\\\Procesos\\\\Local AI Runtime Manager � LARM\\\\larm\\\\apps\\\\desktop\\\\src-tauri\", |   \"crates_checked\": 1, |   \"failures\": [] | }"
+                       "detail":  "exit=0   \"status\": \"PASS\", |   \"workspace\": \"C:\\\\Procesos\\\\Local AI Runtime Manager — LARM\\\\larm\\\\apps\\\\desktop\\\\src-tauri\", |   \"crates_checked\": 1, |   \"failures\": [] | }"
                    },
                    {
                        "check":  "package_copy",
-                       "result":  "FAIL",
-                       "detail":  "exit=1 FAIL copia modificada respecto al paquete: docs/contracts/adapter-methods.json | FAIL copia modificada respecto al paquete: docs/contracts/api-operations.json | FAIL copia modificada respecto al paquete: docs/contracts/schemas/larm.schema.json"
+                       "result":  "PASS",
+                       "detail":  "exit=0 PASS 82 copias idénticas al paquete 3.16.0"
+                   },
+                   {
+                       "check":  "python_tests",
+                       "result":  "PASS",
+                       "detail":  "exit=0 ---------------------------------------------------------------------- | Ran 2 tests in 37.694s | System.Management.Automation.RemoteException | OK | PASS: 26 suites"
                    },
                    {
                        "check":  "desktop_fmt",
@@ -41,7 +46,7 @@
                    {
                        "check":  "desktop_clippy",
                        "result":  "PASS",
-                       "detail":  "exit=0 warning: hard linking files in the incremental compilation cache failed. copying files instead. consider moving the cache directory to a file system which supports hard linking in session dir `\\\\?\\C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\apps\\desktop\\src-tauri\\target\\debug\\incremental\\build_script_build-2wvf0lsc4qz6d\\s-hnf5maq8hf-0qo4eij-working` | System.Management.Automation.RemoteException | warning: `larm-desktop` (build script) generated 1 warning |     Finished `dev` profile [unoptimized + debuginfo] target(s) in 6.69s"
+                       "detail":  "exit=0     Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.39s"
                    },
                    {
                        "check":  "desktop_test",
@@ -49,60 +54,105 @@
                        "detail":  "exit=0  | running 0 tests |  | test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s | "
                    },
                    {
+                       "check":  "npm_lint",
+                       "result":  "PASS",
+                       "detail":  "exit=0 "
+                   },
+                   {
+                       "check":  "npm_typecheck",
+                       "result":  "PASS",
+                       "detail":  "exit=0 "
+                   },
+                   {
+                       "check":  "npm_test",
+                       "result":  "PASS",
+                       "detail":  "exit=0 \u001b[2m   Duration \u001b[22m 45.02s\u001b[2m (tests 47%, environment 44%, import 8%, transform 1%)\u001b[22m |  | \u001b[2m    Isolate \u001b[22m \u001b[33m23 workers spawned\u001b[39m\u001b[2m · ~896ms startup each (spawn + environment, per file)\u001b[22m | \u001b[2m            \u001b[22m \u001b[2mat least ~19.71s faster with \u001b[22m\u001b[33misolate: false\u001b[39m\u001b[2m — reuses workers across files instead of one per file\u001b[22m | "
+                   },
+                   {
+                       "check":  "npm_build",
+                       "result":  "PASS",
+                       "detail":  "exit=0 \u001b[33m[plugin builtin:vite-reporter]  | (!) Some chunks are larger than 500 kB after minification. Consider: | - Using dynamic import() to code-split the application | - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting | - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\u001b[39m"
+                   },
+                   {
                        "check":  "P052_evidence",
                        "result":  "PASS",
-                       "detail":  "exit=0    BLOQUEO  El contrato del tamaño por artefacto aún no transporta intervalos ni evidencia de tamaño; el código conserva ambos límites internamente, pendiente de representación contractual. |    BLOQUEO  dependencia P015 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS) |    BLOQUEO  dependencia P043 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS) |    BLOQUEO  dependencia P051 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS) |    BLOQUEO  dependencia P041 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)"
+                       "detail":  "exit=0    BLOQUEO  Falta la prueba Windows con variantes, destinos y reservas físicas y la transferencia end-to-end desde fuentes cualificadas; los tests actuales verifican selección, autorización simulada, fallback, persistencia y recorrido con fixtures, mientras la admisión real permanece cerrada. |    BLOQUEO  dependencia P015 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS) |    BLOQUEO  dependencia P043 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS) |    BLOQUEO  dependencia P051 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS) |    BLOQUEO  dependencia P041 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)"
                    }
                ],
     "transcripts":  {
                         "cargo_fmt":  {
-                                          "path":  "docs/reports/check_runs/20261022T1909544048781Z/cargo_fmt.log",
+                                          "path":  "docs/reports/check_runs/20261123T1300196922906Z/cargo_fmt.log",
                                           "sha256":  "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
                                           "exit_code":  0
                                       },
                         "cargo_clippy":  {
-                                             "path":  "docs/reports/check_runs/20261022T1909544048781Z/cargo_clippy.log",
-                                             "sha256":  "239b52031be1d09b993cdcff36385f4d7b4318132e8a73b126520187c54dec60",
+                                             "path":  "docs/reports/check_runs/20261123T1300196922906Z/cargo_clippy.log",
+                                             "sha256":  "9813e6e83bbcdf26d9f15a132e8ff12b5366aafb63c827f34f24e2df0250e690",
                                              "exit_code":  0
                                          },
                         "test_fixtures":  {
-                                              "path":  "docs/reports/check_runs/20261022T1909544048781Z/test_fixtures.log",
-                                              "sha256":  "577a20b9e233d127f149855478cce49b0cfa2e07066965b04dd2a5d7b44aae3d",
+                                              "path":  "docs/reports/check_runs/20261123T1300196922906Z/test_fixtures.log",
+                                              "sha256":  "d29f37cc163aa4edbc4b06171384570a2e11ff6fa2508c9ce9aecc95cbe5217d",
                                               "exit_code":  0
                                           },
                         "cargo_test":  {
-                                           "path":  "docs/reports/check_runs/20261022T1909544048781Z/cargo_test.log",
-                                           "sha256":  "12b29e0f838db2607f2c4eee480c01a533a45ae87a03c5f6f4854e350f240705",
-                                           "exit_code":  101
+                                           "path":  "docs/reports/check_runs/20261123T1300196922906Z/cargo_test.log",
+                                           "sha256":  "ad814d81a0a6fe0809e808f964ce8c167e5dbb0977a3f542237fad351c0505ed",
+                                           "exit_code":  0
                                        },
                         "architecture":  {
-                                             "path":  "docs/reports/check_runs/20261022T1909544048781Z/architecture.log",
-                                             "sha256":  "9532dd5f24d2c8c4a6048eb5f9f376777c94db379b8d41194a57c46d93b13e89",
+                                             "path":  "docs/reports/check_runs/20261123T1300196922906Z/architecture.log",
+                                             "sha256":  "dd93c8d3783a8733bc80a19be08a4f0cad476257824eaca02ed24a8fa9129d9d",
                                              "exit_code":  0
                                          },
                         "package_copy":  {
-                                             "path":  "docs/reports/check_runs/20261022T1909544048781Z/package_copy.log",
-                                             "sha256":  "7d6bba720dd659e6c63244c17429971ce9ace3a71d5dbf3d9f17f5c752ec5d85",
-                                             "exit_code":  1
+                                             "path":  "docs/reports/check_runs/20261123T1300196922906Z/package_copy.log",
+                                             "sha256":  "54f6455ba0c0dce5ad5b4de9a4999887d949fdc9ae71cd23572c1427177d63d8",
+                                             "exit_code":  0
+                                         },
+                        "python_tests":  {
+                                             "path":  "docs/reports/check_runs/20261123T1300196922906Z/python_tests.log",
+                                             "sha256":  "af6f9f169d7a50e8758e032d222bcc0134baef87278221bd14f10c7b25d66945",
+                                             "exit_code":  0
                                          },
                         "desktop_fmt":  {
-                                            "path":  "docs/reports/check_runs/20261022T1909544048781Z/desktop_fmt.log",
+                                            "path":  "docs/reports/check_runs/20261123T1300196922906Z/desktop_fmt.log",
                                             "sha256":  "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
                                             "exit_code":  0
                                         },
                         "desktop_clippy":  {
-                                               "path":  "docs/reports/check_runs/20261022T1909544048781Z/desktop_clippy.log",
-                                               "sha256":  "b4bf1ed419e26d0b4d162460d8b1f3ed9f2d57d6c71fae1f8887301d5dac805c",
+                                               "path":  "docs/reports/check_runs/20261123T1300196922906Z/desktop_clippy.log",
+                                               "sha256":  "29bbbe9848faa8c6ee6b0f1baa3106de691b7dd15ef648d75393777f2af4cd02",
                                                "exit_code":  0
                                            },
                         "desktop_test":  {
-                                             "path":  "docs/reports/check_runs/20261022T1909544048781Z/desktop_test.log",
-                                             "sha256":  "e999fba8b375d7756a68b4c6674d17a5e878dd8d1a6fe5cfe6c578b1f2bf525c",
+                                             "path":  "docs/reports/check_runs/20261123T1300196922906Z/desktop_test.log",
+                                             "sha256":  "e2401ccb7bc1f059c6c1c4c759c573d06e7b29fb0a05f714fdee03be8fffe9eb",
                                              "exit_code":  0
                                          },
+                        "npm_lint":  {
+                                         "path":  "docs/reports/check_runs/20261123T1300196922906Z/npm_lint.log",
+                                         "sha256":  "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                                         "exit_code":  0
+                                     },
+                        "npm_typecheck":  {
+                                              "path":  "docs/reports/check_runs/20261123T1300196922906Z/npm_typecheck.log",
+                                              "sha256":  "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                                              "exit_code":  0
+                                          },
+                        "npm_test":  {
+                                         "path":  "docs/reports/check_runs/20261123T1300196922906Z/npm_test.log",
+                                         "sha256":  "6862026db659356a0c4264d662121f5c5285f8effe56280127acd5c4d4ca5e92",
+                                         "exit_code":  0
+                                     },
+                        "npm_build":  {
+                                          "path":  "docs/reports/check_runs/20261123T1300196922906Z/npm_build.log",
+                                          "sha256":  "3ddcf3803cd51b78b250fe7233ea28a3bb4baafe73a13e649d46466b3c5522ee",
+                                          "exit_code":  0
+                                      },
                         "P052_evidence":  {
-                                              "path":  "docs/reports/check_runs/20261022T1909544048781Z/P052_evidence.log",
-                                              "sha256":  "3054d80e341a8fe7a15bf67d6af36c233e7b0558e8236e22156d6fe25a9c7bba",
+                                              "path":  "docs/reports/check_runs/20261123T1300196922906Z/P052_evidence.log",
+                                              "sha256":  "0962e25a0e543956624782d4162023cc5dd7cabfdcda42fb060a4354b6a18d82",
                                               "exit_code":  0
                                           }
                     }

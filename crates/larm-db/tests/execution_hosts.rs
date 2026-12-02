@@ -77,7 +77,13 @@ async fn roundtrip_conserva_todos_los_campos_del_dto() {
     let container = host(ExecutionHostKind::Container);
     repo.record(&container, &ctx()).await.unwrap();
     let stored = repo.find(&container.id).await.unwrap().unwrap();
-    assert_eq!(stored, container);
+    // Los timestamps los estampa el repo al escribir: un tick del reloj entre
+    // el fixture y la escritura es legítimo, así que el roundtrip compara
+    // todos los campos semánticos con los tiempos del registro almacenado.
+    let mut expected = container;
+    expected.created_at = stored.created_at.clone();
+    expected.updated_at = stored.updated_at.clone();
+    assert_eq!(stored, expected);
 }
 
 #[tokio::test]

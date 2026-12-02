@@ -518,6 +518,7 @@ fn retry_identity(error: &LarmError) -> bool {
             | "canonical_model_exists"
             | "distribution_exists"
             | "revision_exists"
+            | "source_catalog_distribution_identity_conflict"
             | "variant_exists"
     )
 }

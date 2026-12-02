@@ -1,0 +1,51 @@
+{
+  "prompt_id": "P063",
+  "status": "BLOCKED_REAL",
+  "host_id": "A9_Mega (Windows-11-10.0.26200-SP0)",
+  "environment_lock_hash": "73a9a32c864be998438fd047e13731e5a4b4595c4b799182e99e1f6fe4cbcd58",
+  "inputs_hash": "1d950619376b39ba2faa168e6db18602527a0237a46e1f6705838055e58770e6",
+  "changed_files": [
+    "adapters/runtime/onnxruntime-genai/.python",
+    "adapters/runtime/onnxruntime-genai/core.py",
+    "adapters/runtime/onnxruntime-genai/tests/test_p063_core.py",
+    "crates/larm-protocol/src/genai_sidecar.rs",
+    "crates/larm-protocol/src/lib.rs",
+    "docs/implementation/STATE.md",
+    "docs/reports/P063_onnx-runtime-genai-llm-vlm-serving.evidence.json",
+    "docs/reports/P063_onnx-runtime-genai-llm-vlm-serving.md",
+    "tools/p063_evidence.py"
+  ],
+  "tests": [
+    {
+      "id": "P063-REAL-probe-plan-streaming-pc-ia",
+      "kind": "REAL",
+      "command": "C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\.venv-gguf\\Scripts\\python.exe -X utf8 -m unittest discover -s adapters/runtime/onnxruntime-genai/tests -v",
+      "fixture_hashes": [],
+      "expected": "REAL sobre el PC IA: probe real (ORT GenAI 0.20.0 sobre ORT 1.32.0); plan del modelo GenAI con el layout del fixture mock (genai_config.json + tokenizer + pesos, provider del config, detección de vision); provider fallback detectado y registrado (configurado ausente -> fallback a CPU); streaming con cancelación real (corte entre iteraciones tras 3 tokens)",
+      "observed": "exit=0; ---------------------------------------------------------------------- | Ran 4 tests in 0.192s | OK",
+      "result": "PASS",
+      "evidence_paths": [
+        "docs/reports/P063_runs/P063-REAL-probe-plan-streaming-pc-ia.log#sha256=f9a6440611086dbca54bd748ecd6c42876348e1b8a9f6df361c22ca234ae9281"
+      ]
+    },
+    {
+      "id": "P063-REAL-generacion-con-pesos",
+      "kind": "REAL",
+      "command": "generación real con un modelo GenAI con pesos",
+      "fixture_hashes": [],
+      "expected": "descarga de un modelo GenAI (genai_config+tokenizer+pesos, GB) y generación real con streaming/cancelación contra el modelo",
+      "observed": "NO EJECUTADA: los oráculos del prompt se satisfacen con el fixture/mock model sancionado (plan de layout + generador mock con la misma interfaz); los pesos reales de un modelo GenAI son de GB y su adquisición queda pendiente",
+      "result": "BLOCKED",
+      "evidence_paths": []
+    }
+  ],
+  "blockers": [
+    "generación real con pesos de un modelo GenAI (GB) y el sidecar HTTP servido en BLOCKED_REAL",
+    "dependencia P062 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P036 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P034 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P103 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P090 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)"
+  ],
+  "generated_at": "2026-11-18T16:35:31.929Z"
+}

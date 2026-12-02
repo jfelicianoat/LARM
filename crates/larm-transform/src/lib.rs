@@ -4,7 +4,9 @@
 pub use larm_domain::transformations::*;
 
 pub mod environment;
+pub mod gguf;
 pub mod input;
+pub mod onnx;
 pub mod output;
 pub mod output_validation;
 pub mod publication;

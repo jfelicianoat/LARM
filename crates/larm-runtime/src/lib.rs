@@ -13,12 +13,15 @@ pub mod instances;
 pub mod lease_recovery;
 pub mod memory;
 pub mod nuget_lock;
+pub mod pinning;
 pub mod ports;
 pub mod profiles;
 pub mod python_env;
+pub mod qualification;
 pub mod scheduler;
 pub mod stop_service;
 pub mod supervisor;
+pub mod update;
 pub mod version_discovery;
 
 /// Identificador estable del crate para inventario y trazabilidad.

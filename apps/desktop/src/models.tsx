@@ -622,12 +622,41 @@ export function ModelsPage({ client, focusResourceId }: { client: ApiClient; foc
   </section>;
 }
 
+interface ArtifactProvenanceRow {
+  id: string;
+  artifact_id: string;
+  revision_key: string | null;
+  parents: string[];
+  tool_id: string | null;
+  tool_version: string | null;
+  license_id: string | null;
+  trust: string;
+}
+
 function ModelDetailPanel({ detail, client, verifying, onVerify, onMoveCompleted, verifyError, verificationMessage, locationName }: {
   detail: ModelDetail; client: ApiClient; verifying: boolean; onVerify: () => void;
   onMoveCompleted: () => void; verifyError: string | null; verificationMessage: string | null; locationName: (detail: ModelDetail, location: ArtifactLocation) => string;
 }) {
   const [moveOpen, setMoveOpen] = useState(false);
   const [transformOpen, setTransformOpen] = useState(false);
+  const [provenance, setProvenance] = useState<ArtifactProvenanceRow[] | null>(null);
+  const [provenanceBusy, setProvenanceBusy] = useState(false);
+  const [provenanceError, setProvenanceError] = useState<string | null>(null);
+
+  const loadProvenance = async () => {
+    setProvenanceBusy(true);
+    setProvenanceError(null);
+    try {
+      const page = await client.get<Page<ArtifactProvenanceRow>>("/api/v1/artifact-provenance?limit=200");
+      const artifactIds = new Set(detail.artifacts.map((item) => item.id));
+      setProvenance(page.items.filter((row) => artifactIds.has(row.artifact_id)));
+    } catch (e) {
+      setProvenanceError(friendly(e));
+    } finally {
+      setProvenanceBusy(false);
+    }
+  };
+
   const status = availabilityOf(detail);
   return <section className="panel model-detail" aria-labelledby="model-detail-heading">
     <div className="model-section-heading"><div><p className="eyebrow">{detail.distribution.upstream_namespace}/{detail.distribution.upstream_model_id}</p><h2 id="model-detail-heading">{detail.canonical_model.name}</h2></div><span className={`model-state model-state-${status.toLowerCase()}`}>{AVAILABILITY[status] ?? status}</span></div>
@@ -649,10 +678,28 @@ function ModelDetailPanel({ detail, client, verifying, onVerify, onMoveCompleted
     <div className="actions"><button type="button" disabled={verifying || detail.variant.ownership === "EXTERNAL" || detail.locations.every((location) => location.state !== "ONLINE")} onClick={onVerify}>{verifying ? "Encolando verificación…" : "Verificar archivos locales"}</button>
       {detail.locations.length > 0 && <button type="button" className="secondary" disabled={detail.variant.ownership !== "LARM_MANAGED"} onClick={() => setMoveOpen(true)}>Mover a otro disco</button>}
       <button type="button" className="secondary" onClick={() => setTransformOpen(true)}>Transformar a otro formato</button>
+      <button type="button" className="secondary" disabled={provenanceBusy} onClick={() => void loadProvenance()}>{provenanceBusy ? "Consultando procedencia…" : "Consultar procedencia"}</button>
     </div>
     <p className="detail">Se comprobarán hashes y accesibilidad desde las ubicaciones registradas. No se inicia ningún runtime.</p>
     {verificationMessage && <p role="status" className="state-verified">{verificationMessage}</p>}
     {verifyError && <p role="alert" className="state-unknown">{verifyError}</p>}
+    {provenanceError && <p role="alert" className="state-unknown">{provenanceError}</p>}
+    {provenance && (
+      <section className="panel stack" aria-label="Procedencia de artefactos">
+        <h3>Procedencia registrada</h3>
+        {provenance.length === 0 ? (
+          <p className="detail">Sin registros de procedencia para los artefactos de esta variante.</p>
+        ) : (
+          <ul>
+            {provenance.map((row) => (
+              <li key={row.id}>
+                <span className="mono">{row.artifact_id.slice(0, 8)}</span> · {row.tool_id ?? "origen"} {row.tool_version ?? ""} · revisión {row.revision_key ?? "N/D"} · confianza {row.trust} · licencia {row.license_id ?? "N/D"} · padres {row.parents.length}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    )}
     {moveOpen && <MoveModel detail={detail} client={client} onClose={() => setMoveOpen(false)} onCompleted={onMoveCompleted} />}
     {transformOpen && <ModelTransform variantId={detail.variant.id} client={client} onClose={() => setTransformOpen(false)} onCompleted={onMoveCompleted} />}
     {detail.locations.length > 0 && <ModelDelete detail={detail} client={client} onCompleted={onMoveCompleted} />}

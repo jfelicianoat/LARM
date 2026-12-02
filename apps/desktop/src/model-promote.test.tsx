@@ -54,4 +54,57 @@ describe("panel de promoción P120", () => {
     expect(await screen.findByRole("alert")).toBeTruthy();
     expect(screen.getByText("La variante cambió mientras decidías. Revisa su estado y vuelve a intentarlo.")).toBeTruthy();
   });
+
+  it("tras un éxito se puede continuar la escalera sin remontar el panel (AUC-06)", async () => {
+    // Dos escalones consecutivos sobre el MISMO panel montado: NONE →
+    // CANDIDATE → TECHNICALLY_APPROVED, cada uno con su row_version.
+    let version = 3;
+    const t = transport((request) => {
+      const expected = (request.body as { promotion: string; expected_row_version: number });
+      expect(expected.expected_row_version).toBe(version);
+      version += 1;
+      return { status: 200, body: { variant: {}, row_version: version } };
+    });
+    render(<ModelPromote client={new ApiClient(t)} variantId={variantId} promotion="NONE" rowVersion={version} onCompleted={() => undefined} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Promocionar a Candidata" }));
+    fireEvent.click(screen.getByRole("button", { name: "Confirmar promoción" }));
+    expect(await screen.findByText("La variante es ahora: Candidata.")).toBeTruthy();
+
+    // El panel sigue vivo: el siguiente escalón está disponible SIN recargar.
+    const siguiente = screen.getByRole("button", { name: "Promocionar a Aprobada técnicamente" });
+    fireEvent.click(siguiente);
+    fireEvent.click(screen.getByRole("button", { name: "Confirmar promoción" }));
+    expect(await screen.findByText("La variante es ahora: Aprobada técnicamente.")).toBeTruthy();
+    // Las laterales vuelven tras el segundo éxito (el mensaje no bloquea).
+    expect(screen.getByRole("button", { name: "Marcar como Rechazada…" })).toBeTruthy();
+  });
+
+  it("transición ilegal del dominio (409 promotion_transition_invalid) no se presenta como conflicto de edición (AUC-08)", async () => {    const t = transport(() => ({
+      status: 409,
+      body: { code: "InvalidStateTransition", message: "Transición de promoción no permitida", retryable: false, correlation_id: "c2", details: { reason: "promotion_transition_invalid" } },
+    }));
+    render(<ModelPromote client={new ApiClient(t)} variantId={variantId} promotion="DEFAULT" rowVersion={5} onCompleted={() => undefined} />);
+
+    // Desde DEFAULT la lateral es sólo PINNED; intentar REJECTED directo no
+    // aparece, así que se ejercita el motivo con la lateral confirmable dos veces.
+    fireEvent.click(screen.getByRole("button", { name: "Marcar como Anclada…" }));
+    fireEvent.click(screen.getByRole("button", { name: "Confirmar Anclada" }));
+
+    expect(await screen.findByRole("alert")).toBeTruthy();
+    expect(screen.getByText("Esa transición de promoción no está permitida desde el estado actual.")).toBeTruthy();
+    expect(screen.queryByText("La variante cambió mientras decidías. Revisa su estado y vuelve a intentarlo.")).toBeNull();
+  });
+
+  it("desde PINNED no ofrece acciones laterales que el dominio siempre rechaza (OBJ-9)", () => {
+    const t = transport(() => { throw new Error("no debe llamarse: sin transiciones legales desde PINNED"); });
+    render(<ModelPromote client={new ApiClient(t)} variantId={variantId} promotion="PINNED" rowVersion={8} onCompleted={() => undefined} />);
+
+    expect(
+      screen.getByText((_, element) => element?.textContent === "Estado actual: Anclada"),
+    ).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Marcar como Rechazada…" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Marcar como Anclada…" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Promocionar a/ })).toBeNull();
+  });
 });

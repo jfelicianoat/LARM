@@ -1,0 +1,51 @@
+{
+  "prompt_id": "P129",
+  "status": "BLOCKED_REAL",
+  "host_id": "A9_Mega (Windows-11-10.0.26300-SP0)",
+  "environment_lock_hash": "73a9a32c864be998438fd047e13731e5a4b4595c4b799182e99e1f6fe4cbcd58",
+  "inputs_hash": "6ac1b157e9e23e59ad7c8f7d4bca74edd546f73e6b01d608ab5eeeb0b5ddb9a3",
+  "changed_files": [
+    "apps/desktop/src/components.tsx",
+    "apps/desktop/src/ux-a11y.test.tsx",
+    "docs/implementation/STATE.md",
+    "docs/reports/P129_ux-accesibilidad-y-estados-de-error-finales.evidence.json",
+    "docs/reports/P129_ux-accesibilidad-y-estados-de-error-finales.md",
+    "docs/ux/glossary.md",
+    "tools/p129_evidence.py"
+  ],
+  "tests": [
+    {
+      "id": "P129-CONTRACT-a11y-y-estados",
+      "kind": "CONTRACT",
+      "command": "C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\.venv-tools\\Scripts\\python.exe -c import shutil, subprocess, sys; npm = shutil.which('npm') or shutil.which('npm.cmd'); sys.exit(subprocess.run([npm, 'test', '--', 'src/ux-a11y.test.tsx'], cwd=r'apps/desktop', capture_output=True).returncode)",
+      "fixture_hashes": [],
+      "expected": "oráculos del prompt sobre la app real: Keyboard traversal (skip link como primer enfocable con «Saltar al contenido», main con id destino, h1 enfocable por pantalla); estados consistentes (errores con role=alert anunciados por la app completa); sin color-only status (el estado del daemon viaja con TEXTO STATUS_LABEL, no sólo color); copy diagnostics (copia el mensaje al portapapeles y confirma con role=status aria-live=polite — sin secretos, sólo el mensaje visible)",
+      "observed": "exit=0; sin salida",
+      "result": "PASS",
+      "evidence_paths": [
+        "docs/reports/P129_runs/P129-CONTRACT-a11y-y-estados.log#sha256=dba3a537ad8166e5f343230fdf0615631fa91bd4b072d8342c61d3d9a20f48a4"
+      ]
+    },
+    {
+      "id": "P129-REAL-frontend-pc-ia",
+      "kind": "REAL",
+      "command": "C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\.venv-tools\\Scripts\\python.exe -c import shutil, subprocess, sys; npm = shutil.which('npm') or shutil.which('npm.cmd'); r1 = subprocess.run([npm, 'test'], cwd=r'apps/desktop', capture_output=True); r2 = subprocess.run([npm, 'run', 'typecheck'], cwd=r'apps/desktop', capture_output=True); r3 = subprocess.run([npm, 'run', 'lint'], cwd=r'apps/desktop', capture_output=True); r4 = subprocess.run([npm, 'run', 'build'], cwd=r'apps/desktop', capture_output=True); sys.exit(r1.returncode or r2.returncode or r3.returncode or r4.returncode)",
+      "fixture_hashes": [],
+      "expected": "frontend REAL en el PC IA: suite completa de componentes PASS (23 archivos incluido ux-a11y 4/4), typecheck 0 errores, lint limpio y build de producción OK con el glossary de terminología única (docs/ux/glossary.md: 14 pantallas §106, términos operativos, reglas de estilo) y el CopyDiagnosticsButton compartido en components.tsx",
+      "observed": "exit=0; sin salida",
+      "result": "PASS",
+      "evidence_paths": [
+        "docs/reports/P129_runs/P129-REAL-frontend-pc-ia.log#sha256=0c6372d6873e29ece68a6a7a57f98973844e616b4974d159a625f6d9e52ca400"
+      ]
+    }
+  ],
+  "blockers": [
+    "dependencias P120/P128/P139/P140 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "el recorrido real de las 14 pantallas con aceptación visual del operador exige el REAL_PASS de las dependencias",
+    "dependencia P120 en BLOCKED (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P128 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P139 en BLOCKED (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P140 en BLOCKED (contrato 00: el consumidor no se completa sin REAL_PASS)"
+  ],
+  "generated_at": "2026-11-23T01:00:47.058Z"
+}

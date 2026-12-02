@@ -1,28 +1,173 @@
 {
   "prompt_id": "P044",
   "status": "BLOCKED_REAL",
-  "host_id": "A9_Mega (Windows-11-10.0.26200-SP0)",
-  "environment_lock_hash": "c21eb50332753c9aca1cedf73f8eb296f6dc076d30bc6e2d64489b10296c59c4",
-  "inputs_hash": "2705adbb79a0eb315d264d504b29109b0d19b3f02bd40d38a4a7c3ce10cadaf4",
+  "host_id": "A9_Mega (Windows-11-10.0.26300-SP0)",
+  "environment_lock_hash": "73a9a32c864be998438fd047e13731e5a4b4595c4b799182e99e1f6fe4cbcd58",
+  "inputs_hash": "057f86e9aafca30f373566feea781d9042cac7b5148dd3d82a3ec5ccc704cb7b",
   "changed_files": [
     "Cargo.lock",
+    "adapters/sdk/python/larm_adapter_sdk/source_acquisition.py",
     "apps/daemon/src/main.rs",
     "apps/daemon/src/model_search.rs",
     "apps/daemon/src/serve.rs",
     "apps/daemon/src/sources.rs",
+    "apps/daemon/tests/support/source_acquisition.rs",
+    "crates/larm-adapter-sdk/src/source/acquisition.rs",
+    "crates/larm-adapter-sdk/tests/source_acquisition.rs",
     "crates/larm-api/src/lib.rs",
     "crates/larm-api/src/search.rs",
     "crates/larm-api/tests/app.rs",
     "crates/larm-core/Cargo.toml",
     "crates/larm-core/src/lib.rs",
     "crates/larm-core/src/search.rs",
+    "crates/larm-db/src/acquisition.rs",
+    "crates/larm-db/src/catalog_acquisition.rs",
+    "crates/larm-db/src/models.rs",
+    "crates/larm-db/src/variants.rs",
+    "crates/larm-db/tests/acquisition.rs",
+    "crates/larm-db/tests/catalog_acquisition.rs",
+    "crates/larm-db/tests/support/acquisition_fixture.rs",
+    "crates/larm-domain/src/acquisition.rs",
+    "crates/larm-domain/src/download.rs",
     "crates/larm-domain/src/search.rs",
     "crates/larm-models/Cargo.toml",
+    "crates/larm-models/Cargo.toml",
+    "crates/larm-models/src/acquisition.rs",
     "crates/larm-models/src/lib.rs",
+    "crates/larm-models/src/registry.rs",
     "crates/larm-models/src/search.rs",
+    "crates/larm-models/tests/acquisition.rs",
+    "docs/contracts/REVISION_3_12_0_P044_P052.md",
+    "docs/contracts/REVISION_3_12_1_SOURCE_ACQUISITION.md",
+    "docs/reports/P044_revision_3_12_0_2026-10-27.md",
+    "migrations/0014_model_acquisition_manifest.sql",
     "tools/p044_evidence.py"
   ],
   "tests": [
+    {
+      "id": "P044-P041-ATOMIC-INGESTION",
+      "kind": "INTEGRATION",
+      "command": "cargo test -p larm-models --test acquisition -j1 -- --test-threads=1",
+      "fixture_hashes": [
+        "crates/larm-models/src/acquisition.rs:6894ae91ba0d0a62b9c2b9525d5cce8f783c40f143d7ce34022e48fa8e155012",
+        "crates/larm-models/tests/acquisition.rs:469cf4fb73e06a16b100d1842d069b76bf687244eaf9c76a383669f688d5cf7b",
+        "crates/larm-models/src/registry.rs:e79c5ea9704cfe72a775ae9f35ecfb6fb8111e31e2d1d618c37b4f1d102733ac"
+      ],
+      "expected": "El resolver P041 prepara identidad y anotaciones recíprocas sin escribir; el writer confirma grafo/snapshot/outbox juntos. Hashes requeridos incompletos no fusionan; certezas, replay, concurrencia y rollback se verifican con SQLite y guard CODE_PASS explícito.",
+      "observed": "exit=0; Compiling larm-models v0.1.0 (C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\crates\\larm-models) | Finished `test` profile [unoptimized + debuginfo] target(s) in 3.10s | Running tests\\acquisition.rs (target\\debug\\deps\\acquisition-202cbe6451cfe04b.exe)",
+      "result": "PASS",
+      "evidence_paths": [
+        "docs/reports/P044_runs/P044-P041-ATOMIC-INGESTION.log#sha256=be80ec3415a0483ac1abf5c491415f104233b259c1e0491cdb57ff3bd05c19a4"
+      ]
+    },
+    {
+      "id": "P044-P041-QUALIFIED-NATIVE-INGESTION",
+      "kind": "REAL",
+      "command": "cargo test -p larm-daemon --test reference_adapters source_catalogo_cualificado_resuelve_p041_y_persiste_sin_bundle_fisico -j1 -- --exact --test-threads=1 --nocapture",
+      "fixture_hashes": [
+        "apps/daemon/tests/reference_adapters.rs:9e3621591a66b0061e0f31ac1e3e59ef4bbfee300145576ac12b483db4d2822f",
+        "apps/daemon/tests/support/source_acquisition.rs:cb50b1a421483dab7c8049a430b98f67e48d1c114653b26bc7ca1dd00b625af8",
+        "crates/larm-models/src/acquisition.rs:6894ae91ba0d0a62b9c2b9525d5cce8f783c40f143d7ce34022e48fa8e155012"
+      ],
+      "expected": "Fuente Core creada deshabilitada; su UUID se liga al perfil fixture antes de P026 completo. RPC cualificado original produce seis variantes para P041 y persistencia atómica sin bundle físico ni lectura de artefactos durante la ingesta. No prueba búsqueda HTTP, primera descarga Core ni GUI.",
+      "observed": "exit=0; Finished `test` profile [unoptimized + debuginfo] target(s) in 0.64s | Running tests\\reference_adapters.rs (target\\debug\\deps\\reference_adapters-a808ec77b64f2441.exe)",
+      "result": "PASS",
+      "evidence_paths": [
+        "docs/reports/P044_runs/P044-P041-QUALIFIED-NATIVE-INGESTION.log#sha256=efa20210e5854ae7c9dac1037e3b1b69de569527093f4c1362a5b7ac48617860"
+      ]
+    },
+    {
+      "id": "P044-SOURCE-ACQUISITION-BINDING",
+      "kind": "CONTRACT",
+      "command": "cargo test -p larm-adapter-sdk --test source_acquisition -j1 -- --test-threads=1",
+      "fixture_hashes": [
+        "crates/larm-adapter-sdk/src/source/acquisition.rs:72ca9c6eff46286286d79d5394d4d06d9cf0af2ae4005fe97d928bcfe76901bd",
+        "tests/fixtures/source-acquisition-plan.json:3e4e7ab48be29915e7159c8ff75bd3475e8c5673e1025227e2712fe29e53bdc0"
+      ],
+      "expected": "Referencia pública y mapa completo de UUID centrales; selección opcional y eco sellado; cambios de revisión/manifiesto/selección fallan incluso al recalcular el SHA del plan.",
+      "observed": "exit=0; Compiling larm-adapter-sdk v0.1.0 (C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\crates\\larm-adapter-sdk) | Finished `test` profile [unoptimized + debuginfo] target(s) in 8.70s | Running tests\\source_acquisition.rs (target\\debug\\deps\\source_acquisition-6eed39b77b7b21b4.exe)",
+      "result": "PASS",
+      "evidence_paths": [
+        "docs/reports/P044_runs/P044-SOURCE-ACQUISITION-BINDING.log#sha256=23eb8264b5dbe7aff5d7d3cb7e4efcce35b452694f8e459ab44e5a465b0cc4f2"
+      ]
+    },
+    {
+      "id": "P044-SOURCE-ACQUISITION-NATIVE",
+      "kind": "REAL",
+      "command": "cargo test -p larm-daemon --test reference_adapters source_acquisition::public_binding_native_selects_core_uuid_optionals_and_bounded_bytes -j1 -- --exact --test-threads=1 --nocapture",
+      "fixture_hashes": [
+        "apps/daemon/tests/support/source_acquisition.rs:cb50b1a421483dab7c8049a430b98f67e48d1c114653b26bc7ca1dd00b625af8",
+        "adapters/source/reference/adapter.py:d933285cd65c9950df81d57f00fd9c1ab332364f86e72a4272d85ee9eb90bfa9"
+      ],
+      "expected": "Worker Python original por P022 nativo: seis variantes, UUID central distinto, selección con/sin opcional y SHA de transferencia HTTP acotada. Catálogo fixture explícito; no acredita ingesta Core, cualificación P026 completa ni GUI.",
+      "observed": "exit=0; Finished `test` profile [unoptimized + debuginfo] target(s) in 0.29s | Running tests\\reference_adapters.rs (target\\debug\\deps\\reference_adapters-a808ec77b64f2441.exe)",
+      "result": "PASS",
+      "evidence_paths": [
+        "docs/reports/P044_runs/P044-SOURCE-ACQUISITION-NATIVE.log#sha256=475c83a36a2d2db273793892f9f23a3cbaf7f453e03886ee387e2d8e3730e777"
+      ]
+    },
+    {
+      "id": "P044-ACQUISITION-DOMAIN",
+      "kind": "CONTRACT",
+      "command": "cargo test -p larm-domain --lib acquisition::tests -j1 -- --test-threads=1",
+      "fixture_hashes": [
+        "crates/larm-domain/src/acquisition.rs:b9558788fef48bde9166739f826e2e9852f90f608cc7ad6dd22c9fc95d26c2ec",
+        "docs/contracts/REVISION_3_12_0_P044_P052.md:355ee8bc04765dad17d8c889ad1daf60e7e6dd7250d1d5786bdc4d2fd1e3d894"
+      ],
+      "expected": "Snapshot remoto cerrado y sellado, certezas conservadas, identidades/rutas/tamaños incoherentes rechazados; sin bytes VERIFIED ficticios.",
+      "observed": "exit=0; Finished `test` profile [unoptimized + debuginfo] target(s) in 0.20s | Running unittests src\\lib.rs (target\\debug\\deps\\larm_domain-11b22671b55091d0.exe)",
+      "result": "PASS",
+      "evidence_paths": [
+        "docs/reports/P044_runs/P044-ACQUISITION-DOMAIN.log#sha256=299acb9c539d6d300d1fab119b33d647bfc6efaab97d8f6c74515baf6dbd6d91"
+      ]
+    },
+    {
+      "id": "P044-ACQUISITION-PERSISTENCE",
+      "kind": "INTEGRATION",
+      "command": "cargo test -p larm-db --test acquisition -j1 -- --test-threads=1",
+      "fixture_hashes": [
+        "crates/larm-db/src/acquisition.rs:67bbdb38871e3a4955f834a2131e29862f15f3afebe26036ed359fc8b83546de",
+        "crates/larm-db/tests/acquisition.rs:a47c0429e056a2a796fec0571ae9426441916612a9895aa46a493f375cd65cec",
+        "migrations/0014_model_acquisition_manifest.sql:3eb9ba90dd4185d6f6428445553f3499680a75fa7c1ddadaf2a4020e2d68bbb3"
+      ],
+      "expected": "SQLite append-only y replay concurrente, reinicio y rollback de snapshot/evento/outbox, relaciones y cualificación comprobadas. Guard/recibos sintéticos: no cualifica workers.",
+      "observed": "exit=0; Compiling larm-db v0.1.0 (C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\crates\\larm-db) | Finished `test` profile [unoptimized + debuginfo] target(s) in 1.45s | Running tests\\acquisition.rs (target\\debug\\deps\\acquisition-8d574a14752ab258.exe)",
+      "result": "PASS",
+      "evidence_paths": [
+        "docs/reports/P044_runs/P044-ACQUISITION-PERSISTENCE.log#sha256=3b80538258412071254338002831bd5a6b200d5efd24b5fbd9b5b70b7fc1dc9f"
+      ]
+    },
+    {
+      "id": "P044-ATOMIC-CATALOG-PERSISTENCE",
+      "kind": "INTEGRATION",
+      "command": "cargo test -p larm-db --test catalog_acquisition -j1 -- --test-threads=1",
+      "fixture_hashes": [
+        "crates/larm-db/src/catalog_acquisition.rs:3de5f75e9ef3e42479a0790cf1ca5e906804d6d1dbfcf2dafd7935e3b4a9f78d",
+        "crates/larm-db/tests/catalog_acquisition.rs:e7a524eb5cb6229950bda14541b8c2b59c7e3dad0ea981f1d2324e35bb76b235",
+        "crates/larm-db/tests/support/acquisition_fixture.rs:7920a0b9d3f56db638e70dfea38265c5b8b137aea3c5c5d65e37d6ccd071636d"
+      ],
+      "expected": "Grafo de identidades centrales ya resueltas y snapshot/eventos/outbox atómicos; cuatro certezas, replay, concurrencia, reinicio, revisión de resolución y rollback tardío. SQLite real y guard CODE_PASS sintético; no ejecuta el resolver P041 ni workers.",
+      "observed": "exit=0; Compiling larm-db v0.1.0 (C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\crates\\larm-db) | Finished `test` profile [unoptimized + debuginfo] target(s) in 1.43s | Running tests\\catalog_acquisition.rs (target\\debug\\deps\\catalog_acquisition-36764836df21b0ca.exe)",
+      "result": "PASS",
+      "evidence_paths": [
+        "docs/reports/P044_runs/P044-ATOMIC-CATALOG-PERSISTENCE.log#sha256=56541fd1a39913ce9e9930eb22d3e1c2a6c68effa0f29d36a13dff7b172b8a8f"
+      ]
+    },
+    {
+      "id": "P044-ACQUISITION-PLANNER",
+      "kind": "UNIT",
+      "command": "cargo test -p larm-download --lib acquisition -j1 -- --test-threads=1",
+      "fixture_hashes": [
+        "crates/larm-download/src/planner.rs:a46643400345b2bd28863c7ceda6663e647eddc3983dd16b0b18aa1b3f390a69",
+        "crates/larm-download/src/activation_service.rs:2c347c40f1f72d5ca1f85093eede5e1b084831a403cec1c9d115e13aaa296666"
+      ],
+      "expected": "Selección remota pura sin bundle físico, UNKNOWN requiere presupuesto, intervalo conserva punto desconocido y cota estimada; el binding se sella por separado del hash upstream.",
+      "observed": "exit=0; Compiling larm-download v0.1.0 (C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\crates\\larm-download) | Finished `test` profile [unoptimized + debuginfo] target(s) in 6.70s | Running unittests src\\lib.rs (target\\debug\\deps\\larm_download-70fa2dd64bac2bff.exe)",
+      "result": "PASS",
+      "evidence_paths": [
+        "docs/reports/P044_runs/P044-ACQUISITION-PLANNER.log#sha256=d34b0d92546f861ae0aaa3a0e6e917a18d48cb60ac798c6609165b1078158958"
+      ]
+    },
     {
       "id": "P044-FMT",
       "kind": "UNIT",
@@ -30,16 +175,16 @@
       "fixture_hashes": [
         "crates/larm-domain/src/search.rs:1717e5ad9bf07fdc7065c9452c846026b2695efa5b0ea9fbdec4ed58fc2d1d1f",
         "crates/larm-core/src/search.rs:1bd82d48102b1d2171df01b41f1ee74dc59509cfa56896b3205722141eef78df",
-        "crates/larm-models/src/search.rs:0071de34cc74bb1cb96a24669885a76b3820aa31c463da042f2316f237cb58ea",
+        "crates/larm-models/src/search.rs:68490008d888a1379a078154bf0b6a1a12212f96ef15733635e4cf47656b874e",
         "crates/larm-api/src/search.rs:170c4bc160b74fe2fe85a5a1226a1369b560730e87cb839c8ad213492c99645c",
-        "apps/daemon/src/sources.rs:cdefd831c96f1132b091b5aa4ac9df63b1e021d0621b81a22889acc84f8ddd82",
-        "apps/daemon/src/serve.rs:998d0e7e5265fe9a0b3e78eb20e69a34b916c316cb56ab033db7710f2e4dc90a"
+        "apps/daemon/src/sources.rs:7097ddb8ce2d589c2df1e7e70c817aa1de4aa1022c06bc119c77ea0dbc9355f1",
+        "apps/daemon/src/serve.rs:6394b8ae0f529bb3f93aff8aa7205608e46908d76bce7a8d73c913b3a61f2a29"
       ],
       "expected": "Todo el Rust del workspace está formateado.",
       "observed": "exit=0; sin salida",
       "result": "PASS",
       "evidence_paths": [
-        "docs/reports/P044_runs/P044-FMT.log#sha256=e58a25732db3ccdbe01a54efb4dc8c7470b50cd7662372d3a9bfef1bf292fa79"
+        "docs/reports/P044_runs/P044-FMT.log#sha256=9c55e7ffb9095c26556e9b504410c2cdba23ec973e2e40ef774c4158e3d009ab"
       ]
     },
     {
@@ -49,16 +194,16 @@
       "fixture_hashes": [
         "crates/larm-domain/src/search.rs:1717e5ad9bf07fdc7065c9452c846026b2695efa5b0ea9fbdec4ed58fc2d1d1f",
         "crates/larm-core/src/search.rs:1bd82d48102b1d2171df01b41f1ee74dc59509cfa56896b3205722141eef78df",
-        "crates/larm-models/src/search.rs:0071de34cc74bb1cb96a24669885a76b3820aa31c463da042f2316f237cb58ea",
+        "crates/larm-models/src/search.rs:68490008d888a1379a078154bf0b6a1a12212f96ef15733635e4cf47656b874e",
         "crates/larm-api/src/search.rs:170c4bc160b74fe2fe85a5a1226a1369b560730e87cb839c8ad213492c99645c",
-        "apps/daemon/src/sources.rs:cdefd831c96f1132b091b5aa4ac9df63b1e021d0621b81a22889acc84f8ddd82",
-        "apps/daemon/src/serve.rs:998d0e7e5265fe9a0b3e78eb20e69a34b916c316cb56ab033db7710f2e4dc90a"
+        "apps/daemon/src/sources.rs:7097ddb8ce2d589c2df1e7e70c817aa1de4aa1022c06bc119c77ea0dbc9355f1",
+        "apps/daemon/src/serve.rs:6394b8ae0f529bb3f93aff8aa7205608e46908d76bce7a8d73c913b3a61f2a29"
       ],
       "expected": "Clippy termina sin warnings en todos los targets del workspace.",
-      "observed": "exit=0; Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.05s",
+      "observed": "exit=0; Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.40s",
       "result": "PASS",
       "evidence_paths": [
-        "docs/reports/P044_runs/P044-CLIPPY.log#sha256=3e265028a2a9e372b03a520f1262504f1d74e442d342d58271da895bad3714e9"
+        "docs/reports/P044_runs/P044-CLIPPY.log#sha256=c3fc4f3e58273e16b67d4013c9bdfef96789bd2a342da87aeb989360d9afc83c"
       ]
     },
     {
@@ -69,10 +214,10 @@
         "crates/larm-domain/src/search.rs:1717e5ad9bf07fdc7065c9452c846026b2695efa5b0ea9fbdec4ed58fc2d1d1f"
       ],
       "expected": "Search estricto valida los filtros, los rangos exactos, los límites y el filter_digest de H05.",
-      "observed": "exit=0; Finished `test` profile [unoptimized + debuginfo] target(s) in 0.41s | Running unittests src\\lib.rs (target\\debug\\deps\\larm_domain-ef7f7bbfd11c06a2.exe)",
+      "observed": "exit=0; Finished `test` profile [unoptimized + debuginfo] target(s) in 0.17s | Running unittests src\\lib.rs (target\\debug\\deps\\larm_domain-11b22671b55091d0.exe)",
       "result": "PASS",
       "evidence_paths": [
-        "docs/reports/P044_runs/P044-DOMAIN-SEARCH-H05.log#sha256=637e790ab3726326411bb0f5e752411c7b0992d162bc2d3aa65711afd845c111"
+        "docs/reports/P044_runs/P044-DOMAIN-SEARCH-H05.log#sha256=340b284330f6c1814238c469feaa78cf423aed9b80ab819e960cf9efdf1ac98a"
       ]
     },
     {
@@ -80,14 +225,14 @@
       "kind": "CONTRACT",
       "command": "cargo test -p larm-models --lib search::tests -j 1 -- --test-threads=1",
       "fixture_hashes": [
-        "crates/larm-models/src/search.rs:0071de34cc74bb1cb96a24669885a76b3820aa31c463da042f2316f237cb58ea",
+        "crates/larm-models/src/search.rs:68490008d888a1379a078154bf0b6a1a12212f96ef15733635e4cf47656b874e",
         "crates/larm-core/src/search.rs:1bd82d48102b1d2171df01b41f1ee74dc59509cfa56896b3205722141eef78df"
       ],
       "expected": "Dos fuentes se mezclan y deduplican; se recorren páginas upstream antes del filtrado global; timeout, cancelación, TTL, invalidación, filtros, cursores y advertencias conservan el resultado correcto.",
-      "observed": "exit=0; Finished `test` profile [unoptimized + debuginfo] target(s) in 0.40s | Running unittests src\\lib.rs (target\\debug\\deps\\larm_models-244678f24e859f72.exe)",
+      "observed": "exit=0; Finished `test` profile [unoptimized + debuginfo] target(s) in 0.19s | Running unittests src\\lib.rs (target\\debug\\deps\\larm_models-a0ba5e42e23aa13b.exe)",
       "result": "PASS",
       "evidence_paths": [
-        "docs/reports/P044_runs/P044-FEDERATED-SEARCH-ENGINE.log#sha256=9dca9534039b8254ded83b2b9e2a55a97a0087959fd1f7acef9d02615bb858a5"
+        "docs/reports/P044_runs/P044-FEDERATED-SEARCH-ENGINE.log#sha256=4f054c6805cc27e7883db2d286d1932a85f02fd00ba69972e7c5bf7c0b7b16ad"
       ]
     },
     {
@@ -96,13 +241,13 @@
       "command": "cargo test -p larm-api --test app search_respeta_scope_schema_e_idempotencia -j 1 -- --exact --test-threads=1",
       "fixture_hashes": [
         "crates/larm-api/src/search.rs:170c4bc160b74fe2fe85a5a1226a1369b560730e87cb839c8ad213492c99645c",
-        "crates/larm-api/tests/app.rs:137646280dab4aaa2a9b40f192cbe544cf02095579a6b2aaec1e86855700b801"
+        "crates/larm-api/tests/app.rs:1269c0bec82080cc68f527cb61be06e378663ea6d3705cbf5161ce71154768a0"
       ],
       "expected": "POST /models/search usa Search estricto, scope read, 201 e Idempotency-Key; replay no repite la búsqueda, la misma clave con otro cuerpo falla y read no autoriza /sources/search.",
-      "observed": "exit=0; Finished `test` profile [unoptimized + debuginfo] target(s) in 0.63s | Running tests\\app.rs (target\\debug\\deps\\app-405d29a88bbd4b96.exe)",
+      "observed": "exit=0; Finished `test` profile [unoptimized + debuginfo] target(s) in 0.20s | Running tests\\app.rs (target\\debug\\deps\\app-5fdf2141a44bb254.exe)",
       "result": "PASS",
       "evidence_paths": [
-        "docs/reports/P044_runs/P044-API-SCOPE-IDEMPOTENCY.log#sha256=d4faddf5e65d002ce04c179cf3a56bd692cbdd53ee563cb9bff78d761447e80f"
+        "docs/reports/P044_runs/P044-API-SCOPE-IDEMPOTENCY.log#sha256=cdf441812b0e27423597f09ec8991d467bebc2dc2d574df3743acc3635e3df28"
       ]
     },
     {
@@ -110,14 +255,14 @@
       "kind": "CONTRACT",
       "command": "cargo test -p larm-daemon --bin larm-daemon sources::tests::busqueda_no_cualificada_devuelve_error_y_no_catalogo_vacio -j 1 -- --exact --test-threads=1",
       "fixture_hashes": [
-        "apps/daemon/src/sources.rs:cdefd831c96f1132b091b5aa4ac9df63b1e021d0621b81a22889acc84f8ddd82",
-        "apps/daemon/src/serve.rs:998d0e7e5265fe9a0b3e78eb20e69a34b916c316cb56ab033db7710f2e4dc90a"
+        "apps/daemon/src/sources.rs:7097ddb8ce2d589c2df1e7e70c817aa1de4aa1022c06bc119c77ea0dbc9355f1",
+        "apps/daemon/src/serve.rs:6394b8ae0f529bb3f93aff8aa7205608e46908d76bce7a8d73c913b3a61f2a29"
       ],
       "expected": "Sin un host source cualificado, la búsqueda responde UPSTREAM_UNAVAILABLE y nunca simula un catálogo vacío.",
-      "observed": "exit=0; Finished `test` profile [unoptimized + debuginfo] target(s) in 0.63s | Running unittests src\\main.rs (target\\debug\\deps\\larm_daemon-822213436c6c0a6b.exe)",
+      "observed": "exit=0; Finished `test` profile [unoptimized + debuginfo] target(s) in 0.27s | Running unittests src\\main.rs (target\\debug\\deps\\larm_daemon-94624491b53da795.exe)",
       "result": "PASS",
       "evidence_paths": [
-        "docs/reports/P044_runs/P044-DAEMON-NO-FALSE-EMPTY.log#sha256=d05827ce66a5aedc02aa7605943c35619af5cf80b2eb1b2e461821d145501b23"
+        "docs/reports/P044_runs/P044-DAEMON-NO-FALSE-EMPTY.log#sha256=7ccb97168329a9fa3a63a0503e89bb367b58aec60cffcaee59638e64609e290b"
       ]
     },
     {
@@ -136,5 +281,5 @@
     "dependencia P043 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
     "dependencia P041 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)"
   ],
-  "generated_at": "2026-10-22T18:05:41.304Z"
+  "generated_at": "2026-11-23T12:23:44.023Z"
 }

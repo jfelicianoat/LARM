@@ -1,0 +1,48 @@
+{
+  "prompt_id": "P097",
+  "status": "BLOCKED_REAL",
+  "host_id": "A9_Mega (Windows-11-10.0.26300-SP0)",
+  "environment_lock_hash": "73a9a32c864be998438fd047e13731e5a4b4595c4b799182e99e1f6fe4cbcd58",
+  "inputs_hash": "9a83f6ed8f0a8779ae3406c74812baf01721df2c573887fb4c4ace006a6cd6ce",
+  "changed_files": [
+    "crates/larm-models/src/lib.rs",
+    "crates/larm-models/src/revision_update.rs",
+    "docs/implementation/STATE.md",
+    "docs/reports/P097_actualizacion-de-modelos-y-revisiones-coexistentes.evidence.json",
+    "docs/reports/P097_actualizacion-de-modelos-y-revisiones-coexistentes.md",
+    "tools/p097_evidence.py"
+  ],
+  "tests": [
+    {
+      "id": "P097-CONTRACT-ciclo-de-candidate",
+      "kind": "CONTRACT",
+      "command": "cargo test -p larm-models --lib revision_update",
+      "fixture_hashes": [],
+      "expected": "oráculos del prompt sobre el plan de coexistencia: evaluación externa SÓLO si la revisión previa estaba certificada (sin previa certificada, 5 gates bastan para promover); gates ordenados cerrado (candidate_gate_out_of_order); plan bloqueado no avanza (candidate_blocked) y conserva razones; rollback conservando el candidato (SurvivedRollback) con gracia de leases actuales hasta terminar y nuevas dirigidas a la revisión anterior; eliminación bloqueada por variantes/artefactos/leases (candidate_delete_blocked); promoción atómica sólo con todos los gates exigidos (replace_current_revision de larm-db garantiza la transición CURRENT/SUPERSEDED atómica con outbox)",
+      "observed": "exit=0; Finished `test` profile [unoptimized + debuginfo] target(s) in 0.22s | Running unittests src\\lib.rs (target\\debug\\deps\\larm_models-a0ba5e42e23aa13b.exe)",
+      "result": "PASS",
+      "evidence_paths": [
+        "docs/reports/P097_runs/P097-CONTRACT-ciclo-de-candidate.log#sha256=f40fcb4bd75a687beacdf0490a0011bec9504bcb89af8f002850bdee05f1f932"
+      ]
+    },
+    {
+      "id": "P097-REAL-ciclo-completo",
+      "kind": "REAL",
+      "command": "actualización real de modelo con revisión candidate sobre descargas y verificación reales del PC IA",
+      "fixture_hashes": [],
+      "expected": "ciclo completo de candidate con gates reales hasta la promoción atómica",
+      "observed": "NO EJECUTADA: dependencias P050/P051/P042/P117 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS) — la adquisición y verificación reales exigen el REAL_PASS de esas fases",
+      "result": "BLOCKED",
+      "evidence_paths": []
+    }
+  ],
+  "blockers": [
+    "dependencias P050/P051/P042/P117 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "el ciclo REAL de candidate exige adquisición (P050/P051) y verificación (P042) reales en el PC IA",
+    "dependencia P050 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P051 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P042 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P117 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)"
+  ],
+  "generated_at": "2026-11-22T07:59:51.382Z"
+}

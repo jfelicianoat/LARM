@@ -1,0 +1,62 @@
+{
+  "prompt_id": "P143",
+  "status": "BLOCKED_REAL",
+  "host_id": "A9_Mega (Windows-11-10.0.26300-SP0)",
+  "environment_lock_hash": "73a9a32c864be998438fd047e13731e5a4b4595c4b799182e99e1f6fe4cbcd58",
+  "inputs_hash": "8c084d48626c7c23df4a2b37acda3bf2de4d4d30276ac99020ee706d36896608",
+  "changed_files": [
+    "crates/larm-adapter-host/Cargo.toml",
+    "crates/larm-adapter-host/tests/p143_isolation_real.rs",
+    "docs/implementation/STATE.md",
+    "docs/reports/P143_pruebas-de-aislamiento-del-so-y-endpoints-remotos.evidence.json",
+    "docs/reports/P143_pruebas-de-aislamiento-del-so-y-endpoints-remotos.md",
+    "tools/p143_evidence.py"
+  ],
+  "tests": [
+    {
+      "id": "P143-REAL-procesos-adversariales-pc-ia",
+      "kind": "REAL",
+      "command": "cargo test -p larm-adapter-host --test p143_isolation_real",
+      "fixture_hashes": [],
+      "expected": "aislamiento del SO REAL en el PC IA con procesos adversariales controlados (sin admin): lectura fuera de roots con ACL de denegación → Access denied observable del SO; hijo no permitido con ACL de denegación de ejecución → spawn denegado con ERROR_ACCESS_DENIED (5); secreto soltado por stdout → redactado antes del observador; egress prohibido por contrato (destinos externos no permitidos, sandbox exige allowlist/raíz)",
+      "observed": "exit=0; Finished `test` profile [unoptimized + debuginfo] target(s) in 1.63s | Running tests\\p143_isolation_real.rs (target\\debug\\deps\\p143_isolation_real-6a81669d70f51d7b.exe)",
+      "result": "PASS",
+      "evidence_paths": [
+        "docs/reports/P143_runs/P143-REAL-procesos-adversariales-pc-ia.log#sha256=17dab1236f1a49d1918f6e0703abf94f041cd26827bae6314678919251a8ac57"
+      ]
+    },
+    {
+      "id": "P143-CONTRACT-consolidacion-seguridad",
+      "kind": "CONTRACT",
+      "command": "cargo test -p larm-adapter-host",
+      "fixture_hashes": [],
+      "expected": "consolidación de la maquinaria de seguridad ya probada: path fences (junctions rechazadas tras un scan bueno, ownership por hash), policy TRUSTED_ONLY (aprobación ligada a execution_digest/package_sha256/publicador/caducidad), sandbox (gate con aprobación por hash+versión), worker con guardian y Job Object, y paquetes firmados",
+      "observed": "exit=0; Running tests\\sandbox_real.rs (target\\debug\\deps\\sandbox_real-388417af3162c908.exe) | Running tests\\source.rs (target\\debug\\deps\\source-75e599a243aee368.exe) | Running tests\\worker.rs (target\\debug\\deps\\worker-e65be7af9440a533.exe) | Doc-tests larm_adapter_host",
+      "result": "PASS",
+      "evidence_paths": [
+        "docs/reports/P143_runs/P143-CONTRACT-consolidacion-seguridad.log#sha256=a2fd0c1680f7ae123a49bf3c2957b19734946a2c067dc08bf7629f44b671fa53"
+      ]
+    },
+    {
+      "id": "P143-CONTRACT-h06-auth-origenes",
+      "kind": "CONTRACT",
+      "command": "cargo test -p larm-api --lib auth",
+      "fixture_hashes": [],
+      "expected": "endpoints remotos por contrato: auth rate limiter (bloqueo por fuente con AUTH_REQUIRED/auth_rate_limited + Retry-After, sin 429 en el catálogo sellado), guardia bearer (bearer_missing no cuenta, bearer_invalid sí) y la matriz H06 del daemon (comodín no implícito, rotación de token) ya ejecutada en su suite REAL",
+      "observed": "exit=0; Compiling larm-core v0.1.0 (C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\crates\\larm-core) | Compiling larm-api v0.1.0 (C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\crates\\larm-api) | Finished `test` profile [unoptimized + debuginfo] target(s) in 18.73s | Running unittests src\\lib.rs (target\\debug\\deps\\larm_api-60e084f815a4f920.exe)",
+      "result": "PASS",
+      "evidence_paths": [
+        "docs/reports/P143_runs/P143-CONTRACT-h06-auth-origenes.log#sha256=cf9fb63d58be7927165367a9c8f2acf2545bc928389d5288e48f640e152b042d"
+      ]
+    }
+  ],
+  "blockers": [
+    "dependencias P130/P131/P028 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "AppContainer y capacidades de red del SO quedan documentados como no implementados (P130: process_isolation — el aislamiento de red por SO exige AppContainer, no aplicado)",
+    "las pruebas TLS remotas sólo se ejecutan en entorno autorizado (spec §156)",
+    "dependencia P130 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P131 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P028 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)"
+  ],
+  "generated_at": "2026-11-21T22:32:16.171Z"
+}

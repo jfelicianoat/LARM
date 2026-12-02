@@ -1,0 +1,55 @@
+{
+  "prompt_id": "P120",
+  "status": "BLOCKED",
+  "host_id": "A9_Mega (Windows-11-10.0.26300-SP0)",
+  "environment_lock_hash": "73a9a32c864be998438fd047e13731e5a4b4595c4b799182e99e1f6fe4cbcd58",
+  "inputs_hash": "55fc7cdb49d9f9e69fd7bd9a70b6ee338daf11796a6458a4659d404545aa85da",
+  "changed_files": [
+    "apps/desktop/src-tauri/Cargo.toml",
+    "apps/desktop/src-tauri/src/api.rs",
+    "apps/desktop/src-tauri/src/events.rs",
+    "apps/desktop/src-tauri/src/lib.rs",
+    "apps/desktop/src/home.test.tsx",
+    "apps/desktop/src/home.tsx",
+    "apps/desktop/src/hooks.ts",
+    "docs/implementation/STATE.md",
+    "docs/reports/P120_dashboard-real-de-inicio.evidence.json",
+    "docs/reports/P120_dashboard-real-de-inicio.md",
+    "tools/p120_evidence.py"
+  ],
+  "tests": [
+    {
+      "id": "P120-CONTRACT-componentes-home",
+      "kind": "CONTRACT",
+      "command": "npm test -- src/home.test.tsx",
+      "fixture_hashes": [],
+      "expected": "component tests del dashboard real de Inicio: resumen compuesto de la API real (variantes, runtimes, almacenamiento, trabajos) + tarjetas nuevas §107 (modelos cargados READY/BUSY, hardware GPU/NPU/memoria con N/D, alertas sin leer por severidad, actualizaciones pendientes); N/D para métricas no disponibles — nunca cero (§107.4); estados loading/empty/error por tarjeta; refresco dirigido por los eventos relevantes del bus (P113) agrupados con retardo y sin polling agresivo — un evento no relevante no refresca",
+      "observed": "exit=-2; no se pudo ejecutar: [WinError 2] El sistema no puede encontrar el archivo especificado",
+      "result": "FAIL",
+      "evidence_paths": [
+        "docs/reports/P120_runs/P120-CONTRACT-componentes-home.log#sha256=ac6d44337f367136618a4bdd6f4196aadf35c4c0838e4b5a9f8aa132b411204a"
+      ]
+    },
+    {
+      "id": "P120-REAL-shell-y-frontend-pc-ia",
+      "kind": "REAL",
+      "command": "C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\.venv-tools\\Scripts\\python.exe -c import subprocess, sys; r1 = subprocess.run(['npm', 'test'], cwd=r'apps/desktop'); r2 = subprocess.run(['npm', 'run', 'typecheck'], cwd=r'apps/desktop'); r3 = subprocess.run(['npm', 'run', 'lint'], cwd=r'apps/desktop'); r4 = subprocess.run(['npm', 'run', 'build'], cwd=r'apps/desktop'); sys.exit(r1.returncode or r2.returncode or r3.returncode or r4.returncode)",
+      "fixture_hashes": [],
+      "expected": "frontend REAL en el PC IA: suite completa de componentes 21 archivos / 167 tests PASS, typecheck 0 errores, lint limpio y build de producción OK con el puente SSE nativo (apps/desktop/src-tauri/src/events.rs — comando api_events que consume el SSE de P113 con el token del principal desktop y reenvía larm-event al WebView con reconexión de 5 s)",
+      "observed": "exit=1; ^^^^ | startupinfo) | ^^^^^^^^^^^^ | FileNotFoundError: [WinError 2] El sistema no puede encontrar el archivo especificado",
+      "result": "FAIL",
+      "evidence_paths": [
+        "docs/reports/P120_runs/P120-REAL-shell-y-frontend-pc-ia.log#sha256=cda6606e83bc0a78c56c74d9d9ed8c8f9ee86a9abcae9b58981a30d270aca806"
+      ]
+    }
+  ],
+  "blockers": [
+    "dependencias P006/P113/P014/P033 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "la aceptación integrada del dashboard contra el daemon real en Windows/PC IA exige el REAL_PASS de las dependencias",
+    "dependencia P006 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P113 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P014 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P033 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)"
+  ],
+  "generated_at": "2026-11-21T12:39:54.033Z"
+}

@@ -1,9 +1,9 @@
 {
   "prompt_id": "P027",
   "status": "BLOCKED_REAL",
-  "host_id": "A9_Mega (Windows-11-10.0.26200-SP0)",
-  "environment_lock_hash": "c21eb50332753c9aca1cedf73f8eb296f6dc076d30bc6e2d64489b10296c59c4",
-  "inputs_hash": "26ddc0880405f14f34480b7c956817344421dda81605855ada599e91af6ad2df",
+  "host_id": "A9_Mega (Windows-11-10.0.26300-SP0)",
+  "environment_lock_hash": "73a9a32c864be998438fd047e13731e5a4b4595c4b799182e99e1f6fe4cbcd58",
+  "inputs_hash": "a97aaa097401080170127cc213674c8704532eb79077fd8c3302c9ce46eed407",
   "changed_files": [
     "apps/daemon/src/serve.rs",
     "apps/desktop/src-tauri/src/api.rs",
@@ -44,10 +44,10 @@
         "crates/larm-domain/tests/custom_rules.rs:60fe1b84a0752203c532d8cfa95040b8bc20601aa76697abeef0676df186c1d1"
       ],
       "expected": "DSL cerrado, required nullable, operadores, AND, precedencia, límites, contradicciones y targets se validan con los casos positivos y negativos.",
-      "observed": "exit=0; Finished `test` profile [unoptimized + debuginfo] target(s) in 0.33s | Running tests\\custom_rules.rs (target\\verification-final\\debug\\deps\\custom_rules-3e598b33df8991aa.exe)",
+      "observed": "exit=0; Compiling regex v1.13.1 | Compiling larm-domain v0.1.0 (C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\crates\\larm-domain) | Finished `test` profile [unoptimized + debuginfo] target(s) in 25.47s | Running tests\\custom_rules.rs (target\\verification-final\\debug\\deps\\custom_rules-c4dba54c08d749ec.exe)",
       "result": "PASS",
       "evidence_paths": [
-        "docs/reports/P027_runs/P027-CUSTOM-RULES-DOMAIN.log#sha256=2e818a5d058b4b8b89ab867a574fda3d902bce7ee8533c05b53803ae28957b5b"
+        "docs/reports/P027_runs/P027-CUSTOM-RULES-DOMAIN.log#sha256=fd8a02e6d6074dbd8612dc586c2d486ae62109831ea6afc9329980537390d8e6"
       ]
     },
     {
@@ -60,10 +60,10 @@
         "crates/larm-domain/tests/custom_rules.rs:60fe1b84a0752203c532d8cfa95040b8bc20601aa76697abeef0676df186c1d1"
       ],
       "expected": "CUSTOM_RULES se aplica tras los hard gates de ubicación; denegaciones, requisitos y límites filtran candidatos y el desempate es determinista.",
-      "observed": "exit=0; Finished `test` profile [unoptimized + debuginfo] target(s) in 0.10s | Running unittests src\\lib.rs (target\\verification-final\\debug\\deps\\larm_domain-8b4cf033dcba57e7.exe)",
+      "observed": "exit=0; Compiling larm-domain v0.1.0 (C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\crates\\larm-domain) | Finished `test` profile [unoptimized + debuginfo] target(s) in 12.47s | Running unittests src\\lib.rs (target\\verification-final\\debug\\deps\\larm_domain-11b22671b55091d0.exe)",
       "result": "PASS",
       "evidence_paths": [
-        "docs/reports/P027_runs/P027-CUSTOM-RULES-PLACEMENT.log#sha256=3500cf0c88f33bb6bf916160299071aeaab464b09e0d2dd68720d4a3c6a4576e"
+        "docs/reports/P027_runs/P027-CUSTOM-RULES-PLACEMENT.log#sha256=0e5a33e48242c51676e15ab7015d265176f9985fe1bc6b5a0dd5d470e9af0ec6"
       ]
     },
     {
@@ -73,15 +73,15 @@
       "fixture_hashes": [
         "crates/larm-runtime/src/nuget_lock.rs:41570e353a019e3cde209261a9e89d5732b287e2c54bf3eb00187722e631a5a0",
         "crates/larm-runtime/src/install.rs:73987e9d3a2739e1f8f73910eddae7a85c8adcc56e4fe7eb39c4c00f7aef5de6",
-        "crates/larm-runtime/src/install_service.rs:ff57418691fcac4e8d7700b8df353ce510378e693a71833e67d9901afcedf152",
-        "crates/larm-runtime/tests/install.rs:8462d3da351ab0f08c25fa2f079dda406e679187c534fe95560081f4557ddfb1",
-        "crates/larm-runtime/Cargo.toml:0b6d31c9bbe44ec34a45846df3795e4d2c4ba839be05a839ac427b585d7dda55"
+        "crates/larm-runtime/src/install_service.rs:54ffa62820185d646b36ef5fd706ea454f366e01248c57dc66230da18178f262",
+        "crates/larm-runtime/tests/install.rs:decd1f645958b3399e0f91a1c897b1e03567685b9e6eaa960b65a2a4615c68b2",
+        "crates/larm-runtime/Cargo.toml:04aa0edf12758ab8b21b073be0634c8824c75f211e1c0c1d8e2ba54872b63c8e"
       ],
       "expected": "El lock NuGet fija arquitectura, versiones resueltas y SHA-512 de cada paquete; rechaza rutas, referencias de proyecto y locks incompletos, y cambios del hash invalidan el plan.",
-      "observed": "exit=0; Running unittests src\\lib.rs (target\\verification-final\\debug\\deps\\larm_runtime-93d03372030a0bc8.exe) | Running tests\\discovery_service.rs (target\\verification-final\\debug\\deps\\discovery_service-20eb110657970d0e.exe) | Running tests\\install.rs (target\\verification-final\\debug\\deps\\install-4b13f992f4bf05ac.exe) | Running tests\\version_discovery.rs (target\\verification-final\\debug\\deps\\version_discovery-97d038d2f8083d1a.exe)",
+      "observed": "exit=0; Running unittests src\\lib.rs (target\\verification-final\\debug\\deps\\larm_runtime-45e3c253e8fb1644.exe) | Running tests\\discovery_service.rs (target\\verification-final\\debug\\deps\\discovery_service-ec3a5946ed060e73.exe) | Running tests\\install.rs (target\\verification-final\\debug\\deps\\install-947337bf4df8dd19.exe) | Running tests\\version_discovery.rs (target\\verification-final\\debug\\deps\\version_discovery-adbcbccbff29973f.exe)",
       "result": "PASS",
       "evidence_paths": [
-        "docs/reports/P027_runs/P027-NUGET-LOCK-PLAN-BINDING.log#sha256=4da2c0860e712b72cb7a5bedfd5b5f38caeb614136650deea05dbf9e42dfb0b6"
+        "docs/reports/P027_runs/P027-NUGET-LOCK-PLAN-BINDING.log#sha256=ae0dafbd0d26b65099411ef73922f30d64c0a432bb5fe5e636b8f6783ce4fa4f"
       ]
     },
     {
@@ -90,13 +90,13 @@
       "command": "C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\.venv-tools\\Scripts\\python.exe -X utf8 tools/p027_schema.py",
       "fixture_hashes": [
         "tools/p027_schema.py:2099017894f14359151e17481ed197633259530556cee4153c52ec18b6a41f3e",
-        "docs/contracts/schemas/larm.schema.json:194302d1de232d41d3417affefb6d66ca269e3aae7f7c8bf68b8c0020e717e2a"
+        "docs/contracts/schemas/larm.schema.json:1e27cd667c415e8663bc6c8a0562257f8a3ac6cb44a0b14dfd61d1b065025aca"
       ],
       "expected": "Las formas declarativas permitidas coinciden con el schema público y se rechazan campos u operadores desconocidos.",
       "observed": "exit=0; CustomRules schema: 7 formas admitidas y 3 casos abiertos rechazados",
       "result": "PASS",
       "evidence_paths": [
-        "docs/reports/P027_runs/P027-SCHEMA-COMPATIBILITY.log#sha256=9427363d668e137d0eeb4820213b33aee2534705bc7bd4a7ce66ae96f8f3be08"
+        "docs/reports/P027_runs/P027-SCHEMA-COMPATIBILITY.log#sha256=96760434ec164d3232ef98a577cba0efe08dcb052a4b0c0537c0935985b85e2a"
       ]
     },
     {
@@ -109,10 +109,10 @@
         "migrations/0001_bootstrap.sql:a3c80076e1c79a5594e0595a8a146759ad6760d4b88b684cbd49415a63c22db9"
       ],
       "expected": "SQLite conserva el DTO, incrementa revisión con CAS, rechaza escrituras obsoletas o inválidas, detecta corrupción y revierte payload, revisión y evento si falla el outbox.",
-      "observed": "exit=0; Finished `test` profile [unoptimized + debuginfo] target(s) in 0.89s | Running unittests src\\lib.rs (target\\verification-final\\debug\\deps\\larm_db-91b02929f90c5f6c.exe)",
+      "observed": "exit=0; Compiling sqlx v0.9.0 | Compiling larm-db v0.1.0 (C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\crates\\larm-db) | Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 16s | Running unittests src\\lib.rs (target\\verification-final\\debug\\deps\\larm_db-9bb26c88d8c58254.exe)",
       "result": "PASS",
       "evidence_paths": [
-        "docs/reports/P027_runs/P027-SQLITE-CAS.log#sha256=ce71b91e6c7b48da4b5c90ca90b660aca97161b44f0b12a245955f087c02526a"
+        "docs/reports/P027_runs/P027-SQLITE-CAS.log#sha256=02620fb04aa91716c472c738d1241ac4c3881188f12ed7c757e8b79fa6381044"
       ]
     },
     {
@@ -122,13 +122,13 @@
       "fixture_hashes": [
         "crates/larm-domain/src/custom_rules.rs:32e80d712d5ec4ce2749be605c860e32a169de0529d4c55cd4c76678e5e02083",
         "crates/larm-api/src/custom_rules.rs:7ccfcbfc20d7086f139901cd63e2a8d5cad920968a6700d418ae7399cc48a196",
-        "docs/contracts/api-operations.json:7c99ada02337618f39e5e891ba6db220a73bdee7f3e8162e6ec1111f6eb45c3f"
+        "docs/contracts/api-operations.json:3ffc2b848c7c892dbab1cf502b1840281935d0b5d73aceb3bb0200b12f7dba3c"
       ],
       "expected": "GET/PATCH exponen ETag, If-Match requiere revisión actual y se rechazan schema y reglas semánticamente inválidos.",
-      "observed": "exit=0; Finished `test` profile [unoptimized + debuginfo] target(s) in 0.73s | Running unittests src\\lib.rs (target\\verification-final\\debug\\deps\\larm_api-3ad1071c3ed95ca7.exe)",
+      "observed": "exit=0; Compiling larm-core v0.1.0 (C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\crates\\larm-core) | Compiling larm-api v0.1.0 (C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\crates\\larm-api) | Finished `test` profile [unoptimized + debuginfo] target(s) in 56.82s | Running unittests src\\lib.rs (target\\verification-final\\debug\\deps\\larm_api-60e084f815a4f920.exe)",
       "result": "PASS",
       "evidence_paths": [
-        "docs/reports/P027_runs/P027-API-CAS-ETAG.log#sha256=51175e552ae3b3e8ce86c538768eea8dbaff5299842d52daf6c05952ee5c6f54"
+        "docs/reports/P027_runs/P027-API-CAS-ETAG.log#sha256=f9d76b0c2df5902ce6e881a77df0a5341fe89e8f84bc6e447578a3f8bc3d13dd"
       ]
     },
     {
@@ -138,13 +138,13 @@
       "fixture_hashes": [
         "crates/larm-db/src/custom_rules.rs:f325165ffaccb42d877c978089a5e6fbad854b4bca27fd993cf5dee8bfed5d1f",
         "crates/larm-api/src/custom_rules.rs:7ccfcbfc20d7086f139901cd63e2a8d5cad920968a6700d418ae7399cc48a196",
-        "apps/daemon/src/serve.rs:8191c6fb3f215316b1ed07acc7cebd6834c298df9d3a1b38871db9956149650b"
+        "apps/daemon/src/serve.rs:6394b8ae0f529bb3f93aff8aa7205608e46908d76bce7a8d73c913b3a61f2a29"
       ],
       "expected": "El daemon compila con la ruta P027 conectada al repositorio SQLite del settings table.",
-      "observed": "exit=0; Checking larm-runtime v0.1.0 (C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\crates\\larm-runtime) | Checking larm-daemon v0.1.0 (C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\apps\\daemon) | Finished `dev` profile [unoptimized + debuginfo] target(s) in 8.20s",
+      "observed": "exit=0; Checking larm-download v0.1.0 (C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\crates\\larm-download) | Checking larm-models v0.1.0 (C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\crates\\larm-models) | Checking larm-daemon v0.1.0 (C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\apps\\daemon) | Finished `dev` profile [unoptimized + debuginfo] target(s) in 3m 37s",
       "result": "PASS",
       "evidence_paths": [
-        "docs/reports/P027_runs/P027-DAEMON-WIRING.log#sha256=4800b154b9c90ea888973ac0ad4110cde4c3d4b2b49318d312c9f11ac3af860e"
+        "docs/reports/P027_runs/P027-DAEMON-WIRING.log#sha256=9e4fde9c7602d65c59a786940072f629f3f25e73b02b05237e46501e758c3427"
       ]
     },
     {
@@ -157,10 +157,10 @@
         "apps/desktop/src/customRules.test.tsx:ee5c20c05a96528e178c105a943282b440018e7b18301b23939acb559fed471b"
       ],
       "expected": "Configuración lee la revisión HTTP, visualiza la prioridad y el límite y guarda con If-Match.",
-      "observed": "exit=0; Test Files  1 passed (1) | Tests  1 passed (1) | Start at  11:55:38 | Duration  1.50s (environment 69%, tests 14%, import 11%, transform 6%)",
+      "observed": "exit=0; \u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m | \u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m | \u001b[2m   Start at \u001b[22m 06:02:27 | \u001b[2m   Duration \u001b[22m 1.24s\u001b[2m (environment 72%, import 14%, tests 10%, transform 4%)\u001b[22m",
       "result": "PASS",
       "evidence_paths": [
-        "docs/reports/P027_runs/P027-FRONTEND-PREVIEW-ETAG.log#sha256=66a79d1b11270b58853af337952bda16b0b317146f2d19545666aaf5ae54f84a"
+        "docs/reports/P027_runs/P027-FRONTEND-PREVIEW-ETAG.log#sha256=1fa3af51a10c2726602d1629f3803593212dddcba92ed6433b1a267a55efb619"
       ]
     },
     {
@@ -171,13 +171,13 @@
         "apps/desktop/src/api/customRules.ts:6d1e20746ebe357188ab5bf8312b3fc15dbfa6c59634ddb051a1ab80f9260414",
         "apps/desktop/src/customRules.tsx:8df0b777a5e75111c95c804c46297b8433c417e7d03db0c1f9599c3003a4ffed",
         "apps/desktop/src/customRules.test.tsx:ee5c20c05a96528e178c105a943282b440018e7b18301b23939acb559fed471b",
-        "apps/desktop/src/App.tsx:ffb522c436fb3e8f925ee4ca3a8f2e701d280df38da43e213918daa243457a0a"
+        "apps/desktop/src/App.tsx:ee2a7bf84ed5be3ea8ffd1de117ca3928fa9b5cb7564462c92414e1a6bece49e"
       ],
       "expected": "TypeScript, Vite y el empaquetado de interfaz compilan la pantalla y el cliente de reglas.",
-      "observed": "exit=0; dist/assets/core-CwxXejkd.js      0.09 kB │ gzip:  0.10 kB | dist/assets/index-DEA2tAa_.js   313.62 kB │ gzip: 94.42 kB | ✓ built in 191ms",
+      "observed": "exit=0; (!) Some chunks are larger than 500 kB after minification. Consider: | - Using dynamic import() to code-split the application | - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting | - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.\u001b[39m",
       "result": "PASS",
       "evidence_paths": [
-        "docs/reports/P027_runs/P027-FRONTEND-QUALITY.log#sha256=c43156eb4a1d2430c5aaef9c00f6d1ae7687c24ba26d0e653235a5497157d66e"
+        "docs/reports/P027_runs/P027-FRONTEND-QUALITY.log#sha256=5e3389f2fd8925b5962acee0a95302e881ebd212b9e081f5dab447f2ec2b226e"
       ]
     },
     {
@@ -197,5 +197,5 @@
     "dependencia P023 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
     "dependencia P031 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)"
   ],
-  "generated_at": "2026-10-22T10:55:44.600Z"
+  "generated_at": "2026-11-23T06:02:32.201Z"
 }

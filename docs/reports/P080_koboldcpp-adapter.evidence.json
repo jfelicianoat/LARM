@@ -1,0 +1,48 @@
+{
+  "prompt_id": "P080",
+  "status": "BLOCKED_REAL",
+  "host_id": "A9_Mega (Windows-11-10.0.26200-SP0)",
+  "environment_lock_hash": "73a9a32c864be998438fd047e13731e5a4b4595c4b799182e99e1f6fe4cbcd58",
+  "inputs_hash": "2efc60e50ae399b9290c402b2f5695c3a3c43c083e5c2f2a3d6cf710bcd6e7ce",
+  "changed_files": [
+    "adapters/runtime/koboldcpp/core.py",
+    "adapters/runtime/koboldcpp/tests/test_p080_core.py",
+    "docs/implementation/STATE.md",
+    "docs/reports/P080_koboldcpp-adapter.evidence.json",
+    "docs/reports/P080_koboldcpp-adapter.md",
+    "tools/p080_evidence.py"
+  ],
+  "tests": [
+    {
+      "id": "P080-REAL-launch-e-inferencia-pc-ia",
+      "kind": "REAL",
+      "command": "C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\.venv-tools\\Scripts\\python.exe -X utf8 -m unittest discover -s adapters/runtime/koboldcpp/tests -v",
+      "fixture_hashes": [],
+      "expected": "REAL sobre el PC IA con KoboldCpp 1.124.2 nocuda adquirido por GitHub (89,9 MB): adopción del ejecutable por ruta con sha256; launch MANAGED con el GGUF de P094 (tiny-random-llama-f16) y argumentos estructurados; APIs Kobold (/api/v1/model, /api/v1/generate) y OpenAI (/v1/models, /v1/chat/completions) observadas realmente expuestas por esta versión; inferencia REAL con benchmark (34-47 ms); cancelación del launch MANAGED; exe ausente como observación",
+      "observed": "exit=0; ---------------------------------------------------------------------- | Ran 4 tests in 0.202s | OK",
+      "result": "PASS",
+      "evidence_paths": [
+        "docs/reports/P080_runs/P080-REAL-launch-e-inferencia-pc-ia.log#sha256=5892b2724ee6ba49a8df4aba2a3a31832d1fded216f7b02bcfe655a2d0559e97"
+      ]
+    },
+    {
+      "id": "P080-REAL-benchmarks-extended",
+      "kind": "REAL",
+      "command": "benchmark extendido (memory profile) con modelos de producción",
+      "fixture_hashes": [],
+      "expected": "benchmark con modelos GGUF de producción y perfil de memoria del proceso",
+      "observed": "NO EJECUTADA: la inferencia REAL con benchmark básico está probada con el GGUF fixture de P094; el perfil de memoria con modelos de producción exige modelos de GB (adquisición pendiente)",
+      "result": "BLOCKED",
+      "evidence_paths": []
+    }
+  ],
+  "blockers": [
+    "benchmark extendido con modelos GGUF de producción (GB) en BLOCKED_REAL",
+    "dependencia P025 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P030 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P036 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P099 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P090 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)"
+  ],
+  "generated_at": "2026-11-18T22:12:37.426Z"
+}

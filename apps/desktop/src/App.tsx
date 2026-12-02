@@ -7,8 +7,7 @@ import { StoragePage } from "./storage";
 import { SourcesPage } from "./sources";
 import { AdaptersPage } from "./adapters";
 import { CustomRulesPage } from "./customRules";
-import { BandwidthSettings } from "./settings";
-import { LowDiskThresholdSettings } from "./settings";
+import { BandwidthSettings, LowDiskThresholdSettings, SystemSettingsPanel } from "./settings";
 import { RuntimesPage } from "./runtimes";
 import { InstancesPage } from "./instances";
 import { ModelsPage } from "./models";
@@ -17,6 +16,7 @@ import { HomePage } from "./home";
 import { DiscoverPage } from "./discover";
 import { NotificationsPage } from "./pages/Notifications";
 import { UpdatesPage } from "./pages/Updates";
+import { BenchmarksPage } from "./pages/Benchmarks";
 import { DiagnosticsPage, ScreenPage } from "./pages";
 import { DIAGNOSTICS, SCREENS, screenById } from "./screens";
 import "./styles.css";
@@ -80,7 +80,7 @@ function Shell({ transport, pollMs }: { transport: Transport; pollMs: number }) 
         <h1 ref={heading} tabIndex={-1}>{screen.title}</h1>
         <ErrorBoundary resetKey={screen.id}>
           {screen.id === DIAGNOSTICS.id ? (
-            <DiagnosticsPage snapshot={snapshot} onRetry={() => void refresh()} />
+            <DiagnosticsPage snapshot={snapshot} client={client} onRetry={() => void refresh()} />
           ) : (
             <ScreenPage screen={screen} snapshot={snapshot} onRetry={() => void refresh()} onDiagnostics={() => go(DIAGNOSTICS.id)}>
               {screen.id === "inicio" ? (
@@ -94,20 +94,23 @@ function Shell({ transport, pollMs }: { transport: Transport; pollMs: number }) 
               ) : screen.id === "runtimes" ? (
                 <RuntimesPage client={client} focusResourceId={resourceId} />
               ) : screen.id === "instancias" ? (
-                <InstancesPage client={client} />
+                <InstancesPage client={client} focusResourceId={resourceId} />
               ) : screen.id === "fuentes" ? (
                 <SourcesPage client={client} focusResourceId={resourceId} />
               ) : screen.id === "adaptadores" ? (
-                <AdaptersPage client={client} />
+                <AdaptersPage client={client} focusResourceId={resourceId} />
               ) : screen.id === "mis-modelos" ? (
                 <ModelsPage client={client} focusResourceId={resourceId} />
               ) : screen.id === "descargas" ? (
-                <DownloadsPage client={client} />
+                <DownloadsPage client={client} focusResourceId={resourceId} />
+              ) : screen.id === "benchmarks" ? (
+                <BenchmarksPage client={client} focusResourceId={resourceId} />
               ) : screen.id === "configuracion" ? (
                 <div className="settings-page">
                   <BandwidthSettings client={client} />
                   <LowDiskThresholdSettings client={client} />
                   <CustomRulesPage client={client} />
+                  <SystemSettingsPanel client={client} />
                 </div>
               ) : screen.id === "notificaciones" ? (
                 <NotificationsPage client={client} onNavigate={(target, id) => go(id ? `${target}?id=${encodeURIComponent(id)}` : target)} />

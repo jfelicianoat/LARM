@@ -1,0 +1,53 @@
+{
+  "prompt_id": "P130",
+  "status": "BLOCKED_REAL",
+  "host_id": "A9_Mega (Windows-11-10.0.26300-SP0)",
+  "environment_lock_hash": "73a9a32c864be998438fd047e13731e5a4b4595c4b799182e99e1f6fe4cbcd58",
+  "inputs_hash": "6160fbcae550f7f3ead7624c28fa90153d25264f8e3a74358231dc7f0e8c7d82",
+  "changed_files": [
+    "crates/larm-adapter-host/src/lib.rs",
+    "crates/larm-adapter-host/src/sandbox.rs",
+    "crates/larm-adapter-host/tests/sandbox_real.rs",
+    "docs/implementation/STATE.md",
+    "docs/reports/P130_sandboxing-remote-code-y-custom-components.evidence.json",
+    "docs/reports/P130_sandboxing-remote-code-y-custom-components.md",
+    "docs/security/sandbox.md",
+    "tools/p130_evidence.py"
+  ],
+  "tests": [
+    {
+      "id": "P130-CONTRACT-gate-sandbox",
+      "kind": "CONTRACT",
+      "command": "cargo test -p larm-adapter-host --lib sandbox",
+      "fixture_hashes": [],
+      "expected": "oráculos del prompt: approval absent (sandbox_approval_required con el estado §93 REMOTE_CODE_REQUIRED en el detalle técnico — nunca ejecución silenciosa) y approval present (plan de worker aislado con isolation_level=process_isolation, allowlist y raíz controlada); hash changes invalidates approval (otro hash/versión no reutilizan la aprobación; registro inconsistente → sandbox_approval_invalidated); worker crash (salida != 0 es crash, la aprobación persiste y el reintento sigue sandboxeado); estados §93 exactos; allowlist y working dir controlados con anti-truco-de-prefijo",
+      "observed": "exit=0; Compiling larm-adapter-host v0.1.0 (C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\crates\\larm-adapter-host) | Finished `test` profile [unoptimized + debuginfo] target(s) in 9.30s | Running unittests src\\lib.rs (target\\debug\\deps\\larm_adapter_host-85a2ff21f23d7668.exe)",
+      "result": "PASS",
+      "evidence_paths": [
+        "docs/reports/P130_runs/P130-CONTRACT-gate-sandbox.log#sha256=7bb3cab2abf10c029788e8dd63a9ddc9ed424480cfed58fbb0e8ab5f31a36cff"
+      ]
+    },
+    {
+      "id": "P130-REAL-job-object-pc-ia",
+      "kind": "REAL",
+      "command": "cargo test -p larm-adapter-host --test sandbox_real",
+      "fixture_hashes": [],
+      "expected": "sandbox REAL en el PC IA: gate real → worker real (cmd/ping 30 s) ejecutado DENTRO de un Windows Job Object sin admin con working dir controlado real; el proceso es miembro verificado del job (aislamiento aplicado por el SO); crash REAL con kill → salida != 0 → crashed; cierre del job sin huérfanos (kill-on-close); la aprobación persiste tras el crash y la versión nueva del artefacto la invalida",
+      "observed": "exit=0; Compiling larm-adapter-host v0.1.0 (C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\crates\\larm-adapter-host) | Finished `test` profile [unoptimized + debuginfo] target(s) in 1.46s | Running tests\\sandbox_real.rs (target\\debug\\deps\\sandbox_real-7ac031ad8a51b883.exe)",
+      "result": "PASS",
+      "evidence_paths": [
+        "docs/reports/P130_runs/P130-REAL-job-object-pc-ia.log#sha256=1cd0c7185e2526684f9491fa61b8c4d18f40866d4347f729cedfefd21c744769"
+      ]
+    }
+  ],
+  "blockers": [
+    "dependencias P022/P071/P078/P026/P028 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "la ejecución REAL de adapters con código remoto (ComfyUI custom nodes, custom ops) exige los runtimes cualificados de las dependencias",
+    "dependencia P022 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P071 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P078 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P026 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P028 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)"
+  ],
+  "generated_at": "2026-11-21T18:42:17.953Z"
+}

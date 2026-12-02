@@ -1,0 +1,49 @@
+{
+  "prompt_id": "P069",
+  "status": "BLOCKED_REAL",
+  "host_id": "A9_Mega (Windows-11-10.0.26200-SP0)",
+  "environment_lock_hash": "73a9a32c864be998438fd047e13731e5a4b4595c4b799182e99e1f6fe4cbcd58",
+  "inputs_hash": "c5899e2d2454dee8313ae37954d3ea06bbd7f3f2e2760eee975af8b178c13c65",
+  "changed_files": [
+    "crates/larm-runtime/src/lib.rs",
+    "crates/larm-runtime/src/qualification.rs",
+    "docs/implementation/STATE.md",
+    "docs/operations/lemonade-diagnostics.md",
+    "docs/operations/lemonade-diagnostics.md",
+    "docs/reports/P069_lemonade-certificacion-modelo-por-modelo-para-ai-broker.evidence.json",
+    "docs/reports/P069_lemonade-certificacion-modelo-por-modelo-para-ai-broker.md",
+    "tools/p069_evidence.py"
+  ],
+  "tests": [
+    {
+      "id": "P069-CONTRACT-pipeline-70-pc-ia",
+      "kind": "CONTRACT",
+      "command": "cargo test -p larm-runtime --lib qualification",
+      "fixture_hashes": [],
+      "expected": "pipeline §70 completo (DISCOVERED->TOOLS_PASS/BROKER_ELIGIBLE) con resultado por etapa y causa original preservada junto a la normalizada; matrix mock de fallos (fallo en LOAD_PASS para el pipeline con las etapas previas PASS); el fallo de un modelo NO marca el host (P069.6); política de adopción (load/unload exige TestEnvironment o ConfirmedManage — P069.2); diagnóstico exportable Broker vs Lemonade sin secretos ni rutas absolutas (P069.5)",
+      "observed": "exit=0; Finished `test` profile [unoptimized + debuginfo] target(s) in 2.04s | Running unittests src\\lib.rs (target\\debug\\deps\\larm_runtime-45e3c253e8fb1644.exe)",
+      "result": "PASS",
+      "evidence_paths": [
+        "docs/reports/P069_runs/P069-CONTRACT-pipeline-70-pc-ia.log#sha256=c9a1ba9597f5324e0c97f5a1dbcc9e4476420273eb95f290aa106eda48da507f"
+      ]
+    },
+    {
+      "id": "P069-REAL-qualification-con-modelo",
+      "kind": "REAL",
+      "command": "calificación real de al menos un modelo de Lemonade",
+      "fixture_hashes": [],
+      "expected": "qualify real contra Lemonade con un modelo cargado (exige autorización del operador para load o un modelo ya cargado por el operador)",
+      "observed": "NO EJECUTADA: el pipeline y sus etapas están probados con el mock del oráculo; la calificación real exige que el operador cargue un modelo (P068 req 5: sólo probe read-only sin autorización)",
+      "result": "BLOCKED",
+      "evidence_paths": []
+    }
+  ],
+  "blockers": [
+    "calificación real de un modelo de Lemonade: exige autorización del operador para load/unload (P069.2) o un modelo ya cargado",
+    "dependencia P068 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P036 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P042 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P090 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)"
+  ],
+  "generated_at": "2026-11-19T22:52:35.860Z"
+}

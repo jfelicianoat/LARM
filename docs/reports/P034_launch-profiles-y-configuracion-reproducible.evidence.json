@@ -1,9 +1,9 @@
 {
   "prompt_id": "P034",
   "status": "BLOCKED_REAL",
-  "host_id": "A9_Mega (Windows-11-10.0.26200-SP0)",
-  "environment_lock_hash": "c21eb50332753c9aca1cedf73f8eb296f6dc076d30bc6e2d64489b10296c59c4",
-  "inputs_hash": "49d2bc8239fdab1cae595de646b977e55bbcfa0d632a9c66222d9360549e4939",
+  "host_id": "A9_Mega (Windows-11-10.0.26300-SP0)",
+  "environment_lock_hash": "73a9a32c864be998438fd047e13731e5a4b4595c4b799182e99e1f6fe4cbcd58",
+  "inputs_hash": "749ac45825a565603bba9b057212f449a02884be9ab1fb0870e1dcf217d16fc8",
   "changed_files": [
     "apps/daemon/src/serve.rs",
     "apps/desktop/src/api/launchProfiles.ts",
@@ -37,10 +37,10 @@
         "crates/larm-domain/src/launch.rs:f8800637db42f6bd60a84e78f43a6187c2ec332925fb623a6d4146bd61bc3a6c"
       ],
       "expected": "DTO cerrado, campos nullable obligatorios, hash sensible a parámetros/backend, diff JSON Pointer estable y corrupción rechazada.",
-      "observed": "exit=0; warning: `larm-domain` (lib test) generated 1 warning | Finished `test` profile [unoptimized + debuginfo] target(s) in 0.39s | Running unittests src\\lib.rs (target\\verification-final\\debug\\deps\\larm_domain-8b4cf033dcba57e7.exe)",
+      "observed": "exit=0; Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s | Running unittests src\\lib.rs (target\\verification-final\\debug\\deps\\larm_domain-11b22671b55091d0.exe)",
       "result": "PASS",
       "evidence_paths": [
-        "docs/reports/P034_runs/P034-DOMAIN-HASH-AND-DIFF.log#sha256=b85da5db35957c7a80b70eb2263fa152a869169cea26856097910dfdfae33dd2"
+        "docs/reports/P034_runs/P034-DOMAIN-HASH-AND-DIFF.log#sha256=bb66d78fdcd4b1572f629c4053fd6dc30002344cfeea788485858332eb35007a"
       ]
     },
     {
@@ -52,10 +52,10 @@
         "crates/larm-runtime/src/profiles.rs:4cc0ac2ceeb1d0dcad7ee1faed07afab8b73571beedab31f6f0ab6e70493d0c5"
       ],
       "expected": "ECO/BALANCED/PERFORMANCE/LONG_CONTEXT materializan fórmulas de contrato 04 usando sólo hardware/contexto observado y parámetros explícitos.",
-      "observed": "exit=0; warning: `larm-adapter-host` (lib) generated 1 warning | Finished `test` profile [unoptimized + debuginfo] target(s) in 1.10s | Running unittests src\\lib.rs (target\\verification-final\\debug\\deps\\larm_runtime-93d03372030a0bc8.exe)",
+      "observed": "exit=0; Finished `test` profile [unoptimized + debuginfo] target(s) in 0.35s | Running unittests src\\lib.rs (target\\verification-final\\debug\\deps\\larm_runtime-45e3c253e8fb1644.exe)",
       "result": "PASS",
       "evidence_paths": [
-        "docs/reports/P034_runs/P034-BUILTIN-MATERIALIZATION.log#sha256=8393b3e1d9480965c7bccc3d3b3eb2c7b418112aed991dfbb72b1befded17ed6"
+        "docs/reports/P034_runs/P034-BUILTIN-MATERIALIZATION.log#sha256=3418fc1b66f565ca8c60138759c4d819dd193b2e62436fd51ab187245b60eee7"
       ]
     },
     {
@@ -68,10 +68,10 @@
         "migrations/0001_bootstrap.sql:a3c80076e1c79a5594e0595a8a146759ad6760d4b88b684cbd49415a63c22db9"
       ],
       "expected": "Create/replay/conflicto, edición CAS, borrado, recarga de dos parámetros y hashes, detección de corrupción y rollback conjunto de perfil/outbox/idempotencia.",
-      "observed": "exit=0; warning: `larm-domain` (lib) generated 1 warning | Finished `test` profile [unoptimized + debuginfo] target(s) in 0.68s | Running unittests src\\lib.rs (target\\verification-final\\debug\\deps\\larm_db-91b02929f90c5f6c.exe)",
+      "observed": "exit=0; Finished `test` profile [unoptimized + debuginfo] target(s) in 0.16s | Running unittests src\\lib.rs (target\\verification-final\\debug\\deps\\larm_db-9bb26c88d8c58254.exe)",
       "result": "PASS",
       "evidence_paths": [
-        "docs/reports/P034_runs/P034-SQLITE-CRUD-IDEMPOTENCY-OUTBOX.log#sha256=8194d96f7db454548d4dfab00f95e414aba8637365fd5eb36851ca231f26cadd"
+        "docs/reports/P034_runs/P034-SQLITE-CRUD-IDEMPOTENCY-OUTBOX.log#sha256=b195d7d7fff959e61f4834352b893af231bb6c73c161678aaa0b0c589ddf6f41"
       ]
     },
     {
@@ -81,14 +81,14 @@
       "fixture_hashes": [
         "crates/larm-domain/src/launch_profile.rs:a72daf93a653cf4f47db8cbefddf94c3fe3d7a9fb91b90241316de3c7de0084d",
         "crates/larm-api/src/launch_profiles.rs:c0b819ea2c2eb24d09d57182dbf2c402cb7764125ebd62fe948a4617b5d856b8",
-        "crates/larm-api/src/openapi.rs:4b7b573a22439993fc2278e84d0cd7237332c92b61233558318a9dbb599e03fe",
-        "docs/contracts/api-operations.json:7c99ada02337618f39e5e891ba6db220a73bdee7f3e8162e6ec1111f6eb45c3f"
+        "crates/larm-api/src/openapi.rs:632fba29fc84812d634838b61e7185710813a56ff74513d206e6209f677d2f56",
+        "docs/contracts/api-operations.json:3ffc2b848c7c892dbab1cf502b1840281935d0b5d73aceb3bb0200b12f7dba3c"
       ],
       "expected": "Cinco operaciones contractuales, scope runtimes:write, query/body estrictos, idempotencia y ETag/If-Match se prueban con el puerto de repositorio; la persistencia real se prueba en el caso SQLite separado.",
-      "observed": "exit=0; Finished `test` profile [unoptimized + debuginfo] target(s) in 0.78s | Running unittests src\\lib.rs (target\\verification-final\\debug\\deps\\larm_api-3ad1071c3ed95ca7.exe)",
+      "observed": "exit=0; Finished `test` profile [unoptimized + debuginfo] target(s) in 0.23s | Running unittests src\\lib.rs (target\\verification-final\\debug\\deps\\larm_api-60e084f815a4f920.exe)",
       "result": "PASS",
       "evidence_paths": [
-        "docs/reports/P034_runs/P034-API-AUTH-CRUD-ETAG.log#sha256=1236f259ad77ad4bae3d250a98294529672c550f2581dee5876c62b1ba075171"
+        "docs/reports/P034_runs/P034-API-AUTH-CRUD-ETAG.log#sha256=66ece0bf8ac0484f384b8c8f6da584f61909e2bbf87dbc13e2cbb066306c3c31"
       ]
     },
     {
@@ -100,10 +100,10 @@
         "crates/larm-domain/src/launch.rs:f8800637db42f6bd60a84e78f43a6187c2ec332925fb623a6d4146bd61bc3a6c"
       ],
       "expected": "El adaptador declarativo rechaza opciones desconocidas, argumentos extra y rutas inseguras antes de IO, y limita entorno al allowlist cualificado.",
-      "observed": "exit=0; Finished `test` profile [unoptimized + debuginfo] target(s) in 0.56s | Running unittests src\\lib.rs (target\\verification-final\\debug\\deps\\larm_adapter_sdk-a6f544fc4dac98d5.exe)",
+      "observed": "exit=0; Compiling ed25519-dalek v3.0.0 | Compiling larm-adapter-sdk v0.1.0 (C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\crates\\larm-adapter-sdk) | Finished `test` profile [unoptimized + debuginfo] target(s) in 52.29s | Running unittests src\\lib.rs (target\\verification-final\\debug\\deps\\larm_adapter_sdk-b639b1a259e4695c.exe)",
       "result": "PASS",
       "evidence_paths": [
-        "docs/reports/P034_runs/P034-INVALID-ADAPTER-OPTIONS-AND-ENV.log#sha256=8eb683be29d2fc5a5444fed527af109e2850dc35152f76e4da0aaf32d494647c"
+        "docs/reports/P034_runs/P034-INVALID-ADAPTER-OPTIONS-AND-ENV.log#sha256=3a84bb4eb44236b43d6c909d039197466004ce8c83fdd40d13f8511eabc442d9"
       ]
     },
     {
@@ -111,13 +111,13 @@
       "kind": "INTEGRATION",
       "command": "cargo test -p larm-domain --lib instances::tests::snapshot_persistido_detecta_cambios_en_plan_o_en_hash_exterior -j 1 -- --exact --test-threads=1",
       "fixture_hashes": [
-        "crates/larm-domain/src/instances.rs:491905282e3d4674015760de61de01e8cd8ee7c9a2fc88dc05ac47372a7af2d8"
+        "crates/larm-domain/src/instances.rs:e253146f20a55019ca1c622e64a838ef7c85ed4f0530204e6660bae10340337b"
       ],
       "expected": "Un cambio del plan efectivo o del hash externo invalida el snapshot inmutable de RuntimeInstance.",
-      "observed": "exit=0; warning: `larm-domain` (lib test) generated 1 warning | Finished `test` profile [unoptimized + debuginfo] target(s) in 0.38s | Running unittests src\\lib.rs (target\\verification-final\\debug\\deps\\larm_domain-8b4cf033dcba57e7.exe)",
+      "observed": "exit=0; Finished `test` profile [unoptimized + debuginfo] target(s) in 0.12s | Running unittests src\\lib.rs (target\\verification-final\\debug\\deps\\larm_domain-11b22671b55091d0.exe)",
       "result": "PASS",
       "evidence_paths": [
-        "docs/reports/P034_runs/P034-SNAPSHOT-IMMUTABILITY.log#sha256=44a75bbfc894593dcd1e776c3f2c52f38cf0f04d79adc702a2ae27c9d4b88ba9"
+        "docs/reports/P034_runs/P034-SNAPSHOT-IMMUTABILITY.log#sha256=d73e9575b6ab22824542c77ac84ddfe29ce4d91a178bccfa292cf41105a674a5"
       ]
     },
     {
@@ -125,15 +125,15 @@
       "kind": "INTEGRATION",
       "command": "cargo test -p larm-db --lib instances::tests::create_transition_and_outbox_are_atomic_and_use_cas -j 1 -- --exact --test-threads=1",
       "fixture_hashes": [
-        "crates/larm-domain/src/instances.rs:491905282e3d4674015760de61de01e8cd8ee7c9a2fc88dc05ac47372a7af2d8",
-        "crates/larm-db/src/instances.rs:3f0cc648bb6b1cbb6bd5d915836572582312e29a2935ae494d120876228ea449",
+        "crates/larm-domain/src/instances.rs:e253146f20a55019ca1c622e64a838ef7c85ed4f0530204e6660bae10340337b",
+        "crates/larm-db/src/instances.rs:a2116adec88d31986a5f0b6c5e318af1377bd6ac2675191e27e22c0a2b00595e",
         "migrations/0001_bootstrap.sql:a3c80076e1c79a5594e0595a8a146759ad6760d4b88b684cbd49415a63c22db9"
       ],
       "expected": "El snapshot del plan y sus parámetros efectivos sobreviven a create/lectura SQLite junto a transición CAS y outbox atómico.",
-      "observed": "exit=0; warning: `larm-domain` (lib) generated 1 warning | Finished `test` profile [unoptimized + debuginfo] target(s) in 0.68s | Running unittests src\\lib.rs (target\\verification-final\\debug\\deps\\larm_db-91b02929f90c5f6c.exe)",
+      "observed": "exit=0; Finished `test` profile [unoptimized + debuginfo] target(s) in 0.16s | Running unittests src\\lib.rs (target\\verification-final\\debug\\deps\\larm_db-9bb26c88d8c58254.exe)",
       "result": "PASS",
       "evidence_paths": [
-        "docs/reports/P034_runs/P034-SNAPSHOT-SQLITE-ROUNDTRIP.log#sha256=13800b1f67a2bc7621305a16e50ab64e8dbff63554618c4e327ad49c9acc23aa"
+        "docs/reports/P034_runs/P034-SNAPSHOT-SQLITE-ROUNDTRIP.log#sha256=7d6575b5691951c4c24dd2710639bb3e0c057bd2ad409a6b0a0dfbcc7ccc5c7d"
       ]
     },
     {
@@ -143,14 +143,14 @@
       "fixture_hashes": [
         "apps/desktop/src/api/launchProfiles.ts:bd1a2cacfecc7bde946916cb33bc962808329fbbd378b67c9f827df1431ccf8f",
         "apps/desktop/src/launchProfiles.tsx:53dc4a8259b4e0d683aa96e58bd41f256fdd41aa104c9ae712bb565f30c7ad3d",
-        "apps/desktop/src/runtimes.tsx:da8dd1834a53f52e095997bf7d351db9e53a48c17b6fa0daceb48a76365b8f64",
-        "apps/desktop/src/runtimes.test.tsx:3f594d60e201408fbd6638f6bada93cc5f9c6358d2f9adbbd961a780d39e4f5a"
+        "apps/desktop/src/runtimes.tsx:4a50c8eb20c0fe483f5c02d55c57200783b6c38ca1f3463388f30d6d5eb5547c",
+        "apps/desktop/src/runtimes.test.tsx:1bb7431d69521346f4b05e080bcd2ebfb8f482fc85afa2652d6bcbf84b8cd9cf"
       ],
       "expected": "La pantalla crea y copia perfiles, muestra los cambios efectivos y guarda una revisión con If-Match.",
-      "observed": "exit=0; Test Files  1 passed (1) | Tests  1 passed | 18 skipped (19) | Start at  12:58:00 | Duration  3.87s (environment 57%, tests 21%, import 11%, transform 11%)",
+      "observed": "exit=0; \u001b[2m Test Files \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[90m (1)\u001b[39m | \u001b[2m      Tests \u001b[22m \u001b[1m\u001b[32m1 passed\u001b[39m\u001b[22m\u001b[2m | \u001b[22m\u001b[33m27 skipped\u001b[39m\u001b[90m (28)\u001b[39m | \u001b[2m   Start at \u001b[22m 09:12:27 | \u001b[2m   Duration \u001b[22m 1.74s\u001b[2m (environment 53%, tests 18%, transform 17%, import 12%)\u001b[22m",
       "result": "PASS",
       "evidence_paths": [
-        "docs/reports/P034_runs/P034-DESKTOP-PROFILE-WORKFLOW.log#sha256=d931484452e6c7ea21e9c2c57eb6e8a3f5a34702ba64ca2582c0a6e1ea632c35"
+        "docs/reports/P034_runs/P034-DESKTOP-PROFILE-WORKFLOW.log#sha256=780e0357346c2b4a785c3ff1603a53d70077c09acecb43f042a7e6c7ae4baacb"
       ]
     },
     {
@@ -160,13 +160,13 @@
       "fixture_hashes": [
         "crates/larm-db/src/launch_profiles.rs:be02f5d06d24d774a261f0ce6a6a66a447b105bac28d4434813092c99cb79ee2",
         "crates/larm-api/src/launch_profiles.rs:c0b819ea2c2eb24d09d57182dbf2c402cb7764125ebd62fe948a4617b5d856b8",
-        "apps/daemon/src/serve.rs:b6988407a8d3b0c4ec3e6a5e67a0b465dc82eb166392a2106987403007a44103"
+        "apps/daemon/src/serve.rs:6394b8ae0f529bb3f93aff8aa7205608e46908d76bce7a8d73c913b3a61f2a29"
       ],
       "expected": "El daemon compila con el repositorio LaunchProfile durable montado en las rutas contractuales.",
-      "observed": "exit=0; warning: hard linking files in the incremental compilation cache failed. copying files instead. consider moving the cache directory to a file system which supports hard linking in session dir `\\\\?\\C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\target\\verification-final\\debug\\incremental\\larm_hardware-05n7gtiqny3nu\\s-hng4mt4499-136fnb2-working` | warning: `larm-hardware` (lib) generated 1 warning | Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.21s",
+      "observed": "exit=0; Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.36s",
       "result": "PASS",
       "evidence_paths": [
-        "docs/reports/P034_runs/P034-DAEMON-WIRING.log#sha256=db7ca9dc1669ee7ff4a6e1bcf84b91ed93d5c41115aab35e5d3212be94cc9fde"
+        "docs/reports/P034_runs/P034-DAEMON-WIRING.log#sha256=8bb1c95580521aeeeb2d9c3237c581f79b58e4676b6a36aecb3311982e67bb8a"
       ]
     },
     {
@@ -174,14 +174,14 @@
       "kind": "REAL",
       "command": "cargo test -p larm-adapter-host --test runtime sesion_cualificada_inicia_proceso_propio_desde_snapshot_efectivo -j 1 -- --exact --test-threads=1",
       "fixture_hashes": [
-        "crates/larm-domain/src/instances.rs:491905282e3d4674015760de61de01e8cd8ee7c9a2fc88dc05ac47372a7af2d8",
-        "crates/larm-adapter-host/tests/runtime.rs:7ae85a76fae5674a0bb33aa5ce885f0ce951238cea6629702c5f21b740ce1f22"
+        "crates/larm-domain/src/instances.rs:e253146f20a55019ca1c622e64a838ef7c85ed4f0530204e6660bae10340337b",
+        "crates/larm-adapter-host/tests/runtime.rs:348918e0da5e27dc24fda0000120aebe24da5d1a9330414973e01fc694f12230"
       ],
       "expected": "En Windows, un worker fixture inicia un proceso propio con argumentos y entorno autorizados, observa el límite y snapshot efectivo, termina gracefulmente y no escribe el valor secreto en logs.",
-      "observed": "exit=0; warning: `larm-adapter-sdk` (lib) generated 1 warning | Finished `test` profile [unoptimized + debuginfo] target(s) in 0.91s | Running tests\\runtime.rs (target\\verification-final\\debug\\deps\\runtime-05bd422a8a63130e.exe)",
+      "observed": "exit=0; Compiling larm-adapter-host v0.1.0 (C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\crates\\larm-adapter-host) | Compiling larm-events v0.1.0 (C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\crates\\larm-events) | Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 44s | Running tests\\runtime.rs (target\\verification-final\\debug\\deps\\runtime-60fb06d7ab3de058.exe)",
       "result": "PASS",
       "evidence_paths": [
-        "docs/reports/P034_runs/P034-WINDOWS-EFFECTIVE-PROCESS.log#sha256=15f4f719d1a3920243496c6af90d53d81b036358d3f07a0e9091bec5e3715037"
+        "docs/reports/P034_runs/P034-WINDOWS-EFFECTIVE-PROCESS.log#sha256=7677104c2da321db2eabf743f3a2c62b4b16d3258caf90dd6784dbbbf5d22b7a"
       ]
     },
     {
@@ -201,5 +201,5 @@
     "dependencia P030 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
     "dependencia P033 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)"
   ],
-  "generated_at": "2026-10-22T11:58:27.224Z"
+  "generated_at": "2026-11-23T09:14:24.959Z"
 }

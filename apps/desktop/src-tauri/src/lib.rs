@@ -3,6 +3,7 @@
 
 pub mod api;
 pub mod commands;
+pub mod events;
 mod instance;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -21,13 +22,15 @@ pub fn run() {
         };
     tauri::Builder::default()
         .manage(api::ApiTransport::default())
+        .manage(events::EventsTask::default())
         .invoke_handler(tauri::generate_handler![
             commands::ping,
             commands::smoke_enabled,
             commands::smoke_report,
             commands::inspect_adapter_package,
             commands::larm_install_status,
-            api::api_request
+            api::api_request,
+            events::api_events
         ])
         .run(tauri::generate_context!())
         .map_err(|e| {

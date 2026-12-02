@@ -9,6 +9,7 @@ export interface TransformAdapter {
   version: string;
   family: string;
   state: string;
+  package_hash?: string;
 }
 
 interface Page<T> { items: T[]; next_cursor: string | null }
@@ -40,6 +41,7 @@ interface StorageEstimate {
 export interface TransformationPlan {
   plan_id: string;
   plan_hash: string;
+  resource_ids?: string[];
   steps: PlanStep[];
   storage_estimate: StorageEstimate;
   expires_at: string;
@@ -150,6 +152,14 @@ export function ModelTransform({ client, variantId, onCompleted, onClose }: {
     return () => clearInterval(timer);
   }, [client, receipt, job, onCompleted]);
 
+  const invalidatePlan = () => {
+    if (plan !== null) {
+      setPlan(null);
+      setConfirmed(false);
+      setError(null);
+    }
+  };
+
   const preparePlan = async () => {
     setError(null);
     setPlan(null);
@@ -165,6 +175,7 @@ export function ModelTransform({ client, variantId, onCompleted, onClose }: {
       const plan = await client.request<TransformationPlan>({
         method: "POST",
         path: "/api/v1/transform-plans",
+        headers: { "Idempotency-Key": `transform-plan-${crypto.randomUUID()}` },
         body: {
           input_variant_id: variantId,
           adapter_id: adapterId,
@@ -187,10 +198,28 @@ export function ModelTransform({ client, variantId, onCompleted, onClose }: {
     if (!plan) return;
     setError(null);
     try {
+      let approvalId: string | null = null;
+      if (plan.approval_required) {
+        const chosen = adapters.find((item) => item.adapter_id === adapterId);
+        const approval = await client.request<{ resource_id: string }>({
+          method: "POST",
+          path: "/api/v1/approvals",
+          headers: { "Idempotency-Key": `transform-approval-${plan.plan_hash}` },
+          body: {
+            operation_digest: plan.plan_hash,
+            resource_ids: plan.resource_ids && plan.resource_ids.length > 0 ? plan.resource_ids : [variantId],
+            code_hash: chosen?.package_hash ?? null,
+            permissions: {},
+            approved: true,
+          },
+        });
+        approvalId = approval.resource_id;
+      }
       const receipt = await client.request<JobReceipt>({
         method: "POST",
         path: "/api/v1/transformations",
-        body: { plan_id: plan.plan_id, plan_hash: plan.plan_hash, approval_id: null },
+        headers: { "Idempotency-Key": `transform-exec-${plan.plan_hash}` },
+        body: { plan_id: plan.plan_id, plan_hash: plan.plan_hash, approval_id: approvalId },
       });
       setReceipt(receipt);
     } catch (e) {
@@ -232,15 +261,15 @@ export function ModelTransform({ client, variantId, onCompleted, onClose }: {
     {!loading && adapters.length > 0 && <>
       <div className="form-grid">
         <label htmlFor={`${id}-adapter`}>Adaptador de transformación</label>
-        <select id={`${id}-adapter`} value={adapterId} onChange={(event) => setAdapterId(event.target.value)} disabled={plan !== null || receipt !== null}>
+        <select id={`${id}-adapter`} value={adapterId} onChange={(event) => { setAdapterId(event.target.value); invalidatePlan(); }} disabled={planning || receipt !== null}>
           {adapters.map((item) => <option key={item.id} value={item.adapter_id}>{item.adapter_id} · v{item.version}</option>)}
         </select>
         <label htmlFor={`${id}-format`}>Formato de salida</label>
-        <input id={`${id}-format`} value={targetFormat} onChange={(event) => setTargetFormat(event.target.value)} placeholder="GGUF" disabled={plan !== null || receipt !== null} />
+        <input id={`${id}-format`} value={targetFormat} onChange={(event) => { setTargetFormat(event.target.value); invalidatePlan(); }} placeholder="GGUF" disabled={planning || receipt !== null} />
         <label htmlFor={`${id}-quant`}>Cuantización (opcional)</label>
-        <input id={`${id}-quant`} value={quantization} onChange={(event) => setQuantization(event.target.value)} placeholder="Q8_0" disabled={plan !== null || receipt !== null} />
+        <input id={`${id}-quant`} value={quantization} onChange={(event) => { setQuantization(event.target.value); invalidatePlan(); }} placeholder="Q8_0" disabled={planning || receipt !== null} />
         <label htmlFor={`${id}-target`}>Destino</label>
-        <select id={`${id}-target`} value={targetId} onChange={(event) => setTargetId(event.target.value)} disabled={plan !== null || receipt !== null}>
+        <select id={`${id}-target`} value={targetId} onChange={(event) => { setTargetId(event.target.value); invalidatePlan(); }} disabled={planning || receipt !== null}>
           {locations.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
         </select>
       </div>

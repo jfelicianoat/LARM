@@ -738,4 +738,19 @@ describe("pantalla Mis modelos", () => {
     expect(deletion.headers?.["If-Match"]).toBe("1");
     expect(deletion.path).toContain(`plan_hash=${plan.plan_hash}`);
   });
+
+  it("consulta la procedencia de artefactos bajo demanda (AUD-08)", async () => {
+    const provId = "0192aaaa-0000-7000-8000-000000000096";
+    const t = transport({
+      "GET /api/v1/variants?limit=50": [page([variant(localId, "AVAILABLE", "AVAILABLE")])],
+      [`GET /api/v1/variants/${localId}/detail`]: [json(detail(localId, "Gemma local", true, "AVAILABLE"))],
+      "GET /api/v1/artifact-provenance?limit=200": [page([{
+        id: provId, artifact_id: requiredId, revision_key: "rev-1", parents: [],
+        tool_id: "olive", tool_version: "0.13.0", license_id: "apache-2.0", trust: "VERIFIED",
+      }])],
+    });
+    open(t);
+    fireEvent.click(await screen.findByRole("button", { name: "Consultar procedencia" }));
+    expect(await screen.findByText(/olive 0\.13\.0 · revisión rev-1 · confianza VERIFIED/)).toBeTruthy();
+  });
 });

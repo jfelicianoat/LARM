@@ -180,6 +180,87 @@ describe("pantalla Almacenamiento", () => {
     expect(t.calls.filter((c) => c.method === "DELETE")[0].headers).toEqual({ "if-match": "1" });
   });
 
+  it("una lease activa bloquea la operación y lo explica (P139)", async () => {
+    const a = loc("0192aaaa-0000-7000-8000-000000000001", "Modelos");
+    const t = transport({
+      [LIST]: [page([a])],
+      [`DELETE /api/v1/storage-locations/${a.id}`]: [error(409, "ACTIVE_LEASE", "location_has_active_lease")],
+    });
+    open(t);
+    fireEvent.click(within(await screen.findByRole("article", { name: "Ubicación Modelos" })).getByRole("button", { name: "Quitar" }));
+    fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Quitar" }));
+    expect((await within(screen.getByRole("alertdialog")).findByRole("alert")).textContent).toContain("lease activa");
+    // La ubicación sigue en la lista (no se borró).
+    expect(await screen.findByRole("article", { name: "Ubicación Modelos" })).toBeTruthy();
+  });
+
+  it("dos roots del mismo volumen comparten el presupuesto físico (P139)", async () => {
+    const aId = "0192aaaa-0000-7000-8000-000000000001";
+    const bId = "0192aaaa-0000-7000-8000-000000000002";
+    const a = loc(aId, "Modelos", {
+      metadata: { volume_budget: { usable_bytes: "172387418112", shared_with: [bId] }, performance_class_source: "observed" },
+    });
+    const b = loc(bId, "Cache", {
+      root_path: "C:\\IA\\Cache",
+      metadata: { volume_budget: { usable_bytes: "172387418112", shared_with: [aId] }, performance_class_source: "observed" },
+    });
+    const t = transport({
+      [LIST]: [page([a, b])],
+    });
+    open(t);
+    const cardA = await screen.findByRole("article", { name: "Ubicación Modelos" });
+    expect(within(cardA).getByText(/Comparte el disco con Cache/)).toBeTruthy();
+    expect(within(cardA).getByText(/el espacio y la reserva son de todo el disco/)).toBeTruthy();
+    const cardB = screen.getByRole("article", { name: "Ubicación Cache" });
+    expect(within(cardB).getByText(/Comparte el disco con Modelos/)).toBeTruthy();
+  });
+
+  it("un root de sólo lectura se rechaza en el preflight del formulario (P139)", async () => {
+    const t = transport({
+      [LIST]: [page([]), page([])],
+      ["POST /api/v1/storage-locations"]: [error(422, "VALIDATION_FAILED", "root_not_writable")],
+    });
+    open(t);
+    await screen.findByText(/Todavía no hay ninguna ubicación/);
+    fireEvent.click(screen.getByRole("button", { name: "Añadir ubicación" }));
+    fireEvent.change(screen.getByLabelText("Nombre"), { target: { value: "Solo lectura" } });
+    fireEvent.change(screen.getByLabelText("Carpeta"), { target: { value: "D:\\ReadOnly" } });
+    fireEvent.click(screen.getByRole("button", { name: "Guardar" }));
+    expect((await screen.findByRole("alert")).textContent).toContain("LARM no puede escribir en esa carpeta");
+  });
+
+  it("el cambio de letra de unidad se explica como identidad de volumen cambiada (P139)", async () => {
+    const a = loc("0192aaaa-0000-7000-8000-000000000001", "Modelos");
+    const t = transport({
+      [LIST]: [page([a]), page([a])],
+      [`PATCH /api/v1/storage-locations/${a.id}`]: [error(409, "CONFLICT", "volume_identity_changed")],
+    });
+    open(t);
+    fireEvent.click(within(await screen.findByRole("article", { name: "Ubicación Modelos" })).getByRole("button", { name: "Editar" }));
+    fireEvent.click(screen.getByRole("button", { name: "Guardar" }));
+    expect((await screen.findByRole("alert")).textContent).toContain("otro disco");
+  });
+
+  it("navegación por teclado: la tarjeta es enfocable y navegable (P139)", async () => {
+    const a = loc("0192aaaa-0000-7000-8000-000000000001", "Modelos");
+    const t = transport({
+      [LIST]: [page([a])],
+    });
+    open(t);
+    const card = await screen.findByRole("article", { name: "Ubicación Modelos" });
+    // La tarjeta es enfocable con Tab (tabIndex=-1 con foco programático vía
+    // focusResourceId; aquí se verifica la navegabilidad por teclado).
+    expect(card.getAttribute("tabindex")).toBe("-1");
+    card.focus();
+    expect(document.activeElement).toBe(card);
+    // Los botones de la tarjeta son accesibles por teclado (Enter/Espacio
+    // nativos de button; se verifica que existen y son enfocables).
+    const quitar = within(card).getByRole("button", { name: "Quitar" });
+    expect(quitar.tagName).toBe("BUTTON");
+    const editar = within(card).getByRole("button", { name: "Editar" });
+    expect(editar.tagName).toBe("BUTTON");
+  });
+
   it("analizar lanza el job y recarga al terminar", async () => {
     const a = loc("0192aaaa-0000-7000-8000-000000000001", "Modelos");
     const id = "0192aaaa-0000-7000-8000-0000000000aa";

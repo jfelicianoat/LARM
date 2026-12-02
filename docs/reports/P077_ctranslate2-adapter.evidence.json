@@ -1,0 +1,52 @@
+{
+  "prompt_id": "P077",
+  "status": "BLOCKED_REAL",
+  "host_id": "A9_Mega (Windows-11-10.0.26200-SP0)",
+  "environment_lock_hash": "73a9a32c864be998438fd047e13731e5a4b4595c4b799182e99e1f6fe4cbcd58",
+  "inputs_hash": "9ff71b54e0ae0f3f3f5c418c960a31293e55da439d1cf9758a7295cbc1b02a39",
+  "changed_files": [
+    "adapters/runtime/ctranslate2/.python",
+    "adapters/runtime/ctranslate2/core.py",
+    "adapters/runtime/ctranslate2/tests/test_p077_core.py",
+    "docs/implementation/STATE.md",
+    "docs/reports/P077_ctranslate2-adapter.evidence.json",
+    "docs/reports/P077_ctranslate2-adapter.md",
+    "tools/p077_evidence.py",
+    "tools/run_python_tests.py"
+  ],
+  "tests": [
+    {
+      "id": "P077-REAL-mock-plan-y-conversion-pc-ia",
+      "kind": "REAL",
+      "command": "C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\.venv-gguf\\Scripts\\python.exe -X utf8 -m unittest discover -s adapters/runtime/ctranslate2/tests -v",
+      "fixture_hashes": [],
+      "expected": "REAL sobre el PC IA con CT2 4.9.0 del venv dedicado: mock runtime con plan puro determinista; arquitectura no soportada y compute type no disponible fallando cerrado (ct2_arch_unsupported / ct2_compute_type_unavailable); sondeo real (ct2 4.9.0, cuda_device_count=0 en AMD — GPU AMD no implica CUDA, cpu [float32,int8,int8_float32]); conversión REAL del fixture HF de P094 (tiny-random-LlamaForCausalLM) con ct2-transformers-converter a int8 en CPU (3 ficheros) con compute type/dispositivo efectivo registrados",
+      "observed": "exit=0; ---------------------------------------------------------------------- | Ran 5 tests in 7.877s | OK",
+      "result": "PASS",
+      "evidence_paths": [
+        "docs/reports/P077_runs/P077-REAL-mock-plan-y-conversion-pc-ia.log#sha256=be274407df2cc71efe9e195f4f09c1d5fa5e8643d554f717e0361c8523dadc3e"
+      ]
+    },
+    {
+      "id": "P077-REAL-cualificacion-completa",
+      "kind": "REAL",
+      "command": "cualificación completa del adaptador en el Runtime Adapter Protocol",
+      "fixture_hashes": [],
+      "expected": "registro del worker en el fixture p025, suites del host y quality gates P026/P099; serving sidecar de tareas CT2",
+      "observed": "NO EJECUTADA: la detección, el plan y la conversión REAL están probados; el serving sidecar y la cualificación completa exigen el paquete del Runtime Adapter Protocol (P025/P031/P036/P099/P090 en BLOCKED_REAL)",
+      "result": "BLOCKED",
+      "evidence_paths": []
+    }
+  ],
+  "blockers": [
+    "cualificación completa del adaptador (fixture p025, suites del host, quality gates P026/P099) y serving sidecar en BLOCKED_REAL",
+    "dependencia P025 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P031 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P036 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P093 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P103 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P099 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P090 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)"
+  ],
+  "generated_at": "2026-11-17T22:39:05.443Z"
+}

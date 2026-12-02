@@ -32,16 +32,18 @@ pub struct RawResponse {
     pub headers: std::collections::BTreeMap<String, String>,
 }
 
-#[derive(Clone)]
-struct Session {
-    base: String,
-    token: String,
+/// Sesión del principal `desktop` (solo vive en el backend nativo).
+#[derive(Clone, Debug)]
+pub struct Session {
+    pub base: String,
+    pub token: String,
 }
 
 /// Estado del transporte (gestionado por Tauri).
+#[derive(Clone)]
 pub struct ApiTransport {
     http: reqwest::Client,
-    session: Mutex<Option<Session>>,
+    session: std::sync::Arc<Mutex<Option<Session>>>,
 }
 
 impl Default for ApiTransport {
@@ -52,7 +54,7 @@ impl Default for ApiTransport {
                 .redirect(reqwest::redirect::Policy::none())
                 .build()
                 .unwrap_or_default(),
-            session: Mutex::new(None),
+            session: std::sync::Arc::new(Mutex::new(None)),
         }
     }
 }
@@ -241,6 +243,19 @@ impl ApiTransport {
             body,
             headers,
         })
+    }
+
+    /// Sesión vigente para el puente de eventos SSE (P120).
+    ///
+    /// # Errors
+    /// El fallo del bootstrap por named pipe.
+    pub async fn session_for_events(&self) -> Result<Session, String> {
+        self.session(false).await
+    }
+
+    /// Invalida la sesión (401 del stream): el siguiente intento renueva.
+    pub async fn invalidate_session(&self) {
+        *self.session.lock().await = None;
     }
 
     /// Ejecuta la petición; un 401 renueva el token una vez.

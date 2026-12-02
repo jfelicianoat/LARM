@@ -104,6 +104,8 @@ export function BandwidthSettings({ client }: { client: ApiClient }) {
     <div className="actions">
       <button type="submit" disabled={busy || !valid}>{busy ? "Guardando…" : "Guardar límite"}</button>
       <button type="button" className="secondary" disabled={busy} onClick={() => { setUnlimited(loaded.value.storage.download_bandwidth_limit_bytes_per_second === null); setLimitText(loaded.value.storage.download_bandwidth_limit_bytes_per_second ?? ""); setError(null); }}>Descartar cambios</button>
+      {/* Recuperación tras stale_revision: recarga la revisión vigente sin salir de la pantalla. */}
+      <button type="button" className="secondary" disabled={busy} onClick={() => setRefresh((value) => value + 1)}>Recargar</button>
     </div>
     {error && <p role="alert" className="state-unknown">{error}</p>}
   </form>;
@@ -215,4 +217,335 @@ export function LowDiskThresholdSettings({ client }: { client: ApiClient }) {
     <div className="actions"><button type="submit" disabled={busy || !valid}>{busy ? "Guardando y reevaluando…" : "Guardar niveles"}</button>
       <button type="button" className="secondary" disabled={busy} onClick={() => setRevision((current) => current + 1)}>Recargar</button></div>
   </form>;
+}
+
+type JsonObject = Record<string, unknown>;
+
+function obj(value: unknown): JsonObject {
+  return value && typeof value === "object" && !Array.isArray(value) ? (value as JsonObject) : {};
+}
+
+function cloneJson<T>(value: T): T {
+  return JSON.parse(JSON.stringify(value)) as T;
+}
+
+function getAt(root: JsonObject, path: string[]): unknown {
+  let cursor: unknown = root;
+  for (const key of path) {
+    if (!cursor || typeof cursor !== "object") return undefined;
+    cursor = (cursor as JsonObject)[key];
+  }
+  return cursor;
+}
+
+function setAt(root: JsonObject, path: string[], value: unknown): JsonObject {
+  const copy = cloneJson(root);
+  let cursor: JsonObject = copy;
+  for (let i = 0; i < path.length - 1; i += 1) {
+    const key = path[i];
+    const next = obj(cursor[key]);
+    cursor[key] = next;
+    cursor = next;
+  }
+  cursor[path[path.length - 1]] = value;
+  return copy;
+}
+
+function strAt(root: JsonObject, path: string[], fallback = ""): string {
+  const value = getAt(root, path);
+  if (typeof value === "string") return value;
+  if (typeof value === "number") return String(value);
+  return fallback;
+}
+
+function boolAt(root: JsonObject, path: string[]): boolean {
+  return Boolean(getAt(root, path));
+}
+
+function listAt(root: JsonObject, path: string[]): string {
+  const value = getAt(root, path);
+  return Array.isArray(value) ? value.filter((item): item is string => typeof item === "string").join(", ") : "";
+}
+
+/**
+ * Editor integral del contrato Settings (08_UI_RELEASE §Configuración):
+ * expone API, almacenamiento avanzado, leases, procesos, planificador,
+ * adaptadores, eventos, watchers, benchmarks, seguridad, diagnóstico, privacidad,
+ * servicio y rutas conservando el borrador en caso de `stale_revision`.
+ */
+export function SystemSettingsPanel({ client }: { client: ApiClient }) {
+  const baseId = useId();
+  const [loaded, setLoaded] = useState<VersionedSettings | null>(null);
+  const [draft, setDraft] = useState<JsonObject | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [refresh, setRefresh] = useState(0);
+  const { notify } = useToasts();
+
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    setError(null);
+    void readSettings(client)
+      .then((current) => {
+        if (!active) return;
+        setLoaded(current);
+        setDraft(cloneJson(current.value as unknown as JsonObject));
+      })
+      .catch((reason: unknown) => {
+        if (active) setError(explain(reason));
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [client, refresh]);
+
+  const updateField = (path: string[], value: unknown) => {
+    setDraft((current) => (current ? setAt(current, path, value) : current));
+  };
+
+  const updateInt = (path: string[], raw: string, fallback = 0) => {
+    const parsed = /^\d+$/.test(raw.trim()) ? Number(raw.trim()) : fallback;
+    updateField(path, Number.isSafeInteger(parsed) ? parsed : fallback);
+  };
+
+  const updateDecimalString = (path: string[], raw: string) => {
+    updateField(path, raw.trim());
+  };
+
+  const updateNullableString = (path: string[], raw: string) => {
+    const trimmed = raw.trim();
+    updateField(path, trimmed === "" ? null : trimmed);
+  };
+
+  const updateList = (path: string[], raw: string) => {
+    const items = raw
+      .split(",")
+      .map((item) => item.trim())
+      .filter((item) => item.length > 0);
+    updateField(path, items);
+  };
+
+  const save = async (event: FormEvent) => {
+    event.preventDefault();
+    if (!loaded || !draft || busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const saved = await writeSettings(client, loaded.revision, draft as unknown as VersionedSettings["value"]);
+      setLoaded(saved);
+      setDraft(cloneJson(saved.value as unknown as JsonObject));
+      notify("info", "La configuración avanzada del sistema se ha guardado.");
+    } catch (reason) {
+      setError(explain(reason));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (loading) return <section className="panel" aria-busy="true"><h2>Configuración avanzada del sistema</h2><p>Cargando parámetros…</p></section>;
+  if (!loaded || !draft) {
+    return (
+      <section className="panel">
+        <h2>Configuración avanzada del sistema</h2>
+        <p role="alert">{error ?? "No se pudo cargar la configuración del sistema."}</p>
+        <div className="actions"><button type="button" onClick={() => setRefresh((v) => v + 1)}>Reintentar</button></div>
+      </section>
+    );
+  }
+
+  const field = (name: string) => `${baseId}-${name}`;
+
+  return (
+    <form className="panel stack system-settings" onSubmit={(event) => void save(event)}>
+      <h2>Configuración avanzada del sistema</h2>
+      <p className="detail">Todos los parámetros del contrato Settings con control de revisión CAS (revisión <span className="mono">{loaded.revision}</span>). Los cambios en puertos de escucha o rutas requieren reiniciar el daemon.</p>
+
+      <details open>
+        <summary>API y red</summary>
+        <div className="form-grid">
+          <label htmlFor={field("api-bind")}>Dirección de escucha (bind)</label>
+          <input id={field("api-bind")} value={strAt(draft, ["api", "bind"], "127.0.0.1")} onChange={(e) => updateField(["api", "bind"], e.target.value)} disabled={busy} />
+          <label htmlFor={field("api-port")}>Puerto HTTP de la API</label>
+          <input id={field("api-port")} inputMode="numeric" value={strAt(draft, ["api", "port"], "8790")} onChange={(e) => updateInt(["api", "port"], e.target.value, 8790)} disabled={busy} />
+          <label htmlFor={field("api-body")}>Límite de cuerpo JSON (bytes)</label>
+          <input id={field("api-body")} inputMode="numeric" value={strAt(draft, ["api", "request_body_bytes"], "1048576")} onChange={(e) => updateInt(["api", "request_body_bytes"], e.target.value, 1048576)} disabled={busy} />
+          <label htmlFor={field("api-page-def")}>Tamaño de página por defecto</label>
+          <input id={field("api-page-def")} inputMode="numeric" value={strAt(draft, ["api", "page_default"], "50")} onChange={(e) => updateInt(["api", "page_default"], e.target.value, 50)} disabled={busy} />
+          <label htmlFor={field("api-page-max")}>Tamaño de página máximo</label>
+          <input id={field("api-page-max")} inputMode="numeric" value={strAt(draft, ["api", "page_max"], "200")} onChange={(e) => updateInt(["api", "page_max"], e.target.value, 200)} disabled={busy} />
+          <label htmlFor={field("api-timeout")}>Timeout de petición (s)</label>
+          <input id={field("api-timeout")} inputMode="numeric" value={strAt(draft, ["api", "request_timeout_seconds"], "30")} onChange={(e) => updateInt(["api", "request_timeout_seconds"], e.target.value, 30)} disabled={busy} />
+          <label htmlFor={field("api-conn-timeout")}>Timeout de conexión (s)</label>
+          <input id={field("api-conn-timeout")} inputMode="numeric" value={strAt(draft, ["api", "connect_timeout_seconds"], "5")} onChange={(e) => updateInt(["api", "connect_timeout_seconds"], e.target.value, 5)} disabled={busy} />
+          <label htmlFor={field("api-poll")}>Sondeo de jobs (s)</label>
+          <input id={field("api-poll")} inputMode="numeric" value={strAt(draft, ["api", "job_status_poll_seconds"], "1")} onChange={(e) => updateInt(["api", "job_status_poll_seconds"], e.target.value, 1)} disabled={busy} />
+          <label className="check-row" htmlFor={field("api-remote")}>
+            <input id={field("api-remote")} type="checkbox" checked={boolAt(draft, ["api", "remote_enabled"])} onChange={(e) => updateField(["api", "remote_enabled"], e.target.checked)} disabled={busy} />
+            Habilitar acceso remoto (exige TLS y credenciales válidas)
+          </label>
+        </div>
+      </details>
+
+      <details>
+        <summary>Almacenamiento y políticas de descarga</summary>
+        <div className="form-grid">
+          <label htmlFor={field("st-margin")}>Margen mínimo (bytes)</label>
+          <input id={field("st-margin")} inputMode="numeric" value={strAt(draft, ["storage", "minimum_margin_bytes"], "1073741824")} onChange={(e) => updateDecimalString(["storage", "minimum_margin_bytes"], e.target.value)} disabled={busy} />
+          <label htmlFor={field("st-margin-bp")}>Margen en basis points</label>
+          <input id={field("st-margin-bp")} inputMode="numeric" value={strAt(draft, ["storage", "margin_basis_points"], "500")} onChange={(e) => updateInt(["storage", "margin_basis_points"], e.target.value, 500)} disabled={busy} />
+          <label htmlFor={field("st-free")}>Espacio libre mínimo (bytes)</label>
+          <input id={field("st-free")} inputMode="numeric" value={strAt(draft, ["storage", "minimum_free_bytes"], "2147483648")} onChange={(e) => updateDecimalString(["storage", "minimum_free_bytes"], e.target.value)} disabled={busy} />
+          <label htmlFor={field("st-alloc")}>Política de asignación</label>
+          <select id={field("st-alloc")} value={strAt(draft, ["storage", "allocation_policy"], "PREFERRED_LOCATION")} onChange={(e) => updateField(["storage", "allocation_policy"], e.target.value)} disabled={busy}>
+            <option value="ASK_ALWAYS">Preguntar siempre</option>
+            <option value="PREFERRED_LOCATION">Ubicación preferida</option>
+            <option value="MOST_FREE_SPACE">Más espacio libre</option>
+            <option value="FASTEST_STORAGE">Almacenamiento más rápido</option>
+            <option value="BY_MODEL_TYPE">Por tipo de modelo</option>
+            <option value="CUSTOM_RULES">Reglas personalizadas</option>
+            <option value="BEST_FIT">Mejor ajuste</option>
+          </select>
+          <label htmlFor={field("st-dl-global")}>Descargas simultáneas globales</label>
+          <input id={field("st-dl-global")} inputMode="numeric" value={strAt(draft, ["storage", "download_global_concurrency"], "2")} onChange={(e) => updateInt(["storage", "download_global_concurrency"], e.target.value, 2)} disabled={busy} />
+          <label htmlFor={field("st-dl-src")}>Descargas simultáneas por fuente</label>
+          <input id={field("st-dl-src")} inputMode="numeric" value={strAt(draft, ["storage", "download_per_source_concurrency"], "2")} onChange={(e) => updateInt(["storage", "download_per_source_concurrency"], e.target.value, 2)} disabled={busy} />
+          <label htmlFor={field("st-streams")}>Flujos por artefacto</label>
+          <input id={field("st-streams")} inputMode="numeric" value={strAt(draft, ["storage", "artifact_download_streams"], "4")} onChange={(e) => updateInt(["storage", "artifact_download_streams"], e.target.value, 4)} disabled={busy} />
+          <label htmlFor={field("st-retries")}>Reintentos de descarga</label>
+          <input id={field("st-retries")} inputMode="numeric" value={strAt(draft, ["storage", "retries"], "3")} onChange={(e) => updateInt(["storage", "retries"], e.target.value, 3)} disabled={busy} />
+          <label htmlFor={field("st-pref")}>Ubicación preferida (UUIDv7 opcional)</label>
+          <input id={field("st-pref")} value={strAt(draft, ["storage", "preferred_location_id"], "")} onChange={(e) => updateNullableString(["storage", "preferred_location_id"], e.target.value)} disabled={busy} />
+          <label className="check-row" htmlFor={field("st-autodl")}>
+            <input id={field("st-autodl")} type="checkbox" checked={boolAt(draft, ["storage", "auto_download_policy", "enabled"])} onChange={(e) => updateField(["storage", "auto_download_policy", "enabled"], e.target.checked)} disabled={busy} />
+            Permitir descarga automática según política (requiere filtros aprobados)
+          </label>
+          <label htmlFor={field("st-autodl-bytes")}>Tope diario auto-descarga (bytes)</label>
+          <input id={field("st-autodl-bytes")} inputMode="numeric" value={strAt(draft, ["storage", "auto_download_policy", "max_daily_bytes"], "0")} onChange={(e) => updateDecimalString(["storage", "auto_download_policy", "max_daily_bytes"], e.target.value)} disabled={busy} />
+        </div>
+      </details>
+
+      <details>
+        <summary>Leases, procesos y supervisión</summary>
+        <div className="form-grid">
+          <label htmlFor={field("le-ttl")}>TTL de lease por defecto (s)</label>
+          <input id={field("le-ttl")} inputMode="numeric" value={strAt(draft, ["leases", "ttl_seconds"], "300")} onChange={(e) => updateInt(["leases", "ttl_seconds"], e.target.value, 300)} disabled={busy} />
+          <label htmlFor={field("le-min")}>TTL mínimo (s)</label>
+          <input id={field("le-min")} inputMode="numeric" value={strAt(draft, ["leases", "min_ttl_seconds"], "30")} onChange={(e) => updateInt(["leases", "min_ttl_seconds"], e.target.value, 30)} disabled={busy} />
+          <label htmlFor={field("le-max")}>TTL máximo (s)</label>
+          <input id={field("le-max")} inputMode="numeric" value={strAt(draft, ["leases", "max_ttl_seconds"], "3600")} onChange={(e) => updateInt(["leases", "max_ttl_seconds"], e.target.value, 3600)} disabled={busy} />
+          <label htmlFor={field("le-idle")}>Descarga tras inactividad (s)</label>
+          <input id={field("le-idle")} inputMode="numeric" value={strAt(draft, ["leases", "idle_unload_seconds"], "300")} onChange={(e) => updateInt(["leases", "idle_unload_seconds"], e.target.value, 300)} disabled={busy} />
+          <label htmlFor={field("pr-start")}>Timeout arranque de runtime (s)</label>
+          <input id={field("pr-start")} inputMode="numeric" value={strAt(draft, ["process", "start_timeout_seconds"], "60")} onChange={(e) => updateInt(["process", "start_timeout_seconds"], e.target.value, 60)} disabled={busy} />
+          <label htmlFor={field("pr-load")}>Timeout de carga de modelo (s)</label>
+          <input id={field("pr-load")} inputMode="numeric" value={strAt(draft, ["process", "load_timeout_seconds"], "300")} onChange={(e) => updateInt(["process", "load_timeout_seconds"], e.target.value, 300)} disabled={busy} />
+          <label htmlFor={field("pr-pmin")}>Puerto mínimo de worker</label>
+          <input id={field("pr-pmin")} inputMode="numeric" value={strAt(draft, ["process", "port_min"], "20000")} onChange={(e) => updateInt(["process", "port_min"], e.target.value, 20000)} disabled={busy} />
+          <label htmlFor={field("pr-pmax")}>Puerto máximo de worker</label>
+          <input id={field("pr-pmax")} inputMode="numeric" value={strAt(draft, ["process", "port_max"], "29999")} onChange={(e) => updateInt(["process", "port_max"], e.target.value, 29999)} disabled={busy} />
+          <label htmlFor={field("pr-restarts")}>Máximo de reinicios tras caída</label>
+          <input id={field("pr-restarts")} inputMode="numeric" value={strAt(draft, ["process", "crash_max_restarts"], "3")} onChange={(e) => updateInt(["process", "crash_max_restarts"], e.target.value, 3)} disabled={busy} />
+        </div>
+      </details>
+
+      <details>
+        <summary>Planificador, perfiles y retención de runtimes</summary>
+        <div className="form-grid">
+          <label htmlFor={field("sc-reserve")}>Reserva del sistema (bytes)</label>
+          <input id={field("sc-reserve")} inputMode="numeric" value={strAt(draft, ["scheduler", "system_reserve_bytes"], "2147483648")} onChange={(e) => updateDecimalString(["scheduler", "system_reserve_bytes"], e.target.value)} disabled={busy} />
+          <label htmlFor={field("sc-starting")}>Máximo arrancando a la vez</label>
+          <input id={field("sc-starting")} inputMode="numeric" value={strAt(draft, ["scheduler", "max_starting"], "1")} onChange={(e) => updateInt(["scheduler", "max_starting"], e.target.value, 1)} disabled={busy} />
+          <label htmlFor={field("sc-unload")}>Política de descarga automática de memoria</label>
+          <select id={field("sc-unload")} value={strAt(draft, ["scheduler", "auto_unload_policy"], "IDLE_TIMEOUT")} onChange={(e) => updateField(["scheduler", "auto_unload_policy"], e.target.value)} disabled={busy}>
+            <option value="NEVER">Nunca</option>
+            <option value="IDLE_TIMEOUT">Por inactividad</option>
+            <option value="MEMORY_PRESSURE">Por presión de memoria</option>
+            <option value="LRU">Menos reciente (LRU)</option>
+          </select>
+          <label htmlFor={field("rp-default")}>Perfil de arranque por defecto</label>
+          <select id={field("rp-default")} value={strAt(draft, ["runtime_profiles", "default_launch_profile"], "BALANCED")} onChange={(e) => updateField(["runtime_profiles", "default_launch_profile"], e.target.value)} disabled={busy}>
+            <option value="ECO">Eco</option>
+            <option value="BALANCED">Equilibrado</option>
+            <option value="PERFORMANCE">Rendimiento</option>
+            <option value="LONG_CONTEXT">Contexto largo</option>
+            <option value="CUSTOM">Personalizado</option>
+          </select>
+          <label className="check-row" htmlFor={field("rp-fallback")}>
+            <input id={field("rp-fallback")} type="checkbox" checked={boolAt(draft, ["runtime_profiles", "allow_backend_fallback"])} onChange={(e) => updateField(["runtime_profiles", "allow_backend_fallback"], e.target.checked)} disabled={busy} />
+            Permitir fallback automático de backend
+          </label>
+          <label htmlFor={field("rv-keep")}>Versiones validadas retenidas por runtime</label>
+          <input id={field("rv-keep")} inputMode="numeric" value={strAt(draft, ["runtime_versions", "retention", "keep_last_validated"], "3")} onChange={(e) => updateInt(["runtime_versions", "retention", "keep_last_validated"], e.target.value, 3)} disabled={busy} />
+        </div>
+      </details>
+
+      <details>
+        <summary>Adaptadores, eventos, watchers y benchmarks</summary>
+        <div className="form-grid">
+          <label htmlFor={field("ad-rpc")}>Timeout RPC adaptadores (s)</label>
+          <input id={field("ad-rpc")} inputMode="numeric" value={strAt(draft, ["adapters", "rpc_timeout_seconds"], "30")} onChange={(e) => updateInt(["adapters", "rpc_timeout_seconds"], e.target.value, 30)} disabled={busy} />
+          <label htmlFor={field("ad-frame")}>Tamaño máximo de trama (bytes)</label>
+          <input id={field("ad-frame")} inputMode="numeric" value={strAt(draft, ["adapters", "frame_max_bytes"], "16777216")} onChange={(e) => updateInt(["adapters", "frame_max_bytes"], e.target.value, 16777216)} disabled={busy} />
+          <label htmlFor={field("ev-days")}>Retención del historial de eventos (días)</label>
+          <input id={field("ev-days")} inputMode="numeric" value={strAt(draft, ["events", "retention_days"], "14")} onChange={(e) => updateInt(["events", "retention_days"], e.target.value, 14)} disabled={busy} />
+          <label htmlFor={field("ev-dedupe")}>Ventana deduplicación notificaciones (s)</label>
+          <input id={field("ev-dedupe")} inputMode="numeric" value={strAt(draft, ["events", "notification_dedupe_seconds"], "86400")} onChange={(e) => updateInt(["events", "notification_dedupe_seconds"], e.target.value, 86400)} disabled={busy} />
+          <label htmlFor={field("wa-interval")}>Intervalo de watchers (s)</label>
+          <input id={field("wa-interval")} inputMode="numeric" value={strAt(draft, ["watchers", "interval_seconds"], "21600")} onChange={(e) => updateInt(["watchers", "interval_seconds"], e.target.value, 21600)} disabled={busy} />
+          <label htmlFor={field("bm-warmup")}>Calentamientos de benchmark</label>
+          <input id={field("bm-warmup")} inputMode="numeric" value={strAt(draft, ["benchmarks", "warmup"], "1")} onChange={(e) => updateInt(["benchmarks", "warmup"], e.target.value, 1)} disabled={busy} />
+          <label htmlFor={field("bm-reps")}>Repeticiones de benchmark</label>
+          <input id={field("bm-reps")} inputMode="numeric" value={strAt(draft, ["benchmarks", "repetitions"], "3")} onChange={(e) => updateInt(["benchmarks", "repetitions"], e.target.value, 3)} disabled={busy} />
+          <label htmlFor={field("bm-seed")}>Semilla determinista de benchmark</label>
+          <input id={field("bm-seed")} inputMode="numeric" value={strAt(draft, ["benchmarks", "seed"], "42")} onChange={(e) => updateInt(["benchmarks", "seed"], e.target.value, 42)} disabled={busy} />
+        </div>
+      </details>
+
+      <details>
+        <summary>Seguridad, registro, diagnóstico, privacidad, servicio y rutas</summary>
+        <div className="form-grid">
+          <label htmlFor={field("sec-ttl")}>Validez de aprobaciones (s)</label>
+          <input id={field("sec-ttl")} inputMode="numeric" value={strAt(draft, ["security", "approval_ttl_seconds"], "900")} onChange={(e) => updateInt(["security", "approval_ttl_seconds"], e.target.value, 900)} disabled={busy} />
+          <label htmlFor={field("sec-reg")}>URL del registro firmado de adaptadores</label>
+          <input id={field("sec-reg")} value={strAt(draft, ["security", "registry_url"], "")} onChange={(e) => updateNullableString(["security", "registry_url"], e.target.value)} placeholder="https://…" disabled={busy} />
+          <label htmlFor={field("sec-origins")}>Orígenes CORS permitidos (separados por coma)</label>
+          <input id={field("sec-origins")} value={listAt(draft, ["security", "allowed_origins"])} onChange={(e) => updateList(["security", "allowed_origins"], e.target.value)} disabled={busy} />
+          <label htmlFor={field("sec-reg-origins")}>Orígenes HTTPS permitidos del registro</label>
+          <input id={field("sec-reg-origins")} value={listAt(draft, ["security", "registry_allowed_origins"])} onChange={(e) => updateList(["security", "registry_allowed_origins"], e.target.value)} disabled={busy} />
+          <label className="check-row" htmlFor={field("sec-mcp")}>
+            <input id={field("sec-mcp")} type="checkbox" checked={boolAt(draft, ["security", "model_mcp_enabled"])} onChange={(e) => updateField(["security", "model_mcp_enabled"], e.target.checked)} disabled={busy} />
+            Exponer herramientas MCP de modelos
+          </label>
+          <label htmlFor={field("dg-logs")}>Retención de logs (días)</label>
+          <input id={field("dg-logs")} inputMode="numeric" value={strAt(draft, ["diagnostics", "log_retention_days"], "14")} onChange={(e) => updateInt(["diagnostics", "log_retention_days"], e.target.value, 14)} disabled={busy} />
+          <label className="check-row" htmlFor={field("dg-content")}>
+            <input id={field("dg-content")} type="checkbox" checked={boolAt(draft, ["diagnostics", "include_user_content"])} onChange={(e) => updateField(["diagnostics", "include_user_content"], e.target.checked)} disabled={busy} />
+            Incluir prompts/respuestas en paquetes de diagnóstico (desactivado por privacidad)
+          </label>
+          <label className="check-row" htmlFor={field("pv-paths")}>
+            <input id={field("pv-paths")} type="checkbox" checked={boolAt(draft, ["privacy", "include_personal_paths"])} onChange={(e) => updateField(["privacy", "include_personal_paths"], e.target.checked)} disabled={busy} />
+            Incluir rutas personales de usuario en diagnósticos
+          </label>
+          <label htmlFor={field("srv-mode")}>Modo de ejecución Windows</label>
+          <select id={field("srv-mode")} value={strAt(draft, ["service", "mode"], "USER_AGENT")} onChange={(e) => updateField(["service", "mode"], e.target.value)} disabled={busy}>
+            <option value="USER_AGENT">Agente de usuario (sin privilegios)</option>
+            <option value="WINDOWS_SERVICE">Servicio Windows (opcional)</option>
+          </select>
+          <label htmlFor={field("paths-root")}>Raíz de datos (`paths.data_root`)</label>
+          <input id={field("paths-root")} value={strAt(draft, ["paths", "data_root"], "")} onChange={(e) => updateField(["paths", "data_root"], e.target.value)} disabled={busy} />
+        </div>
+      </details>
+
+      {error && <p role="alert" className="state-unknown">{error}</p>}
+      <div className="actions">
+        <button type="submit" disabled={busy}>{busy ? "Guardando…" : "Guardar configuración avanzada"}</button>
+        <button type="button" className="secondary" disabled={busy} onClick={() => setRefresh((v) => v + 1)}>Recargar</button>
+      </div>
+    </form>
+  );
 }

@@ -1,0 +1,49 @@
+{
+  "prompt_id": "P078",
+  "status": "BLOCKED_REAL",
+  "host_id": "A9_Mega (Windows-11-10.0.26200-SP0)",
+  "environment_lock_hash": "73a9a32c864be998438fd047e13731e5a4b4595c4b799182e99e1f6fe4cbcd58",
+  "inputs_hash": "599061af82d086ce229592621e967ee738b195aced8e676fa06fa1ce0e1f9250",
+  "changed_files": [
+    "adapters/runtime/comfyui/core.py",
+    "adapters/runtime/comfyui/tests/test_p078_core.py",
+    "docs/implementation/STATE.md",
+    "docs/reports/P078_comfyui-host-adapter.evidence.json",
+    "docs/reports/P078_comfyui-host-adapter.md",
+    "tools/p078_evidence.py"
+  ],
+  "tests": [
+    {
+      "id": "P078-REAL-mock-api-pc-ia",
+      "kind": "REAL",
+      "command": "C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\.venv-tools\\Scripts\\python.exe -X utf8 -m unittest discover -s adapters/runtime/comfyui/tests -v",
+      "fixture_hashes": [],
+      "expected": "REAL sobre el PC IA con un mock API de ComfyUI (HTTP local): system_stats (versión), queue→prompt_id, progress por history, result con salidas, cancel por interrupt; queue failure (400 y job sin salidas) falla cerrado (queue_failed); custom nodes inventariados como REMOTE_CODE (no instalados automáticamente) y capability mapping por workflow registrado sin asumir nada",
+      "observed": "exit=0; Ran 5 tests in 0.598s | OK | <sys>:0: ResourceWarning: unclosed <socket.socket fd=408, family=2, type=1, proto=0, laddr=('127.0.0.1', 53669)>",
+      "result": "PASS",
+      "evidence_paths": [
+        "docs/reports/P078_runs/P078-REAL-mock-api-pc-ia.log#sha256=130dd0f35b5bca3a1cdf7758340db648383a2edbdbe4692ae424d5c177094099"
+      ]
+    },
+    {
+      "id": "P078-REAL-comfyui-host",
+      "kind": "REAL",
+      "command": "conexión real a un host ComfyUI local y cualificación completa",
+      "fixture_hashes": [],
+      "expected": "un ComfyUI real servido en el PC IA con queue/progress/result/cancel reales y la cualificación del Runtime Adapter Protocol",
+      "observed": "NO EJECUTADA: el cliente HTTP y sus oráculos están probados con el mock API (sancionado por el prompt); un host ComfyUI real exige la adquisición del producto (clon + venv propio de ComfyUI) y la cualificación completa el paquete del Runtime Adapter Protocol (P025/P031/P036/P099/P090 en BLOCKED_REAL)",
+      "result": "BLOCKED",
+      "evidence_paths": []
+    }
+  ],
+  "blockers": [
+    "host ComfyUI real y cualificación completa del adaptador (p025/P026/P099) en BLOCKED_REAL",
+    "dependencia P025 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P030 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P036 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P022 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P099 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P090 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)"
+  ],
+  "generated_at": "2026-11-17T22:54:52.645Z"
+}

@@ -1,0 +1,50 @@
+{
+  "prompt_id": "P134",
+  "status": "BLOCKED",
+  "host_id": "A9_Mega (Windows-11-10.0.26300-SP0)",
+  "environment_lock_hash": "73a9a32c864be998438fd047e13731e5a4b4595c4b799182e99e1f6fe4cbcd58",
+  "inputs_hash": "96b2815ad16ddd1cc3db3381191c40789fe570ecb7a49c27e486a436e6094ac5",
+  "changed_files": [
+    "crates/larm-core/src/diagnostics.rs",
+    "crates/larm-core/src/lib.rs",
+    "docs/implementation/STATE.md",
+    "docs/reports/P134_diagnostics-bundle-privacidad-y-observabilidad-final.evidence.json",
+    "docs/reports/P134_diagnostics-bundle-privacidad-y-observabilidad-final.md",
+    "docs/security/privacy.md",
+    "tools/p134_evidence.py"
+  ],
+  "tests": [
+    {
+      "id": "P134-CONTRACT-bundle-y-privacidad",
+      "kind": "CONTRACT",
+      "command": "cargo test -p larm-core --lib diagnostics",
+      "fixture_hashes": [],
+      "expected": "oráculos del prompt: Secret fixture absent from bundle (Authorization/cookie/token/api_key redactados con los 9 patrones del dominio, prompts/responses excluidos por defecto include_user_content=false, rutas personales omitidas salvo include_paths explícito y visible — y los secretos siguen redactados con paths on); Bundle reproducible metadata (mismos inputs + misma marca → manifiesto byte-idéntico con SHA-256 por fichero y orden determinista); tope contractual 50 MiB (diagnostics_bundle_too_large) y defaults REAL (retención 14 días, Prometheus opt-in OFF)",
+      "observed": "exit=0; Finished `test` profile [unoptimized + debuginfo] target(s) in 1.13s | Running unittests src\\lib.rs (target\\debug\\deps\\larm_core-96d25ac457f82638.exe)",
+      "result": "PASS",
+      "evidence_paths": [
+        "docs/reports/P134_runs/P134-CONTRACT-bundle-y-privacidad.log#sha256=fa0c41a9bd4eea7d3b4ea64d900fbd9c01af3ee5b1555ed0a6f90d17eeac27ed"
+      ]
+    },
+    {
+      "id": "P134-REAL-bundle-en-disco-pc-ia",
+      "kind": "REAL",
+      "command": "cargo test -p larm-core --lib diagnostics bundle_escrito_real_en_disco",
+      "fixture_hashes": [],
+      "expected": "IO REAL en el PC IA: el bundle se escribe en una carpeta real de prueba (manifest.json + ficheros), el manifiesto se relee y cada SHA-256 se verifica byte a byte contra el contenido en disco",
+      "observed": "exit=1; Usage: cargo.exe test [OPTIONS] [TESTNAME] [-- [ARGS]...] | For more information, try '--help'.",
+      "result": "FAIL",
+      "evidence_paths": [
+        "docs/reports/P134_runs/P134-REAL-bundle-en-disco-pc-ia.log#sha256=b56994848fac5c4949919f0ba4c83ead8b38fb858a4269e664fa4d17bdfb7c51"
+      ]
+    }
+  ],
+  "blockers": [
+    "dependencias P003/P113/P131 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "el endpoint de API del bundle montado con auth real queda para P116/junto al ciclo de configuración de la GUI",
+    "dependencia P003 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P113 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P131 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)"
+  ],
+  "generated_at": "2026-11-21T21:47:14.480Z"
+}

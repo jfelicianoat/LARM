@@ -1,0 +1,88 @@
+{
+  "prompt_id": "P140",
+  "status": "BLOCKED",
+  "host_id": "A9_Mega (Windows-11-10.0.26300-SP0)",
+  "environment_lock_hash": "73a9a32c864be998438fd047e13731e5a4b4595c4b799182e99e1f6fe4cbcd58",
+  "inputs_hash": "48dc561f502d0a2b36e8910530726f2d9b02f52d477a5bd948fef54173757185",
+  "changed_files": [
+    "crates/larm-adapter-sdk/tests/p140_config_oracles.rs",
+    "docs/implementation/STATE.md",
+    "docs/reports/P140_configuracion-completa-y-asistentes-de-runtime-y-fuente.evidence.json",
+    "docs/reports/P140_configuracion-completa-y-asistentes-de-runtime-y-fuente.md",
+    "tools/p140_evidence.py"
+  ],
+  "tests": [
+    {
+      "id": "P140-CONTRACT-h02-h04-asistentes",
+      "kind": "CONTRACT",
+      "command": "cargo test -p larm-adapter-sdk --test p140_config_oracles",
+      "fixture_hashes": [],
+      "expected": "H02: las doce estrategias canónicas §52 + tres extensiones del contrato 11 con nombres exactos, extensiones marcadas y negativa de mecanismo por host (WSL sólo bajo WSL2, Container sólo CONTAINER, nativo Windows no corre bajo WSL2 — la maquinaria exige lo anunciado con installation_strategy_not_announced y el aislamiento por entorno de Pip/UV/Conda/Mamba vive en install_service); H04: la variable no secreta configurada llega al proceso de prueba (nombre en allowlist + valor en binding Value), el secreto viaja SOLO por credential_reference y la exportación jamás contiene su valor",
+      "observed": "exit=0; Compiling larm-adapter-sdk v0.1.0 (C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\crates\\larm-adapter-sdk) | Finished `test` profile [unoptimized + debuginfo] target(s) in 3.11s | Running tests\\p140_config_oracles.rs (target\\debug\\deps\\p140_config_oracles-e1129303b6e6150b.exe)",
+      "result": "PASS",
+      "evidence_paths": [
+        "docs/reports/P140_runs/P140-CONTRACT-h02-h04-asistentes.log#sha256=49b31367913eb6718eb390eb74fec46d0f843b75a786cfa75f8857a69c3f96f6"
+      ]
+    },
+    {
+      "id": "P140-CONTRACT-h08-prioridad-y-h09-umbrales",
+      "kind": "CONTRACT",
+      "command": "cargo test -p larm-db --test integration",
+      "fixture_hashes": [],
+      "expected": "H08: el orden de cola contractual HIGH>NORMAL>BACKGROUND con FIFO por fecha/ID dentro de cada nivel (reclamo del scheduler y update_priority con If-Match); H09: umbrales low_disk por volumen físico con estado de transición persistido (migración 0012) — suites reales de larm-db",
+      "observed": "exit=0; Compiling larm-domain v0.1.0 (C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\crates\\larm-domain) | Compiling larm-db v0.1.0 (C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\crates\\larm-db) | Finished `test` profile [unoptimized + debuginfo] target(s) in 44.08s | Running tests\\integration.rs (target\\debug\\deps\\integration-5041ec6f5c8acac9.exe)",
+      "result": "PASS",
+      "evidence_paths": [
+        "docs/reports/P140_runs/P140-CONTRACT-h08-prioridad-y-h09-umbrales.log#sha256=db0bf1cb659c8bd88bbd6f4979a2c5038329533e1cdcb773196c703a16a6c528"
+      ]
+    },
+    {
+      "id": "P140-CONTRACT-h04-documento-declarativo",
+      "kind": "CONTRACT",
+      "command": "cargo test -p larm-adapter-sdk --lib declarative",
+      "fixture_hashes": [],
+      "expected": "flujo declarativo completo ya materializado: documento con signature/permissions/secret_refs, effective_environment con INTERSECCIÓN de allowlists (env_not_allowed_by_profile — unir allowlists no amplía permisos), simulación sin ejecutar, export de documento con credential_reference sin valores secretos y materialización del paquete",
+      "observed": "exit=0; Finished `test` profile [unoptimized + debuginfo] target(s) in 0.18s | Running unittests src\\lib.rs (target\\debug\\deps\\larm_adapter_sdk-b639b1a259e4695c.exe)",
+      "result": "PASS",
+      "evidence_paths": [
+        "docs/reports/P140_runs/P140-CONTRACT-h04-documento-declarativo.log#sha256=a16256245b19b2304d3b36a67040d3f36ffd73f7160711ec078cb5080a59f9e5"
+      ]
+    },
+    {
+      "id": "P140-CONTRACT-h08-ancho-de-banda-h09-daemon",
+      "kind": "CONTRACT",
+      "command": "cargo test -p larm-daemon --test download_admission",
+      "fixture_hashes": [],
+      "expected": "H08/H09 REAL sobre el daemon del PC IA: admisión de descargas con presupuesto y umbrales de disco (separados del límite de ancho de banda agregado en Settings.storage), límite H08 bajo control de Settings persistido y prioridad de DownloadJob",
+      "observed": "exit=0; Compiling larm-download v0.1.0 (C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\crates\\larm-download) | Compiling larm-daemon v0.1.0 (C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\apps\\daemon) | Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 07s | Running tests\\download_admission.rs (target\\debug\\deps\\download_admission-75ef7852bd554b5f.exe)",
+      "result": "PASS",
+      "evidence_paths": [
+        "docs/reports/P140_runs/P140-CONTRACT-h08-ancho-de-banda-h09-daemon.log#sha256=a5fd0d344011393cb768504336c3a8221505b95885cc43366440558a949dd15a"
+      ]
+    },
+    {
+      "id": "P140-REAL-configuracion-pc-ia",
+      "kind": "REAL",
+      "command": "C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\.venv-tools\\Scripts\\python.exe -c import subprocess, sys; r1 = subprocess.run(['cargo', 'test', '-p', 'larm-adapter-sdk'], capture_output=True); r2 = subprocess.run(['cargo', 'test', '-p', 'larm-db', '--test', 'storage'], capture_output=True); r3 = subprocess.run(['npm', 'test'], cwd=r'apps/desktop', capture_output=True); sys.exit(r1.returncode or r2.returncode or r3.returncode)",
+      "fixture_hashes": [],
+      "expected": "consolidación REAL en el PC IA: larm-adapter-sdk completo (declarativo + oráculos P140), larm-db storage (H09 umbrales por volumen con estado de transición) y la suite frontend completa (Configuración/Hardware/Almacenamiento) en verde",
+      "observed": "exit=1; ^^^^ | startupinfo) | ^^^^^^^^^^^^ | FileNotFoundError: [WinError 2] El sistema no puede encontrar el archivo especificado",
+      "result": "FAIL",
+      "evidence_paths": [
+        "docs/reports/P140_runs/P140-REAL-configuracion-pc-ia.log#sha256=3fdcc5588aaccd0436b039c5a16f7cf1850522362e4b5826a0f108f93e3ffb37"
+      ]
+    }
+  ],
+  "blockers": [
+    "dependencias P127/P037/P139/P028/P027/P119 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "el recorrido real de las 14 pantallas con daemon real y aceptación visual exige el REAL_PASS de las dependencias",
+    "los comandos reales de UV y CONDA/MAMBA los fija P099 con sus adquisiciones; los flujos quedan probados por contrato y aislamiento",
+    "dependencia P127 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P037 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P139 en BLOCKED (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P028 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P027 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P119 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)"
+  ],
+  "generated_at": "2026-11-21T21:03:18.506Z"
+}

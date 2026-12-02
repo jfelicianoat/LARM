@@ -16,6 +16,7 @@ larm-domain = { workspace = true }
 larm-api = { workspace = true }
 larm-runtime = { workspace = true }
 larm-db = { workspace = true }
+larm-events = { workspace = true }
 larm-protocol = { workspace = true }
 larm-hardware = { workspace = true }
 larm-storage = { workspace = true }
@@ -48,6 +49,7 @@ windows-sys = { workspace = true }
 
 [dev-dependencies]
 tracing-subscriber = { workspace = true }
+larm-events = { workspace = true }
 tower = { workspace = true }
 base64 = { workspace = true }
 ed25519-dalek = { workspace = true }

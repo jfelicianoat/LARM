@@ -1,0 +1,60 @@
+{
+  "prompt_id": "P102",
+  "status": "BLOCKED_REAL",
+  "host_id": "A9_Mega (Windows-11-10.0.26300-SP0)",
+  "environment_lock_hash": "73a9a32c864be998438fd047e13731e5a4b4595c4b799182e99e1f6fe4cbcd58",
+  "inputs_hash": "62ea10bfa33e70024cb25d4459cf74846eb7651b667f1db0b0aa1cbd85411853",
+  "changed_files": [
+    "crates/larm-domain/src/capability.rs",
+    "crates/larm-domain/src/lib.rs",
+    "crates/larm-domain/tests/capability_real.rs",
+    "docs/api/capabilities.md",
+    "docs/implementation/STATE.md",
+    "docs/reports/P102_capability-contracts-multimodales-para-ai-broker.evidence.json",
+    "docs/reports/P102_capability-contracts-multimodales-para-ai-broker.md",
+    "tools/p102_evidence.py"
+  ],
+  "tests": [
+    {
+      "id": "P102-CONTRACT-capability-registry",
+      "kind": "CONTRACT",
+      "command": "cargo test -p larm-domain --lib capability",
+      "fixture_hashes": [],
+      "expected": "oráculos del prompt: unknown capability preserved (sin descriptor se conserva con REQUIRE_SCHEMA_AND_QUALIFICATION, no enum rígido §20); async image job descriptor (image.generate → AsyncJob, artifact_ref, sin streaming prometido, endpoint job:/api/v1/capability-tasks, descriptor incompleto rechazado cerrado); chat backward compatibility (endpoints heredados de chat no cambian y ninguna media se fuerza a chat; un cambio se detecta); catálogo §20 de 18 capacidades determinista, sólo text.generate chat-like con streaming; aliases read-only no registrables; registro abierto exige descriptor completo; tensor checked math con overflow → None sin alocar",
+      "observed": "exit=0; Finished `test` profile [unoptimized + debuginfo] target(s) in 1.33s | Running unittests src\\lib.rs (target\\debug\\deps\\larm_domain-11b22671b55091d0.exe)",
+      "result": "PASS",
+      "evidence_paths": [
+        "docs/reports/P102_runs/P102-CONTRACT-capability-registry.log#sha256=540e7cdd1c2d87f77243192dc11b9d0e3199b6ab87a73de5db9b9afc74b06b1e"
+      ]
+    },
+    {
+      "id": "P102-REAL-paquete-contratos-pc-ia",
+      "kind": "REAL",
+      "command": "cargo test -p larm-domain --test capability_real",
+      "fixture_hashes": [],
+      "expected": "verificación REAL en el PC IA contra el paquete de contratos REAL (docs/contracts/capability-contracts.json): 18 capacidades con streaming/versión/schemas EXACTOS al paquete, 7 aliases EXACTOS y salida con id canónico, política del paquete, $defs de larm.schema.json REAL existentes para cada descriptor, cuota del frame del chat = adapters.frame_max_bytes REAL de defaults.json, compatibilidad chat sobre el catálogo real",
+      "observed": "exit=0; Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s | Running tests\\capability_real.rs (target\\debug\\deps\\capability_real-7dc15ae265b24bfa.exe)",
+      "result": "PASS",
+      "evidence_paths": [
+        "docs/reports/P102_runs/P102-REAL-paquete-contratos-pc-ia.log#sha256=f391f140c0160179b65fe9deb4e87b691117341e51effccb2089f3678eea4aaf"
+      ]
+    }
+  ],
+  "blockers": [
+    "el canal async POST /api/v1/capability-tasks existe sólo después de P108 en el repositorio AI Broker del PC IA (P102 no lo implementa en LARM)",
+    "dependencias P101/P074/P066/P067/P071/P072/P073/P075/P077/P078/P082/P083 en BLOCKED_REAL (contrato 00)",
+    "dependencia P101 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P074 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P066 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P067 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P071 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P072 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P073 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P075 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P077 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P078 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P082 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P083 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)"
+  ],
+  "generated_at": "2026-11-21T02:59:02.607Z"
+}

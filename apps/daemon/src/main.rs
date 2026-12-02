@@ -8,6 +8,7 @@ mod admin;
 mod adoption_references;
 mod bootstrap;
 mod bridge;
+mod diagnostics;
 mod download_execution;
 #[cfg(windows)]
 mod guardian;

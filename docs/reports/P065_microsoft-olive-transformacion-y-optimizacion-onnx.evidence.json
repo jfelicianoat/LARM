@@ -1,9 +1,9 @@
 {
   "prompt_id": "P065",
   "status": "BLOCKED_REAL",
-  "host_id": "A9_Mega (Windows-11-10.0.26200-SP0)",
-  "environment_lock_hash": "c21eb50332753c9aca1cedf73f8eb296f6dc076d30bc6e2d64489b10296c59c4",
-  "inputs_hash": "e87a8ce652464350561f0db4fe21cfd8b66c5669989446af0f1508f25d686566",
+  "host_id": "A9_Mega (Windows-11-10.0.26300-SP0)",
+  "environment_lock_hash": "73a9a32c864be998438fd047e13731e5a4b4595c4b799182e99e1f6fe4cbcd58",
+  "inputs_hash": "22b6f1400c376e0dd307e3415b87dc6dc6202a51fe33d61f1a26ca178815b7ed",
   "changed_files": [
     "adapters/runtime/olive-tooling/fixtures.json",
     "adapters/runtime/olive-tooling/fixtures/tensor_identity.onnx",
@@ -26,10 +26,10 @@
         "adapters/runtime/olive-tooling/fixtures/tensor_identity.onnx:8de2df197dba94a7151d39371e464bf0bd10316ffa7d7006db81b08159210dde"
       ],
       "expected": "Las 12 pruebas validan schema cerrado, fixture autorizada por hash, versiones, provider, plan sin escritura, candidato con provenance, timeout, fallo de proceso, IO y recuperación de reintento en un venv temporal.",
-      "observed": "exit=0; ---------------------------------------------------------------------- | Ran 12 tests in 7.831s | OK; Python=3.14.6; Olive=1.0.0 (fake metadata); ONNX Runtime=1.20.0 (fake metadata); provider=CPUExecutionProvider (fake); fixture=tensor_identity ONNX 130 bytes",
+      "observed": "exit=0; ---------------------------------------------------------------------- | Ran 12 tests in 2.945s | OK; Python=3.14.6; Olive=1.0.0 (fake metadata); ONNX Runtime=1.20.0 (fake metadata); provider=CPUExecutionProvider (fake); fixture=tensor_identity ONNX 130 bytes",
       "result": "PASS",
       "evidence_paths": [
-        "docs/reports/P065_runs/P065-INTEGRATION-private-worker-contract.log#sha256=c59e393ba9e986c2a1ba44cdb65c1560a5733722a1945a4b1e45e4925b16892a"
+        "docs/reports/P065_runs/P065-INTEGRATION-private-worker-contract.log#sha256=4a563b421a62c76c810255b25c6f4c5efb963ea3e09f9da7ea521bde8b5bc5e2"
       ]
     },
     {
@@ -43,7 +43,7 @@
       "observed": "exit=0; {\"global_install_attempted\": false, \"managed_python\": false, \"olive_ai_installed\": null, \"onnxruntime_installed\": null}",
       "result": "PASS",
       "evidence_paths": [
-        "docs/reports/P065_runs/P065-REAL-managed-environment-probe.log#sha256=065a387e961b5c62ba36e67b999d6ce4a85cd5e4216a43ad51bd545b2fc90fa3"
+        "docs/reports/P065_runs/P065-REAL-managed-environment-probe.log#sha256=371a81ed042d165708b9f33c674bbc210b1c5c2d7cf243d0638b3a18f9253c3e"
       ]
     },
     {
@@ -61,9 +61,9 @@
     "P062/P071/P093 deben llegar a REAL_PASS antes de completar el consumidor; P093 continúa sin conectar este worker al job durable, preflight, reserva, verificación/smoke y model store.",
     "Falta cualificar y fijar versiones exactas de Olive, ONNX Runtime y provider en el entorno gestionado P071/P099.",
     "La prueba real de optimización sobre PC IA y la gestión de cancelación por el host Windows siguen pendientes.",
-    "dependencia P062 en NOT_STARTED (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P062 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
     "dependencia P071 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
     "dependencia P093 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)"
   ],
-  "generated_at": "2026-10-23T12:19:42.776Z"
+  "generated_at": "2026-11-23T14:16:56.337Z"
 }

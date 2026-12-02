@@ -1,0 +1,46 @@
+{
+  "prompt_id": "P115",
+  "status": "BLOCKED_REAL",
+  "host_id": "A9_Mega (Windows-11-10.0.26300-SP0)",
+  "environment_lock_hash": "73a9a32c864be998438fd047e13731e5a4b4595c4b799182e99e1f6fe4cbcd58",
+  "inputs_hash": "9a44de4d9bdbb3310d0a5bb84da1350cac83c64a9228b880a27a0f929e6f23dc",
+  "changed_files": [
+    "crates/larm-domain/src/evaluation.rs",
+    "docs/implementation/STATE.md",
+    "docs/integrations/local-ai-lab.md",
+    "docs/reports/P115_contrato-con-local-ai-lab.evidence.json",
+    "docs/reports/P115_contrato-con-local-ai-lab.md",
+    "tools/p115_evidence.py"
+  ],
+  "tests": [
+    {
+      "id": "P115-CONTRACT-lab-experiment",
+      "kind": "CONTRACT",
+      "command": "cargo test -p larm-domain --lib lab_tests",
+      "fixture_hashes": [],
+      "expected": "oráculos del prompt sobre el contrato Lab real: contract serialization (JSON byte-idéntico, sobre estricto deny_unknown_fields — enviar fallback_allowed es schema inválido, el target es exacto sin fallback); missing variant (sin variante exacta → lab_variant_missing; identidad incompleta → lab_identity_incomplete; hashes no hex → lab_hash); fingerprint propagation (el fingerprint que LARM aporta se propaga y el resultado se vincula sólo si coincide — divergente → lab_fingerprint_divergent; suite/dataset distintos → lab_suite_hash_mismatch/lab_dataset_hash_mismatch según contrato 05)",
+      "observed": "exit=0; Finished `test` profile [unoptimized + debuginfo] target(s) in 0.59s | Running unittests src\\lib.rs (target\\debug\\deps\\larm_domain-11b22671b55091d0.exe)",
+      "result": "PASS",
+      "evidence_paths": [
+        "docs/reports/P115_runs/P115-CONTRACT-lab-experiment.log#sha256=625aa5ab9d82244399dd3ab202ab0eae4833e81c753936e7c680cdeee56d87ed"
+      ]
+    },
+    {
+      "id": "P115-REAL-ciclo-ecosistema-lab",
+      "kind": "REAL",
+      "command": "flujo real del ecosistema Lab→Broker→LARM→resultados (contrato 06) con identidad, fingerprint, auth y artifacts",
+      "fixture_hashes": [],
+      "expected": "experimento real de Local-AI-Lab sobre el Broker del PC principal",
+      "observed": "NO EJECUTADA: Local-AI-Lab no existe en este PC (verificado en P118) — el contrato y los flags del Broker (P118) y el puente P114 quedan listos; la integración real queda pendiente del repositorio compañero",
+      "result": "BLOCKED",
+      "evidence_paths": []
+    }
+  ],
+  "blockers": [
+    "Local-AI-Lab no existe en este PC (P118) — la integración real del ciclo exige el repositorio compañero en el PC principal",
+    "dependencias P101/P114 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P101 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P114 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)"
+  ],
+  "generated_at": "2026-11-21T20:21:17.801Z"
+}

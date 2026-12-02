@@ -1,155 +1,111 @@
 {
   "prompt_id": "P091",
   "status": "BLOCKED_REAL",
-  "host_id": "A9_Mega (Windows-11-10.0.26200-SP0)",
-  "environment_lock_hash": "c21eb50332753c9aca1cedf73f8eb296f6dc076d30bc6e2d64489b10296c59c4",
-  "inputs_hash": "e9efc93277a64b4ba566ee407609426fe5382128797085b4111d5eec39f9545e",
+  "host_id": "A9_Mega (Windows-11-10.0.26300-SP0)",
+  "environment_lock_hash": "73a9a32c864be998438fd047e13731e5a4b4595c4b799182e99e1f6fe4cbcd58",
+  "inputs_hash": "3447bc4c1cee2c21d5922832cf9fb1558cf23d640edfef188bfc5e438d4bd14e",
   "changed_files": [
+    "crates/larm-core/src/compatibility.rs",
     "crates/larm-core/src/compatibility/score.rs",
     "docs/implementation/STATE.md",
-    "docs/reports/P091_configured_fit_2026-10-29.md",
-    "docs/reports/P091_estimacion-de-recursos-y-technicalfitscore.evidence.json",
     "docs/reports/P091_estimacion-de-recursos-y-technicalfitscore.md",
-    "docs/reports/P091_runs/configured-fit-20261029/run_checks.py",
-    "docs/reports/P091_runs/configured-fit-20261029/publish_evidence.py"
+    "tools/p091_evidence.py",
+    "tools/p091_schema_evidence.py"
   ],
   "tests": [
     {
-      "id": "P091-CONFIGURED-FORMAT",
+      "id": "P091-FMT",
       "kind": "UNIT",
-      "command": "cargo fmt --all -- --check",
+      "command": "cargo fmt --all --check",
       "fixture_hashes": [
         "crates/larm-core/src/compatibility/score.rs:cce808dae40a7183d62a8bb59bee062075262f1a5c84f2fdba98c1dd040a2410",
-        "crates/larm-core/src/config/mod.rs:cefb85ec0eb51b543e6c29d5d0dff9887561fd0d4a73edebff80f6ca5a77f26a",
-        "docs/contracts/defaults.json:92b203728494d28a6606d7a81a83edaf775600633a950640e06ad93b5b39552a",
-        "docs/contracts/05_BENCHMARK_FINGERPRINT.md:6d4a4e875c3bb4fd059689a91e8835d0c1ef5277da410db87d4d6f234d4bd4fd",
-        "docs/contracts/schemas/larm.schema.json:2f329dcfec16abc3d688a6b7311346e71785b5093ee360fb7e4d692cf51d9cf8",
-        "Cargo.lock:18d8541cee3a9552451cf86e1441782cd4c4b3d0ea632e71bd6c5b8dbc4ffd89"
+        "crates/larm-core/src/compatibility.rs:6d127617c0789911ec9c58c96accd1ff9745137ca74bf2806a0af165f7f1e6c3"
       ],
-      "expected": "Formato del workspace Rust válido.",
-      "observed": "exit0; 6.574s; raw log retained. Formato del workspace Rust válido.",
+      "expected": "El workspace Rust conserva formato válido.",
+      "observed": "exit=0; sin salida",
       "result": "PASS",
       "evidence_paths": [
-        "docs/reports/P091_runs/configured-fit-20261029/format.log#sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-        "docs/reports/P091_runs/configured-fit-20261029/format.command.json"
+        "docs/reports/P091_runs/P091-FMT.log#sha256=9c55e7ffb9095c26556e9b504410c2cdba23ec973e2e40ef774c4158e3d009ab"
       ]
     },
     {
-      "id": "P091-CONFIGURED-CORE-LIB",
-      "kind": "UNIT",
-      "command": "cargo test -p larm-core --lib --offline -j 1 -- --test-threads=1",
-      "fixture_hashes": [
-        "crates/larm-core/src/compatibility/score.rs:cce808dae40a7183d62a8bb59bee062075262f1a5c84f2fdba98c1dd040a2410",
-        "crates/larm-core/src/config/mod.rs:cefb85ec0eb51b543e6c29d5d0dff9887561fd0d4a73edebff80f6ca5a77f26a",
-        "docs/contracts/defaults.json:92b203728494d28a6606d7a81a83edaf775600633a950640e06ad93b5b39552a",
-        "docs/contracts/05_BENCHMARK_FINGERPRINT.md:6d4a4e875c3bb4fd059689a91e8835d0c1ef5277da410db87d4d6f234d4bd4fd",
-        "docs/contracts/schemas/larm.schema.json:2f329dcfec16abc3d688a6b7311346e71785b5093ee360fb7e4d692cf51d9cf8",
-        "Cargo.lock:18d8541cee3a9552451cf86e1441782cd4c4b3d0ea632e71bd6c5b8dbc4ffd89"
-      ],
-      "expected": "64 pruebas Core incluidas 19 de TechnicalFit: defaults intactos, pesos de Settings, coverage60, desconocidos, ceros, overflow, huellas y hard gates.",
-      "observed": "exit0; 14.862s; raw log retained. 64 pruebas Core incluidas 19 de TechnicalFit: defaults intactos, pesos de Settings, coverage60, desconocidos, ceros, overflow, huellas y hard gates.",
-      "result": "PASS",
-      "evidence_paths": [
-        "docs/reports/P091_runs/configured-fit-20261029/core-lib.log#sha256=3c2b6c3c1932d4ecd34d2f431decdaf8a821e81ce271f9f388cef98ec8cca207",
-        "docs/reports/P091_runs/configured-fit-20261029/core-lib.command.json"
-      ]
-    },
-    {
-      "id": "P091-CONFIGURED-CORE-CLIPPY",
+      "id": "P091-SCORE-AND-NEGATIVE-CASES",
       "kind": "CONTRACT",
-      "command": "cargo clippy -p larm-core --all-targets --offline -- -D warnings",
+      "command": "cargo test -p larm-core compatibility::score::tests -j 1 -- --test-threads=1",
       "fixture_hashes": [
         "crates/larm-core/src/compatibility/score.rs:cce808dae40a7183d62a8bb59bee062075262f1a5c84f2fdba98c1dd040a2410",
-        "crates/larm-core/src/config/mod.rs:cefb85ec0eb51b543e6c29d5d0dff9887561fd0d4a73edebff80f6ca5a77f26a",
-        "docs/contracts/defaults.json:92b203728494d28a6606d7a81a83edaf775600633a950640e06ad93b5b39552a",
-        "docs/contracts/05_BENCHMARK_FINGERPRINT.md:6d4a4e875c3bb4fd059689a91e8835d0c1ef5277da410db87d4d6f234d4bd4fd",
-        "docs/contracts/schemas/larm.schema.json:2f329dcfec16abc3d688a6b7311346e71785b5093ee360fb7e4d692cf51d9cf8",
-        "Cargo.lock:18d8541cee3a9552451cf86e1441782cd4c4b3d0ea632e71bd6c5b8dbc4ffd89"
+        "crates/larm-core/src/compatibility.rs:6d127617c0789911ec9c58c96accd1ff9745137ca74bf2806a0af165f7f1e6c3",
+        "docs/contracts/defaults.json:92b203728494d28a6606d7a81a83edaf775600633a950640e06ad93b5b39552a"
       ],
-      "expected": "Clippy de larm-core para todos sus targets con warnings de código denegados.",
-      "observed": "exit0; 35.502s; raw log retained. Clippy de larm-core para todos sus targets con warnings de código denegados.",
+      "expected": "Determinismo, pesos de defaults, benchmark con huella coincidente, desconocidos, incompatibilidad, schema inválido y backend sin evidencia.",
+      "observed": "exit=0; Finished `test` profile [unoptimized + debuginfo] target(s) in 0.94s | Running unittests src\\lib.rs (target\\debug\\deps\\larm_core-96d25ac457f82638.exe) | Running tests\\conformance.rs (target\\debug\\deps\\conformance-79b21975ad8a2fa1.exe) | Running tests\\recommendation.rs (target\\debug\\deps\\recommendation-0a11d0d0cd83edc5.exe)",
       "result": "PASS",
       "evidence_paths": [
-        "docs/reports/P091_runs/configured-fit-20261029/core-clippy.log#sha256=6134246793dad7c90c6a997c00c0301ecfdb533ab9875fe8655b6f3811876ab9",
-        "docs/reports/P091_runs/configured-fit-20261029/core-clippy.command.json"
+        "docs/reports/P091_runs/P091-SCORE-AND-NEGATIVE-CASES.log#sha256=7423febdbd087a75ab5b017041fd9b8e34de370ff07b10ecfd023e139866ac92"
       ]
     },
     {
-      "id": "P091-CONFIGURED-ARCHITECTURE",
+      "id": "P091-PUBLISHED-SCHEMA",
       "kind": "CONTRACT",
-      "command": "C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\.venv-tools\\Scripts\\python.exe -X utf8 tools/check_architecture.py",
+      "command": ".venv-tools/Scripts/python.exe tools/p091_schema_evidence.py",
       "fixture_hashes": [
-        "crates/larm-core/src/compatibility/score.rs:cce808dae40a7183d62a8bb59bee062075262f1a5c84f2fdba98c1dd040a2410",
-        "crates/larm-core/src/config/mod.rs:cefb85ec0eb51b543e6c29d5d0dff9887561fd0d4a73edebff80f6ca5a77f26a",
-        "docs/contracts/defaults.json:92b203728494d28a6606d7a81a83edaf775600633a950640e06ad93b5b39552a",
-        "docs/contracts/05_BENCHMARK_FINGERPRINT.md:6d4a4e875c3bb4fd059689a91e8835d0c1ef5277da410db87d4d6f234d4bd4fd",
-        "docs/contracts/schemas/larm.schema.json:2f329dcfec16abc3d688a6b7311346e71785b5093ee360fb7e4d692cf51d9cf8",
-        "Cargo.lock:18d8541cee3a9552451cf86e1441782cd4c4b3d0ea632e71bd6c5b8dbc4ffd89"
+        "tools/p091_schema_evidence.py:2c1520f379181fb55cd7b42cae3c9c9c0feaceabb19f7b1b47dc0f3fe0c1e480"
       ],
-      "expected": "17 crates respetan el grafo autorizado.",
-      "observed": "exit0; 0.996s; raw log retained. 17 crates respetan el grafo autorizado.",
+      "expected": "El schema v3 acepta el score escalar y rechaza breakdown/confidence públicos y scores fuera de rango.",
+      "observed": "exit=0; PASS: el score escalar válido se acepta; breakdown/confidence públicos y score >100 se rechazan",
       "result": "PASS",
       "evidence_paths": [
-        "docs/reports/P091_runs/configured-fit-20261029/architecture.log#sha256=dc2d755df4bffa967acad5b4a7c69e55e6efdd487b5893cd9134038235c72400",
-        "docs/reports/P091_runs/configured-fit-20261029/architecture.command.json"
+        "docs/reports/P091_runs/P091-PUBLISHED-SCHEMA.log#sha256=9aa30c90d75498041a32a7f77165f38797f4815a8af52224e981e2f575547cd7"
       ]
     },
     {
-      "id": "P091-CONFIGURED-CONTRACTS",
+      "id": "P091-CLIPPY-FOCAL",
       "kind": "CONTRACT",
-      "command": "C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\.venv-tools\\Scripts\\python.exe -X utf8 tools/package_copy.py check",
+      "command": "cargo clippy -p larm-core --all-targets -j 1 -- -D warnings",
       "fixture_hashes": [
-        "crates/larm-core/src/compatibility/score.rs:cce808dae40a7183d62a8bb59bee062075262f1a5c84f2fdba98c1dd040a2410",
-        "crates/larm-core/src/config/mod.rs:cefb85ec0eb51b543e6c29d5d0dff9887561fd0d4a73edebff80f6ca5a77f26a",
-        "docs/contracts/defaults.json:92b203728494d28a6606d7a81a83edaf775600633a950640e06ad93b5b39552a",
-        "docs/contracts/05_BENCHMARK_FINGERPRINT.md:6d4a4e875c3bb4fd059689a91e8835d0c1ef5277da410db87d4d6f234d4bd4fd",
-        "docs/contracts/schemas/larm.schema.json:2f329dcfec16abc3d688a6b7311346e71785b5093ee360fb7e4d692cf51d9cf8",
-        "Cargo.lock:18d8541cee3a9552451cf86e1441782cd4c4b3d0ea632e71bd6c5b8dbc4ffd89"
+        "crates/larm-core/src/compatibility/score.rs:cce808dae40a7183d62a8bb59bee062075262f1a5c84f2fdba98c1dd040a2410"
       ],
-      "expected": "78 copias idénticas al paquete contractual3.12.1.",
-      "observed": "exit0; 1.927s; raw log retained. 78 copias idénticas al paquete contractual3.12.1.",
+      "expected": "El módulo de score no introduce warnings ni viola las reglas Clippy del workspace.",
+      "observed": "exit=0; Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.24s",
       "result": "PASS",
       "evidence_paths": [
-        "docs/reports/P091_runs/configured-fit-20261029/contracts.log#sha256=1221765ab986b8d70e9a57b5a009bb2f6067b3b1ee45da0dcef41e8835fdabe6",
-        "docs/reports/P091_runs/configured-fit-20261029/contracts.command.json"
+        "docs/reports/P091_runs/P091-CLIPPY-FOCAL.log#sha256=dcfe75459a47e62cf2987b4c477242b0049362996143e08ef21bf439038a37e9"
       ]
     },
     {
-      "id": "P091-CONFIGURED-SCHEMA",
-      "kind": "CONTRACT",
-      "command": "C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\.venv-tools\\Scripts\\python.exe -X utf8 tools/p091_schema_evidence.py",
+      "id": "P091-WINDOWS-CORE-FIXTURES",
+      "kind": "REAL",
+      "command": "cargo test -p larm-core compatibility::score::tests -j 1 -- --test-threads=1",
       "fixture_hashes": [
         "crates/larm-core/src/compatibility/score.rs:cce808dae40a7183d62a8bb59bee062075262f1a5c84f2fdba98c1dd040a2410",
-        "crates/larm-core/src/config/mod.rs:cefb85ec0eb51b543e6c29d5d0dff9887561fd0d4a73edebff80f6ca5a77f26a",
-        "docs/contracts/defaults.json:92b203728494d28a6606d7a81a83edaf775600633a950640e06ad93b5b39552a",
-        "docs/contracts/05_BENCHMARK_FINGERPRINT.md:6d4a4e875c3bb4fd059689a91e8835d0c1ef5277da410db87d4d6f234d4bd4fd",
-        "docs/contracts/schemas/larm.schema.json:2f329dcfec16abc3d688a6b7311346e71785b5093ee360fb7e4d692cf51d9cf8",
-        "Cargo.lock:18d8541cee3a9552451cf86e1441782cd4c4b3d0ea632e71bd6c5b8dbc4ffd89"
+        "crates/larm-core/src/compatibility.rs:6d127617c0789911ec9c58c96accd1ff9745137ca74bf2806a0af165f7f1e6c3"
       ],
-      "expected": "El schema sigue admitiendo sólo technical_fit escalar nullable; rechaza score>100 y campos públicos no definidos.",
-      "observed": "exit0; 1.453s; raw log retained. El schema sigue admitiendo sólo technical_fit escalar nullable; rechaza score>100 y campos públicos no definidos.",
+      "expected": "El módulo corre en el host Windows actual sobre fixtures deterministas; esto no cualifica un modelo/runtime real.",
+      "observed": "exit=0; Finished `test` profile [unoptimized + debuginfo] target(s) in 0.24s | Running unittests src\\lib.rs (target\\debug\\deps\\larm_core-96d25ac457f82638.exe) | Running tests\\conformance.rs (target\\debug\\deps\\conformance-79b21975ad8a2fa1.exe) | Running tests\\recommendation.rs (target\\debug\\deps\\recommendation-0a11d0d0cd83edc5.exe)",
       "result": "PASS",
       "evidence_paths": [
-        "docs/reports/P091_runs/configured-fit-20261029/schema.log#sha256=3f7ac923958d4f05b5cb2cd337172bacabf18dbd98009dfe18ecec5523b91981",
-        "docs/reports/P091_runs/configured-fit-20261029/schema.command.json"
+        "docs/reports/P091_runs/P091-WINDOWS-CORE-FIXTURES.log#sha256=782ac6c29f7a7005baea7cd50feb60853746352c2f5b530830523012f22873d9"
       ]
     },
     {
       "id": "P091-QUALIFIED-LOCAL-BENCHMARK",
       "kind": "REAL",
-      "command": "Cualificar y ejecutar modelo/runtime/backend reales con fingerprint y cinco muestras locales",
+      "command": "Ejecutar una suite local de cinco repeticiones sobre modelo/runtime/backend cualificados y fingerprint completo",
       "fixture_hashes": [],
-      "expected": "Conectar las mediciones reales al productor de assessment y recomendación, conservando el contexto efectivo.",
-      "observed": "NO EJECUTADO en este incremento: P090/P015/P035 permanecen BLOCKED_REAL y no hay productor de benchmark cualificado conectado al score. Las 64 pruebas son unitarias; no se etiquetan REAL.",
+      "expected": "El benchmark compatible sustituye estimaciones de memoria, velocidad y almacenamiento; estabilidad usa hasta las últimas 20 ejecuciones.",
+      "observed": "NO EJECUTADA: No hay benchmark calificado conectado al motor ni REAL_PASS de P090, P015 o P035; los fixtures prueban la fórmula, no una ejecución real.",
       "result": "BLOCKED",
       "evidence_paths": []
     }
   ],
   "blockers": [
-    "P090, P015 y P035 no acreditan REAL_PASS; la aceptación de P091 no se cierra.",
-    "El nuevo cálculo configurado es opt-in e interno. Falta composición desde Settings versionado y candidatos reales cualificados; no se habilita un endpoint ni se cambia el schema de CompatibilityRecord.",
-    "P092 requiere tuplas completas, top-N, evaluación externa comparable y selección de fuentes equivalentes. Este incremento prepara su dependencia; no declara implementada la recomendación.",
-    "La GUI sigue pendiente por GetCursorPos AccessDenied; la confirmación de sesión Windows activa continúa pendiente, sin usar un sustituto de la prueba visual."
+    "P090, P015 y P035 no tienen REAL_PASS, por lo que el contrato 00 impide cerrar P091.",
+    "El score y su breakdown/confidence son un resultado puro interno; el schema v3 sólo permite publicar technical_fit como número o null. No se amplía el contrato público ni se simula persistencia.",
+    "El contrato 05 define la puntuación de almacenamiento con MB/s observados, pero no define multiplicadores por NVME/SSD/HDD/NETWORK/REMOVABLE/UNKNOWN. Se muestra la clase junto al score y no se inventa un ajuste numérico.",
+    "Los casos de autorización, timeout, IO, journal/outbox y recuperación no aplican al módulo puro, que no realiza efectos externos; los casos de schema, estado/gates y medidas inválidas sí se cubren.",
+    "dependencia P090 en BLOCKED (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P015 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P035 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)"
   ],
-  "generated_at": "2026-10-29T20:13:50.344Z"
+  "generated_at": "2026-11-23T17:08:43.148Z"
 }

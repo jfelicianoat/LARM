@@ -1,0 +1,60 @@
+{
+  "prompt_id": "P032",
+  "status": "BLOCKED_REAL",
+  "host_id": "A9_Mega (Windows-11-10.0.26200-SP0)",
+  "environment_lock_hash": "73a9a32c864be998438fd047e13731e5a4b4595c4b799182e99e1f6fe4cbcd58",
+  "inputs_hash": "68f0b511d04f0ca0dc54ac598b6c1a903e14dc82c294c9a961cfdd778a20d795",
+  "changed_files": [
+    "apps/daemon/tests/runtime_lifecycle.rs",
+    "crates/larm-db/src/runtimes.rs",
+    "crates/larm-domain/src/runtime_ports.rs",
+    "crates/larm-runtime/src/lib.rs",
+    "crates/larm-runtime/src/pinning.rs",
+    "crates/larm-runtime/src/update.rs",
+    "docs/implementation/STATE.md",
+    "docs/reports/P032_actualizacion-side-by-side-promocion-rollback-y-pinning.evidence.json",
+    "docs/reports/P032_actualizacion-side-by-side-promocion-rollback-y-pinning.md",
+    "tools/p032_evidence.py"
+  ],
+  "tests": [
+    {
+      "id": "P032-CONTRACT-update-y-pinning",
+      "kind": "CONTRACT",
+      "command": "cargo test -p larm-runtime --lib update",
+      "fixture_hashes": [],
+      "expected": "reglas puras de promoción (Promote exige validate+smoke+canal permitido; Hold sin cualificación o con canal bloqueado o pospuesto por el gancho de benchmarks) y pinning/retención (pin sobre default, guard de retención pinned/benchmark/certification, validación del pin)",
+      "observed": "exit=0; Finished `test` profile [unoptimized + debuginfo] target(s) in 0.43s | Running unittests src\\lib.rs (target\\debug\\deps\\larm_runtime-45e3c253e8fb1644.exe)",
+      "result": "PASS",
+      "evidence_paths": [
+        "docs/reports/P032_runs/P032-CONTRACT-update-y-pinning.log#sha256=c9619ac2edcc961a652d1b08907ae249e59feaad37cdf1230f332c3c7acefa21"
+      ]
+    },
+    {
+      "id": "P032-REAL-lifecycle-pc-ia",
+      "kind": "REAL",
+      "command": "cargo test -p larm-daemon --test runtime_lifecycle -- --nocapture",
+      "fixture_hashes": [],
+      "expected": "REAL sobre SQLite migrado con SqlRuntimes: v1 DEFAULT inicial; candidato fallido BROKEN/REJECTED sin tocar el DEFAULT; promoción tras validate+smoke cambia el DEFAULT (v3) con el anterior RETAINED y sin smoke se rechaza (runtime_promotion_not_allowed); pin sin compatibilidad probada rechazado (runtime_pin_compatibility_not_proven) y resolución sin pin sigue el DEFAULT; rollback restaura v1 sin borrar el candidato fallido; la política de canales distingue prerelease/nightly/commit y rechaza canales desconocidos",
+      "observed": "exit=0; Finished `test` profile [unoptimized + debuginfo] target(s) in 0.29s | Running tests\\runtime_lifecycle.rs (target\\debug\\deps\\runtime_lifecycle-998dac35fb3d2538.exe)",
+      "result": "PASS",
+      "evidence_paths": [
+        "docs/reports/P032_runs/P032-REAL-lifecycle-pc-ia.log#sha256=4e069a778ae806fe640098540fd4c74da5bec9302feaf388c3c0ed406b31794a"
+      ]
+    },
+    {
+      "id": "P032-REAL-pin-con-cadena-completa",
+      "kind": "REAL",
+      "command": "pin real sobre la cadena variant+profile+compatibility (P041) y benchmark comparison con datos",
+      "fixture_hashes": [],
+      "expected": "pin_version con una variante real, launch profile y compatibility_record COMPATIBLE con gates PASS; el gancho de benchmarks comparando benchmarks reales",
+      "observed": "NO EJECUTADA: el guard runtime_pin_compatibility_not_proven está probado REAL; la cadena completa exige el machinery de compatibilidad de variantes (P041) y benchmarks reales (P110) en BLOCKED_REAL",
+      "result": "BLOCKED",
+      "evidence_paths": []
+    }
+  ],
+  "blockers": [
+    "pin con cadena completa de compatibilidad (P041) y comparación de benchmarks real (P110) en BLOCKED_REAL",
+    "dependencia P031 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)"
+  ],
+  "generated_at": "2026-11-17T16:39:44.981Z"
+}

@@ -1,0 +1,68 @@
+{
+  "prompt_id": "P135",
+  "status": "BLOCKED",
+  "host_id": "A9_Mega (Windows-11-10.0.26300-SP0)",
+  "environment_lock_hash": "73a9a32c864be998438fd047e13731e5a4b4595c4b799182e99e1f6fe4cbcd58",
+  "inputs_hash": "f48e806be1139989e63c9c7896d21924204ff8b550b2c294a8b80fc84f87f777",
+  "changed_files": [
+    "crates/larm-models/Cargo.toml",
+    "crates/larm-models/tests/scenarios_e2e.rs",
+    "docs/implementation/STATE.md",
+    "docs/reports/P135_suite-end-to-end-del-producto.evidence.json",
+    "docs/reports/P135_suite-end-to-end-del-producto.md",
+    "tests/e2e/README.md",
+    "tools/e2e.ps1",
+    "tools/p135_evidence.py"
+  ],
+  "tests": [
+    {
+      "id": "P135-CONTRACT-orquestador-e2e",
+      "kind": "CONTRACT",
+      "command": "cargo test -p larm-models --test scenarios_e2e",
+      "fixture_hashes": [],
+      "expected": "orquestador de los 15 escenarios globales (G01..G15 de acceptance.json REAL): cobertura contractual verificada contra el paquete REAL (34 entidades / 20 runtimes / 5 familias); cada escenario con owners y comando contractual; ausencia real → BLOCKED_REAL con causa (nunca PASS por defecto); suites ejecutadas acreditan o fallan por escenario; selección por escenario y modo sólo obligatorios; suites acreditadas por escenario mapeadas a los tests reales del repo",
+      "observed": "exit=0; Compiling larm-models v0.1.0 (C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\crates\\larm-models) | Finished `test` profile [unoptimized + debuginfo] target(s) in 2.86s | Running tests\\scenarios_e2e.rs (target\\debug\\deps\\scenarios_e2e-1576eeff4673be60.exe)",
+      "result": "PASS",
+      "evidence_paths": [
+        "docs/reports/P135_runs/P135-CONTRACT-orquestador-e2e.log#sha256=4900387326ae192ab5f252ea226c1c67b66dce11f55ac37c2d27364bf8efe8bd"
+      ]
+    },
+    {
+      "id": "P135-REAL-e2e-runner-pc-ia",
+      "kind": "REAL",
+      "command": "C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\.venv-tools\\Scripts\\python.exe C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\tools\\e2e.ps1",
+      "fixture_hashes": [],
+      "expected": "runner REAL en el PC IA (tools/e2e.ps1): ejecuta las suites cargo que acreditan los escenarios seleccionados con logs por suite en docs/reports/e2e_runs/ y consolida report.evidence.json machine-readable",
+      "observed": "exit=1; File \"C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\tools\\e2e.ps1\", line 88 | $py = @\" | ^ | SyntaxError: unterminated string literal (detected at line 88)",
+      "result": "FAIL",
+      "evidence_paths": [
+        "docs/reports/P135_runs/P135-REAL-e2e-runner-pc-ia.log#sha256=325c390557ad12475bdca46c875081300e65514afb3d047309bdd56fb1451d99"
+      ]
+    }
+  ],
+  "blockers": [
+    "dependencias P129/P132/P107/P108/P118/P143/P134/P137/P142/P082/P083/P097/P098/P119/P139/P140/P141/P027/P028/P026 en BLOCKED_REAL (contrato 00)",
+    "los 15 escenarios exigen runtimes/modelos reales fijados de sus owners; un runtime pequeño y fixtures no sustituyen el conjunto (ausencia real BLOCKED_REAL)",
+    "dependencia P129 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P132 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P107 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P108 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P118 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P143 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P134 en BLOCKED (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P137 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P142 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P082 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P083 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P097 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P098 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P119 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P139 en BLOCKED (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P140 en BLOCKED (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P141 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P027 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P028 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P026 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)"
+  ],
+  "generated_at": "2026-11-23T02:15:43.581Z"
+}

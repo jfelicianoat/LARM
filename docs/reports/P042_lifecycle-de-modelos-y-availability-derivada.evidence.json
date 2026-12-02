@@ -1,9 +1,9 @@
 {
   "prompt_id": "P042",
   "status": "BLOCKED_REAL",
-  "host_id": "A9_Mega (Windows-11-10.0.26200-SP0)",
-  "environment_lock_hash": "c21eb50332753c9aca1cedf73f8eb296f6dc076d30bc6e2d64489b10296c59c4",
-  "inputs_hash": "4e5123b0eaa1b97598b919df4af5443d509925c9a3d19cd170aee6dd2beefa0e",
+  "host_id": "A9_Mega (Windows-11-10.0.26300-SP0)",
+  "environment_lock_hash": "73a9a32c864be998438fd047e13731e5a4b4595c4b799182e99e1f6fe4cbcd58",
+  "inputs_hash": "9121c29a264d394e1fed4704f23575cfb194b25ec69c6dcafeac372580776bd6",
   "changed_files": [
     "apps/daemon/src/serve.rs",
     "crates/larm-api/src/models.rs",
@@ -36,13 +36,13 @@
       "kind": "UNIT",
       "command": "cargo test -p larm-domain --lib model::tests -j 1 -- --test-threads=1",
       "fixture_hashes": [
-        "crates/larm-domain/src/model.rs:8db70423682241d71e9e730ae68484cb8abf1de51053bdc4f2bfe117c0207ae2"
+        "crates/larm-domain/src/model.rs:3f83d2644c527f2ae1011c918cce4a059921dde3f9c69552d4ba93701ea76c70"
       ],
       "expected": "La máquina rechaza transiciones no permitidas y reintentos sin nuevo intento; status respeta precedencia y los enums se serializan con valores contractuales.",
-      "observed": "exit=0; warning: `larm-domain` (lib test) generated 1 warning | Finished `test` profile [unoptimized + debuginfo] target(s) in 0.57s | Running unittests src\\lib.rs (target\\debug\\deps\\larm_domain-892f2ab81062ba5a.exe)",
+      "observed": "exit=0; Finished `test` profile [unoptimized + debuginfo] target(s) in 0.20s | Running unittests src\\lib.rs (target\\debug\\deps\\larm_domain-11b22671b55091d0.exe)",
       "result": "PASS",
       "evidence_paths": [
-        "docs/reports/P042_runs/P042-LIFECYCLE-TRANSITIONS-STATUS-AND-SERIALIZATION.log#sha256=680f886b7f920d3ed7ea7594d83fefb6b933c7dde8120b6453a217641e4e9668"
+        "docs/reports/P042_runs/P042-LIFECYCLE-TRANSITIONS-STATUS-AND-SERIALIZATION.log#sha256=f0d9a664685acd1254b9a576225874e03de82c227b29f30ccb59970c8abe2949"
       ]
     },
     {
@@ -51,13 +51,13 @@
       "command": "cargo test -p larm-models --lib lifecycle::tests -j 1 -- --test-threads=1",
       "fixture_hashes": [
         "crates/larm-models/src/lifecycle.rs:289bb2d1eb90134322e91f7c7cda844303ac40de367d6faa1d570c088f6d736f",
-        "crates/larm-domain/src/model.rs:8db70423682241d71e9e730ae68484cb8abf1de51053bdc4f2bfe117c0207ae2"
+        "crates/larm-domain/src/model.rs:3f83d2644c527f2ae1011c918cce4a059921dde3f9c69552d4ba93701ea76c70"
       ],
       "expected": "AVAILABLE exige artefactos requeridos verificados, bundle, gates PASS y load/health/smoke con la misma huella; BROKER_ELIGIBLE añade protocolo cualificado.",
-      "observed": "exit=0; warning: `larm-models` (lib test) generated 1 warning | Finished `test` profile [unoptimized + debuginfo] target(s) in 0.99s | Running unittests src\\lib.rs (target\\debug\\deps\\larm_models-5449a023436255db.exe)",
+      "observed": "exit=0; Compiling larm-models v0.1.0 (C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\crates\\larm-models) | Finished `test` profile [unoptimized + debuginfo] target(s) in 6.10s | Running unittests src\\lib.rs (target\\debug\\deps\\larm_models-a0ba5e42e23aa13b.exe)",
       "result": "PASS",
       "evidence_paths": [
-        "docs/reports/P042_runs/P042-AVAILABILITY-AND-BROKER-ELIGIBILITY.log#sha256=83aa002922c842332d7e2e4d75458a04974c76710c6da1fa335f50a5303d989c"
+        "docs/reports/P042_runs/P042-AVAILABILITY-AND-BROKER-ELIGIBILITY.log#sha256=be3b2d76bf35bd990ef811e45c9895f4e4cb36516f0ad90eb8d573e0e2a0f2b3"
       ]
     },
     {
@@ -65,17 +65,17 @@
       "kind": "REAL",
       "command": "cargo test -p larm-models --test maintenance volumen_offline_y_vuelta_con_reverificacion -j 1 -- --exact --nocapture --test-threads=1",
       "fixture_hashes": [
-        "crates/larm-domain/src/model.rs:8db70423682241d71e9e730ae68484cb8abf1de51053bdc4f2bfe117c0207ae2",
-        "crates/larm-db/src/variants.rs:8dee2133f11e49c407a1817a2e6b0072954814ef49dd43f4d4c4eaf1dcfa09f3",
+        "crates/larm-domain/src/model.rs:3f83d2644c527f2ae1011c918cce4a059921dde3f9c69552d4ba93701ea76c70",
+        "crates/larm-db/src/variants.rs:19ef289e45ede2ba8d05658c5119a2be4a626f9efcb9ab6bfa4ccf66d537e82d",
         "crates/larm-storage/src/reconcile.rs:6e802668ded656ace0f1fb0153f8b6e525b55029e894782f7ad8dfe1f711d691",
-        "crates/larm-models/tests/maintenance.rs:bb7069ebcc7f4611c20e46243c2da9bfc6b83d5ab1b563811576c97430f76fc2",
+        "crates/larm-models/tests/maintenance.rs:6e2e9bf028d4c2923666b93ee2c894fdb69dd1c2f7178ec9fb1bfdd4fc713acb",
         "migrations/0001_bootstrap.sql:a3c80076e1c79a5594e0595a8a146759ad6760d4b88b684cbd49415a63c22db9"
       ],
       "expected": "En Windows y SQLite reales, desconectar/reconectar conserva lifecycle y registros, marca OFFLINE, exige hashes reverificados, lleva corrupción a CORRUPT y tras reparar vuelve a VERIFIED/UNKNOWN; update_available conserva la versión instalada.",
-      "observed": "exit=0; warning: `larm-models` (test \"maintenance\") generated 1 warning | Finished `test` profile [unoptimized + debuginfo] target(s) in 1.00s | Running tests\\maintenance.rs (target\\debug\\deps\\maintenance-e73406ec9a21465a.exe)",
+      "observed": "exit=0; Compiling larm-models v0.1.0 (C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\crates\\larm-models) | Finished `test` profile [unoptimized + debuginfo] target(s) in 2.87s | Running tests\\maintenance.rs (target\\debug\\deps\\maintenance-91aba34d3c120088.exe)",
       "result": "PASS",
       "evidence_paths": [
-        "docs/reports/P042_runs/P042-REAL-WINDOWS-OFFLINE-CORRUPT-RECOVERY-AND-UPDATE.log#sha256=eac2526f67e8b1ae1aa5865c8eb00d3b05658d0d087d69e48426c8d847ef5d23"
+        "docs/reports/P042_runs/P042-REAL-WINDOWS-OFFLINE-CORRUPT-RECOVERY-AND-UPDATE.log#sha256=79a5bf8c91a8355cb25ff9903ede6e7f9621f17850d0891a10a7cc317b92fc2e"
       ]
     },
     {
@@ -83,15 +83,15 @@
       "kind": "CONTRACT",
       "command": "cargo test -p larm-api --test models seleccion_idempotente_y_detalle_de_variante -j 1 -- --exact --test-threads=1",
       "fixture_hashes": [
-        "crates/larm-api/tests/models.rs:0a1a57801ac27828de3532d3a734dace23582044a95ae6945b565fadbe6fc49a",
-        "crates/larm-api/src/models.rs:9f017b839494ef500ac65e5a442f19c6fd80d9f56511f31c9c3c9a40f0213c98",
-        "crates/larm-api/src/openapi.rs:c24f4c11030ecbb4dde0935d9459caeb374fb3c53b135fae43411ee2801af664"
+        "crates/larm-api/tests/models.rs:fddaa380407fceee05842aaae834482ba2f6294e16d5f0cdd277e41981d91ea9",
+        "crates/larm-api/src/models.rs:f43bc85a6893713be8eee8bffe2338832e706e02374aae70e843927a47e13a98",
+        "crates/larm-api/src/openapi.rs:632fba29fc84812d634838b61e7185710813a56ff74513d206e6209f677d2f56"
       ],
       "expected": "La selección exige models:write, valida UUIDv7 y JSON estricto, requiere Idempotency-Key, repite la respuesta guardada y rechaza reutilizar la clave con otro cuerpo.",
-      "observed": "exit=0; warning: `larm-api` (test \"models\") generated 1 warning | Finished `test` profile [unoptimized + debuginfo] target(s) in 1.22s | Running tests\\models.rs (target\\debug\\deps\\models-444c943554b233b9.exe)",
+      "observed": "exit=0; Finished `test` profile [unoptimized + debuginfo] target(s) in 0.42s | Running tests\\models.rs (target\\debug\\deps\\models-0f44a13c71213052.exe)",
       "result": "PASS",
       "evidence_paths": [
-        "docs/reports/P042_runs/P042-API-SELECTION-IDEMPOTENCY-AND-SCOPE.log#sha256=638967159072509892f6fdc8c46de2ef636f4e30ea86af761fdf3b5190692769"
+        "docs/reports/P042_runs/P042-API-SELECTION-IDEMPOTENCY-AND-SCOPE.log#sha256=7022ceb29c03dbb9a2db0ca1aa7612e3e41a5e37f28ff18da459b5a179309d05"
       ]
     },
     {
@@ -100,15 +100,15 @@
       "command": "cargo test -p larm-models --test registry seleccionar_variante_y_consultar_detalle_completo -j 1 -- --exact --test-threads=1",
       "fixture_hashes": [
         "crates/larm-models/tests/registry.rs:da6bd76705fa1ad49613d04f07da4c30283ed8c13afe5c9beb74a6c7d05f15b7",
-        "crates/larm-db/src/variants.rs:8dee2133f11e49c407a1817a2e6b0072954814ef49dd43f4d4c4eaf1dcfa09f3",
-        "crates/larm-domain/src/ports.rs:0af9a2977411571f2efca380696ca90638d68cb1b0ae79eafdd270ae9f070d9a",
+        "crates/larm-db/src/variants.rs:19ef289e45ede2ba8d05658c5119a2be4a626f9efcb9ab6bfa4ccf66d537e82d",
+        "crates/larm-domain/src/ports.rs:c3ae2f1a94d068790e23ee544660f1b8cc29ec9fbdb1b1e2a6c8f5bb0df3c94d",
         "migrations/0001_bootstrap.sql:a3c80076e1c79a5594e0595a8a146759ad6760d4b88b684cbd49415a63c22db9"
       ],
       "expected": "SQLite registra DISCOVERED→SELECTED una sola vez con evento; el detalle contiene variante, revisión, distribución, modelo canónico y todos los arrays contractuales.",
-      "observed": "exit=0; warning: `larm-models` (test \"registry\") generated 1 warning | Finished `test` profile [unoptimized + debuginfo] target(s) in 0.98s | Running tests\\registry.rs (target\\debug\\deps\\registry-e5181d6341934b10.exe)",
+      "observed": "exit=0; Compiling larm-models v0.1.0 (C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\crates\\larm-models) | Finished `test` profile [unoptimized + debuginfo] target(s) in 2.16s | Running tests\\registry.rs (target\\debug\\deps\\registry-9d1d2b11afcf123e.exe)",
       "result": "PASS",
       "evidence_paths": [
-        "docs/reports/P042_runs/P042-SQLITE-SELECTION-TRANSITION-AND-VARIANT-DETAIL.log#sha256=3f2b40a5ebfba866455ba59ae2c55450191fb8a76d03ea2c2aaf814029860a66"
+        "docs/reports/P042_runs/P042-SQLITE-SELECTION-TRANSITION-AND-VARIANT-DETAIL.log#sha256=02e2c9f94ced542040e272fccac751bedde8ef12fabf14d26ed2f29443ce373f"
       ]
     },
     {
@@ -116,15 +116,15 @@
       "kind": "CONTRACT",
       "command": "cargo test -p larm-api --test models verify_encola_con_probe_estricto_y_replay_idempotente -j 1 -- --exact --test-threads=1",
       "fixture_hashes": [
-        "crates/larm-api/tests/models.rs:0a1a57801ac27828de3532d3a734dace23582044a95ae6945b565fadbe6fc49a",
-        "crates/larm-api/src/models.rs:9f017b839494ef500ac65e5a442f19c6fd80d9f56511f31c9c3c9a40f0213c98",
+        "crates/larm-api/tests/models.rs:fddaa380407fceee05842aaae834482ba2f6294e16d5f0cdd277e41981d91ea9",
+        "crates/larm-api/src/models.rs:f43bc85a6893713be8eee8bffe2338832e706e02374aae70e843927a47e13a98",
         "crates/larm-domain/src/model_verification.rs:a1453f7e84787588a981d26a1f596e611404cf71ce2d8af7f24f1515ca8e39c2"
       ],
       "expected": "POST verify exige models:write, UUIDv7, Probe estricto e Idempotency-Key; entrega 202, repite el recibo y detecta la reutilización de clave entre variantes distintas.",
-      "observed": "exit=0; warning: `larm-api` (test \"models\") generated 1 warning | Finished `test` profile [unoptimized + debuginfo] target(s) in 1.26s | Running tests\\models.rs (target\\debug\\deps\\models-444c943554b233b9.exe)",
+      "observed": "exit=0; Finished `test` profile [unoptimized + debuginfo] target(s) in 0.23s | Running tests\\models.rs (target\\debug\\deps\\models-0f44a13c71213052.exe)",
       "result": "PASS",
       "evidence_paths": [
-        "docs/reports/P042_runs/P042-API-VERIFY-JOB.log#sha256=404cda5d28258d83b32ff83734b2826596e6b062fb568709cf5c47f769e0c678"
+        "docs/reports/P042_runs/P042-API-VERIFY-JOB.log#sha256=ff56a0b77b0a41aa994face56281e55abc527c99783385ee9079b5ff162f7777"
       ]
     },
     {
@@ -134,14 +134,14 @@
       "fixture_hashes": [
         "crates/larm-db/src/model_verification.rs:3ce60639bffe069fddd301e91e516c24e4db11c557235c7ad5837d4c9acfcc44",
         "crates/larm-domain/src/model_verification.rs:a1453f7e84787588a981d26a1f596e611404cf71ce2d8af7f24f1515ca8e39c2",
-        "crates/larm-db/src/events.rs:a8846030442d11faf650c55c1e0788f5a5bd455f78af478d0613a3e051c7fa3c",
+        "crates/larm-db/src/events.rs:a32b53119df44b76019aad8c48caa68a81715e39254d2667ad62c241405dbaae",
         "migrations/0001_bootstrap.sql:a3c80076e1c79a5594e0595a8a146759ad6760d4b88b684cbd49415a63c22db9"
       ],
       "expected": "SQLite deduplica jobs activos por variante; actualiza artefacto, bundle, lifecycle y job en una transacción y revierte todo al forzar un fallo SQL.",
-      "observed": "exit=0; warning: `larm-db` (test \"model_verification\") generated 1 warning | Finished `test` profile [unoptimized + debuginfo] target(s) in 0.96s | Running tests\\model_verification.rs (target\\debug\\deps\\model_verification-0b3aaa916657de9c.exe)",
+      "observed": "exit=0; Compiling larm-db v0.1.0 (C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\crates\\larm-db) | Finished `test` profile [unoptimized + debuginfo] target(s) in 1.45s | Running tests\\model_verification.rs (target\\debug\\deps\\model_verification-dc00d90f6e315889.exe)",
       "result": "PASS",
       "evidence_paths": [
-        "docs/reports/P042_runs/P042-SQLITE-VERIFY-ATOMIC-JOURNAL-AND-ROLLBACK.log#sha256=eb2433eda7aa19d9595b615350ed3aa08e2c487b57dac3d60227fd912ae55cf1"
+        "docs/reports/P042_runs/P042-SQLITE-VERIFY-ATOMIC-JOURNAL-AND-ROLLBACK.log#sha256=fb72a0fe082a67edbd198e8d3b9d69f35cfc7aed5ec63feebd124296e8c2ea88"
       ]
     },
     {
@@ -150,16 +150,16 @@
       "command": "cargo test -p larm-models --test verification worker_verifies_bytes_and_marks_a_later_mismatch_corrupt -j 1 -- --exact --nocapture --test-threads=1",
       "fixture_hashes": [
         "crates/larm-models/tests/verification.rs:1ea144f6d1fd95cd902c0b33de274e35d4223eb6ff54d60959de885ae7c86314",
-        "crates/larm-models/src/verification.rs:e764f32076d023cfd96ceb4fb5aef838a1b118a73114e3e2b32361e0dc8567e5",
+        "crates/larm-models/src/verification.rs:aadb43cfabed3df9420f0306fbbabb1b1282098ac9a3885495c1e45aafad87c4",
         "crates/larm-db/src/model_verification.rs:3ce60639bffe069fddd301e91e516c24e4db11c557235c7ad5837d4c9acfcc44",
         "crates/larm-domain/src/model_verification.rs:a1453f7e84787588a981d26a1f596e611404cf71ce2d8af7f24f1515ca8e39c2",
         "migrations/0001_bootstrap.sql:a3c80076e1c79a5594e0595a8a146759ad6760d4b88b684cbd49415a63c22db9"
       ],
       "expected": "Con ficheros locales y SQLite reales, el worker hashea el bundle, lo deja VERIFIED/UNKNOWN, y al modificar un byte marca réplica, bundle y variante CORRUPT.",
-      "observed": "exit=0; warning: `larm-models` (test \"verification\") generated 1 warning | Finished `test` profile [unoptimized + debuginfo] target(s) in 0.87s | Running tests\\verification.rs (target\\debug\\deps\\verification-7b6c71967dd7bd6a.exe)",
+      "observed": "exit=0; Compiling larm-models v0.1.0 (C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\crates\\larm-models) | Finished `test` profile [unoptimized + debuginfo] target(s) in 2.09s | Running tests\\verification.rs (target\\debug\\deps\\verification-1f55f19ce96921c2.exe)",
       "result": "PASS",
       "evidence_paths": [
-        "docs/reports/P042_runs/P042-REAL-VERIFY-WORKER-BYTES-AND-CORRUPTION.log#sha256=1b007ab45c4f5cdbba3091eeff61ab41bd3ecac27788aea44ff3619851cd708d"
+        "docs/reports/P042_runs/P042-REAL-VERIFY-WORKER-BYTES-AND-CORRUPTION.log#sha256=05ab5540ce32b2c116e04df5e2c87f2a75c62ef4cbe0dfd705d7bdfc3c802bd0"
       ]
     },
     {
@@ -181,5 +181,5 @@
     "dependencia P041 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
     "dependencia P016 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)"
   ],
-  "generated_at": "2026-10-22T16:41:11.374Z"
+  "generated_at": "2026-11-23T11:44:46.056Z"
 }

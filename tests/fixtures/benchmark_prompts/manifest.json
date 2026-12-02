@@ -1,0 +1,31 @@
+{
+  "batch": 1,
+  "max_tokens": 128,
+  "prompts": [
+    {
+      "bytes": 320,
+      "file": "prompt_64.txt",
+      "note": "los tokens reales los reporta el tokenizer del runtime; el fixture controla la entrada",
+      "sha256": "e868b80ed0498a6da0eddeda9b897cb029cc7c3b9c7aaa54563bc71378e0e520",
+      "target_chars": 256
+    },
+    {
+      "bytes": 1152,
+      "file": "prompt_256.txt",
+      "note": "los tokens reales los reporta el tokenizer del runtime; el fixture controla la entrada",
+      "sha256": "f282ed2068b64c6bbd11a5bbc1a07856f2dbcfde37ca57f457cba31f130baefe",
+      "target_chars": 1024
+    },
+    {
+      "bytes": 4416,
+      "file": "prompt_1024.txt",
+      "note": "los tokens reales los reporta el tokenizer del runtime; el fixture controla la entrada",
+      "sha256": "8c2b1d53f4aecd190403e31de5d43561d1a975b6c05405321293d8db33aedd16",
+      "target_chars": 4096
+    }
+  ],
+  "seed": 42,
+  "suite": "text-suite-1.0.0",
+  "temperature": 0.0,
+  "top_p": 1.0
+}

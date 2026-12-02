@@ -92,6 +92,45 @@ pub struct ArtifactLocation {
     pub ownership: Ownership,
 }
 
+/// Nivel de confianza de la procedencia de un artefacto (`artifact_provenance.trust`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+pub enum ArtifactProvenanceTrust {
+    Untrusted,
+    Declared,
+    Verified,
+    Revoked,
+}
+
+/// Registro de procedencia/linaje de un artefacto (`domain.schema.json#/$defs/artifact_provenance`).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ArtifactProvenance {
+    pub id: String,
+    pub created_at: String,
+    pub updated_at: String,
+    pub row_version: i64,
+    pub metadata: Map<String, Value>,
+    pub artifact_id: String,
+    #[serde(deserialize_with = "Option::deserialize")]
+    pub source_id: Option<String>,
+    #[serde(deserialize_with = "Option::deserialize")]
+    pub revision_key: Option<String>,
+    pub parents: Vec<String>,
+    #[serde(deserialize_with = "Option::deserialize")]
+    pub tool_id: Option<String>,
+    #[serde(deserialize_with = "Option::deserialize")]
+    pub tool_version: Option<String>,
+    pub parameters: Map<String, Value>,
+    #[serde(deserialize_with = "Option::deserialize")]
+    pub license_id: Option<String>,
+    #[serde(deserialize_with = "Option::deserialize")]
+    pub license_hash: Option<String>,
+    pub trust: ArtifactProvenanceTrust,
+    pub actor_id: String,
+    pub evidence_refs: Vec<String>,
+}
+
 fn invalid(reason: &str, message: &str) -> LarmError {
     LarmError::new(ErrorCode::ValidationFailed, message, reason)
 }

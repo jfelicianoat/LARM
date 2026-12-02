@@ -1,0 +1,51 @@
+{
+  "prompt_id": "P118",
+  "status": "BLOCKED_REAL",
+  "host_id": "A9_Mega (Windows-11-10.0.26300-SP0)",
+  "environment_lock_hash": "73a9a32c864be998438fd047e13731e5a4b4595c4b799182e99e1f6fe4cbcd58",
+  "inputs_hash": "3466e6c9dc2a099e4ede7e5717909ce7a5417af22fefac476f411cf52f6b7a64",
+  "changed_files": [
+    "crates/larm-models/src/agora.rs",
+    "crates/larm-models/src/lib.rs",
+    "crates/larm-models/tests/agora_real.rs",
+    "docs/implementation/STATE.md",
+    "docs/reports/P118_cambios-companeros-en-agora-lab-y-model-drift.evidence.json",
+    "docs/reports/P118_cambios-companeros-en-agora-lab-y-model-drift.md",
+    "tools/p118_evidence.py"
+  ],
+  "tests": [
+    {
+      "id": "P118-CONTRACT-perfil-y-oraculos",
+      "kind": "CONTRACT",
+      "command": "cargo test -p larm-models --lib agora",
+      "fixture_hashes": [],
+      "expected": "perfil larm-evaluate-v1 determinista con 4 trabajos §123, flujo §75, schemas compartidos existentes y regla exactly_1_final_artifact; mapeo de estados Agora→LARM; Idempotency-Key obligatoria con replay idempotente y conflicto 409 al cambiar el cuerpo; perfil incorrecto, principal Bearer no autorizado y claim obsoleto cerrados; compatibilidad Broker 2.9/2.10/2.11 (2.8 rechazado); ausencia de canonical_artifacts y hash de artefacto distinto del REAL; comparación por componentes: sólo el eje difiere → Comparable con differing_components, fuera de eje o UNAVAILABLE → INCOMPARABLE con limitaciones",
+      "observed": "exit=0; Finished `test` profile [unoptimized + debuginfo] target(s) in 3.61s | Running unittests src\\lib.rs (target\\debug\\deps\\larm_models-a0ba5e42e23aa13b.exe)",
+      "result": "PASS",
+      "evidence_paths": [
+        "docs/reports/P118_runs/P118-CONTRACT-perfil-y-oraculos.log#sha256=123283b573eed0e2d2b3d045649bac7b9458d4b247a525b35f2374a7db95cf77"
+      ]
+    },
+    {
+      "id": "P118-REAL-ciclo-distribuido-pc-ia",
+      "kind": "REAL",
+      "command": "cargo test -p larm-models --test agora_real",
+      "fixture_hashes": [],
+      "expected": "handshake del ciclo distribuido REAL en el PC IA con el artefacto canónico real (GGUF de P094): SHA-256 calculado del fichero servido, perfil publicado con schemas del paquete REAL, Accepted → Replay idempotente → conflicto 409 → hash alterado rechazado → sin artefactos rechazado",
+      "observed": "exit=0; Finished `test` profile [unoptimized + debuginfo] target(s) in 0.23s | Running tests\\agora_real.rs (target\\debug\\deps\\agora_real-0bc56bdc88784fa6.exe)",
+      "result": "PASS",
+      "evidence_paths": [
+        "docs/reports/P118_runs/P118-REAL-ciclo-distribuido-pc-ia.log#sha256=47896f9a4c94e3870a3d61688f0cb7301438931335bd8a81adfeabc5043b3019"
+      ]
+    }
+  ],
+  "blockers": [
+    "los repos compañeros Local AI Lab y Model Drift no existen en este PC y el Agora local es una instalación distinta (agentes, sin pytest/ruff/mypy): los cambios EN esos repos se entregan con este paquete compartido y quedan BLOCKED con causa",
+    "la prueba real del ciclo completo Agora→Runner→Lab/Drift→certificación importada exige los tres repos y el PC principal",
+    "dependencias P107/P110/P113 en BLOCKED_REAL (contrato 00)",
+    "dependencia P107 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P110 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P113 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)"
+  ],
+  "generated_at": "2026-11-21T10:32:55.524Z"
+}

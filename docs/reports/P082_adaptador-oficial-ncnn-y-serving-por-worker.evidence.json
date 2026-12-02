@@ -1,0 +1,50 @@
+{
+  "prompt_id": "P082",
+  "status": "BLOCKED_REAL",
+  "host_id": "A9_Mega (Windows-11-10.0.26200-SP0)",
+  "environment_lock_hash": "73a9a32c864be998438fd047e13731e5a4b4595c4b799182e99e1f6fe4cbcd58",
+  "inputs_hash": "ce294cc9e421a36f26a7572a4877a6f95b5e7e67731f803b98c19c3110fadc67",
+  "changed_files": [
+    "adapters/runtime/ncnn/.python",
+    "adapters/runtime/ncnn/core.py",
+    "adapters/runtime/ncnn/tests/test_p082_core.py",
+    "docs/implementation/STATE.md",
+    "docs/reports/P082_adaptador-oficial-ncnn-y-serving-por-worker.evidence.json",
+    "docs/reports/P082_adaptador-oficial-ncnn-y-serving-por-worker.md",
+    "tools/p082_evidence.py",
+    "tools/run_python_tests.py"
+  ],
+  "tests": [
+    {
+      "id": "P082-REAL-inferencia-cpu-vulkan-pc-ia",
+      "kind": "REAL",
+      "command": "C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\.venv-ncnn\\Scripts\\python.exe -X utf8 -m unittest discover -s adapters/runtime/ncnn/tests -v",
+      "fixture_hashes": [],
+      "expected": "REAL sobre el PC IA con ncnn 1.0.20261020 (venv dedicado, build con Vulkan): bundle param/bin real convertido por pnnx desde el fixture (validación del magic 7767517); inferencia REAL por CPU (1,5 ms, suma 236.123) y por Vulkan sobre el iGPU (11,17 ms) con el dispositivo efectivo registrado; benchmark por dispositivo; bundle inválido (magic), ausente y dispositivo no soportado fallan cerrado",
+      "observed": "exit=0; ---------------------------------------------------------------------- | Ran 7 tests in 0.333s | OK",
+      "result": "PASS",
+      "evidence_paths": [
+        "docs/reports/P082_runs/P082-REAL-inferencia-cpu-vulkan-pc-ia.log#sha256=3587cc934b480b9c74e5b646fe9247159b9c91c4317f663d0d3cfdb4012afa87"
+      ]
+    },
+    {
+      "id": "P082-REAL-vision-model",
+      "kind": "REAL",
+      "command": "capacidades de visión declaradas por modelo y worker C++ aislado",
+      "fixture_hashes": [],
+      "expected": "un modelo de visión real (yolov/mbv2) convertido a param/bin y servido por el worker aislado con su capability mapping",
+      "observed": "NO EJECUTADA: la inferencia REAL está probada con el bundle del fixture por CPU y Vulkan; los modelos de visión reales (MB) y el worker C++ aislado del contrato generic.inference quedan ligados a las dependencias en BLOCKED_REAL",
+      "result": "BLOCKED",
+      "evidence_paths": []
+    }
+  ],
+  "blockers": [
+    "modelos de visión reales (MB) y worker C++ aislado del contrato generic.inference en BLOCKED_REAL",
+    "dependencia P025 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P031 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P036 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P103 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P099 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)"
+  ],
+  "generated_at": "2026-11-18T23:00:57.920Z"
+}

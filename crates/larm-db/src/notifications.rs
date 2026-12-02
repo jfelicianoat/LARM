@@ -97,6 +97,101 @@ fn stale(id: &str) -> LarmError {
     .with_resource(id.to_string())
 }
 
+/// Contenido de una notificación derivada de un evento del catálogo (§80).
+#[derive(Debug, Clone)]
+pub struct NewDerivedNotification {
+    pub dedupe_key: String,
+    pub severity: String,
+    pub message_code: String,
+    pub resource_id: Option<String>,
+    pub action: Value,
+    pub metadata: Value,
+}
+
+/// Inserta la notificación derivada de un evento del catálogo (§80) si su
+/// `dedupe_key` no aparece en la ventana de deduplicación. Idempotente ante
+/// reentregas del outbox y reinicios: la misma clave no se notifica dos veces
+/// dentro de la ventana. Devuelve `true` si se creó la fila.
+///
+/// # Errors
+/// Errores de SQLite al leer o insertar.
+pub async fn insert_derived_notification(
+    pool: &SqlitePool,
+    notification: &NewDerivedNotification,
+    ctx: &MutationContext,
+) -> Result<bool, LarmError> {
+    let mut tx = pool
+        .begin()
+        .await
+        .map_err(|error| db_error("BEGIN notificación derivada", &error))?;
+    if notification_seen_recently(&mut tx, &notification.dedupe_key).await? {
+        tx.rollback()
+            .await
+            .map_err(|error| db_error("ROLLBACK notificación derivada", &error))?;
+        return Ok(false);
+    }
+    let notification_id = uuid::Uuid::now_v7().to_string();
+    let now = larm_domain::bridge::timestamp(chrono::Utc::now());
+    sqlx::query(
+        "INSERT INTO notification(id,created_at,updated_at,row_version,metadata,dedupe_key,severity,message_code,resource_id,action,read_at) \
+         VALUES (?,?,?,1,?,?,?,?,?,?,NULL)",
+    )
+    .bind(&notification_id)
+    .bind(&now)
+    .bind(&now)
+    .bind(notification.metadata.to_string())
+    .bind(&notification.dedupe_key)
+    .bind(&notification.severity)
+    .bind(&notification.message_code)
+    .bind(notification.resource_id.as_deref())
+    .bind(notification.action.to_string())
+    .execute(&mut *tx)
+    .await
+    .map_err(|error| db_error("insertando notificación derivada", &error))?;
+    super::events::append(
+        &mut tx,
+        &super::events::NewEvent {
+            event_type: "notification.created",
+            resource_type: "notification",
+            resource_id: &notification_id,
+            resource_version: 1,
+            data: serde_json::json!({
+                "message_code": notification.message_code,
+                "resource_id": notification.resource_id,
+            }),
+        },
+        ctx,
+    )
+    .await?;
+    tx.commit()
+        .await
+        .map_err(|error| db_error("COMMIT notificación derivada", &error))?;
+    Ok(true)
+}
+
+/// ¿Ya se notificó esta clave dentro de la ventana de deduplicación?
+/// Ventana fija de 24 h, igual que las vigilias de fuentes (P050/P113).
+async fn notification_seen_recently(
+    conn: &mut sqlx::SqliteConnection,
+    dedupe_key: &str,
+) -> Result<bool, LarmError> {
+    let now = larm_domain::bridge::timestamp(chrono::Utc::now());
+    let observed_at = chrono::DateTime::parse_from_rfc3339(&now)
+        .map_err(|error| db_error("now de notificación", &error))?
+        .with_timezone(&chrono::Utc);
+    let cutoff = larm_domain::bridge::timestamp(observed_at - chrono::Duration::hours(24));
+    let exists: i64 = sqlx::query_scalar(
+        "SELECT EXISTS(SELECT 1 FROM notification WHERE dedupe_key=? AND created_at>=? AND created_at<=?)",
+    )
+    .bind(dedupe_key)
+    .bind(cutoff)
+    .bind(now)
+    .fetch_one(conn)
+    .await
+    .map_err(|error| db_error("deduplicando notificación", &error))?;
+    Ok(exists != 0)
+}
+
 #[async_trait]
 impl NotificationRepository for SqlNotifications {
     async fn notification(&self, id: &str) -> Result<Option<Notification>, LarmError> {

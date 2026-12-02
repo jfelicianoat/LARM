@@ -50,6 +50,16 @@ impl SqlJournalJobs {
             resource_type: "runtime_lease",
         }
     }
+
+    /// Generación del paquete diagnóstico (P134).
+    #[must_use]
+    pub fn diagnostics(pool: SqlitePool) -> Self {
+        Self {
+            pool,
+            kind: "diagnostics.bundle",
+            resource_type: "diagnostics_bundle",
+        }
+    }
 }
 
 fn job_from_row(

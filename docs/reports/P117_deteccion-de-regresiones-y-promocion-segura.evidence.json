@@ -1,0 +1,50 @@
+{
+  "prompt_id": "P117",
+  "status": "BLOCKED_REAL",
+  "host_id": "A9_Mega (Windows-11-10.0.26300-SP0)",
+  "environment_lock_hash": "73a9a32c864be998438fd047e13731e5a4b4595c4b799182e99e1f6fe4cbcd58",
+  "inputs_hash": "7f1961affc867d6d3bff9b5dc9d54f3bbe8e33e28c8c5143653414fa65bba317",
+  "changed_files": [
+    "crates/larm-core/src/lib.rs",
+    "crates/larm-core/src/promotion.rs",
+    "docs/implementation/STATE.md",
+    "docs/reports/P117_deteccion-de-regresiones-y-promocion-segura.evidence.json",
+    "docs/reports/P117_deteccion-de-regresiones-y-promocion-segura.md",
+    "tools/p117_evidence.py"
+  ],
+  "tests": [
+    {
+      "id": "P117-CONTRACT-reglas-de-promocion",
+      "kind": "CONTRACT",
+      "command": "cargo test -p larm-core --lib promotion",
+      "fixture_hashes": [],
+      "expected": "oráculos del prompt: Technical slowdown threshold (throughput -15% > umbral 10% del contrato 05 → TechnicalRegression con RUNTIME_REGRESSION_DETECTED a emitir; dentro del umbral promocionable); Functional fail (certificación REVOKED de Model Drift → FunctionalRegression con MODEL_REJECTED); Different fingerprint no hard fail por default (NotComparable → Blocked conservando differing_components, sin eventos; Inconclusive también bloquea el default); H03 parámetros efectivos hasheados deterministamente — parámetros nuevos invalidan la reproducción conservando differing_components y NO reutilizan la certificación del perfil previo (certification_not_inherited)",
+      "observed": "exit=0; Compiling larm-core v0.1.0 (C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\crates\\larm-core) | Finished `test` profile [unoptimized + debuginfo] target(s) in 3.36s | Running unittests src\\lib.rs (target\\debug\\deps\\larm_core-96d25ac457f82638.exe)",
+      "result": "PASS",
+      "evidence_paths": [
+        "docs/reports/P117_runs/P117-CONTRACT-reglas-de-promocion.log#sha256=975cdc27b6019a75adc719fcc46ff838fa68bc0a3bdb729a3dba3c941f2ed463"
+      ]
+    },
+    {
+      "id": "P117-REAL-ciclo-completo-con-certificaciones",
+      "kind": "REAL",
+      "command": "promoción real de un candidato con benchmarks de P111/P112 y certificación real de Model Drift",
+      "fixture_hashes": [],
+      "expected": "ciclo completo con la certificación importada real del PC principal",
+      "observed": "NO EJECUTADA: Model Drift no existe en este PC (P118) y las dependencias P032/P110/P116/P111/P112/P142 están en BLOCKED_REAL — el gate queda probado por contrato y la promoción mecánica por P032",
+      "result": "BLOCKED",
+      "evidence_paths": []
+    }
+  ],
+  "blockers": [
+    "dependencias P032/P110/P116/P111/P112/P142 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "Model Drift no existe en este PC (P118) — la regresión funcional real exige la certificación importada del PC principal",
+    "dependencia P032 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P110 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P116 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P111 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P112 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P142 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)"
+  ],
+  "generated_at": "2026-11-22T00:50:57.819Z"
+}

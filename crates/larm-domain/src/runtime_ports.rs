@@ -116,6 +116,14 @@ pub trait RuntimeRepository: Send + Sync {
         version: &RuntimeVersion,
         ctx: &MutationContext,
     ) -> Result<(), LarmError>;
+    /// Marca un candidato fallido `BROKEN`/`REJECTED` (P032): el DEFAULT no
+    /// cambia.
+    async fn mark_version_broken(
+        &self,
+        version_id: &str,
+        reason: &str,
+        ctx: &MutationContext,
+    ) -> Result<(), LarmError>;
     async fn version(&self, id: &str) -> Result<Option<RuntimeVersion>, LarmError>;
     /// Resuelve la identidad upstream exacta usada por InstallRequest.
     /// Una misma versión textual ambigua no se escoge arbitrariamente.

@@ -1294,6 +1294,54 @@ pub async fn exercise(
     assert_eq!(recovery_events, 1);
     let unpaired:i64=sqlx::query_scalar("SELECT count(*) FROM event e LEFT JOIN event_outbox o ON o.event_id=e.event_id WHERE e.resource_id=? AND o.event_id IS NULL").bind(&receipt.job_id).fetch_one(&db.pool).await.unwrap();
     assert_eq!(unpaired, 0);
+    // §80 (auditoría 2026-11-23): el dispatcher del outbox deriva la
+    // notificación DOWNLOAD_COMPLETED de la descarga completada. La descarga
+    // se recuperó tras un reinicio REAL: el dedupe por clave determinista
+    // debe dejar EXACTAMENTE una notificación para este job aunque el
+    // dispatcher haya visto el estado COMPLETED en varios eventos.
+    let notif_deadline = Instant::now() + Duration::from_secs(20);
+    let notification_count = loop {
+        let count: i64 = sqlx::query_scalar(
+            "SELECT count(*) FROM notification WHERE message_code='DOWNLOAD_COMPLETED' AND resource_id=?",
+        )
+        .bind(&receipt.job_id)
+        .fetch_one(&db.pool)
+        .await
+        .unwrap();
+        if count >= 1 {
+            break count;
+        }
+        assert!(
+            Instant::now() < notif_deadline,
+            "sin notificación DOWNLOAD_COMPLETED para el job {}; log={}",
+            receipt.job_id,
+            restarted.log_text()
+        );
+        tokio::time::sleep(Duration::from_millis(250)).await;
+    };
+    assert_eq!(
+        notification_count, 1,
+        "dedupe §80: una sola notificación por job"
+    );
+    // Visible por la API real con el principal temporal de la fixture.
+    let notif_response = client
+        .get(format!(
+            "http://127.0.0.1:{port}/api/v1/notifications?limit=200"
+        ))
+        .header("authorization", format!("Bearer {}", principal.token))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(notif_response.status(), reqwest::StatusCode::OK);
+    let notif_page: Value = notif_response.json().await.unwrap();
+    let via_api = notif_page["items"].as_array().unwrap().iter().any(|item| {
+        item["message_code"] == "DOWNLOAD_COMPLETED"
+            && item["resource_id"] == Value::String(receipt.job_id.clone())
+    });
+    assert!(
+        via_api,
+        "la notificación §80 es visible por la API: {notif_page}"
+    );
     assert!(!partial.exists());
     restarted.stop();
     assert!(

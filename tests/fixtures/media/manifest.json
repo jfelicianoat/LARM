@@ -1,0 +1,24 @@
+{
+  "fixtures": [
+    {
+      "bytes": 76,
+      "file": "image_8x8.png",
+      "kind": "image",
+      "sha256": "2ac3fc0998c4ebc3efc1ea31a296de7f12ba4963281eed47c3579043d21cfa77"
+    },
+    {
+      "audio_duration_s": 1.0,
+      "bytes": 32044,
+      "file": "tone_1s.wav",
+      "kind": "audio",
+      "sha256": "9e2c610d9b40fbfe83c6de65590d815834bfd2669e493c58ec526874222ec545"
+    }
+  ],
+  "note": "fixtures locales peque\u00f1os y redistribuibles (P112.1); generados determin\u00edsticamente y hashlocked antes del run",
+  "suites": {
+    "asr": "asr-suite-1.0.0",
+    "image": "image-suite-1.0.0",
+    "tts": "tts-suite-1.0.0",
+    "video": "video-suite-1.0.0"
+  }
+}

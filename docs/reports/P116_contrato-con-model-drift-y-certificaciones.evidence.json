@@ -1,0 +1,67 @@
+{
+  "prompt_id": "P116",
+  "status": "BLOCKED_REAL",
+  "host_id": "A9_Mega (Windows-11-10.0.26300-SP0)",
+  "environment_lock_hash": "73a9a32c864be998438fd047e13731e5a4b4595c4b799182e99e1f6fe4cbcd58",
+  "inputs_hash": "6e40446125491cbae1e9d49cd2b8fad1324f1079a1a257f37f51f8c7539e25f0",
+  "changed_files": [
+    "apps/daemon/src/serve.rs",
+    "crates/larm-api/Cargo.toml",
+    "crates/larm-api/src/evaluations.rs",
+    "crates/larm-api/src/lib.rs",
+    "crates/larm-db/src/evaluation.rs",
+    "crates/larm-db/src/lib.rs",
+    "crates/larm-db/tests/evaluation_p116.rs",
+    "crates/larm-domain/src/evaluation.rs",
+    "crates/larm-domain/src/ports.rs",
+    "docs/implementation/STATE.md",
+    "docs/integrations/model-drift.md",
+    "docs/reports/P116_contrato-con-model-drift-y-certificaciones.evidence.json",
+    "docs/reports/P116_contrato-con-model-drift-y-certificaciones.md",
+    "tools/p116_evidence.py"
+  ],
+  "tests": [
+    {
+      "id": "P116-CONTRACT-certificaciones",
+      "kind": "CONTRACT",
+      "command": "cargo test -p larm-domain --lib certification_tests",
+      "fixture_hashes": [],
+      "expected": "oráculos del prompt: Certification mismatch artifact (un artefacto distinto al scope no está cubierto — certification_artifact_mismatch); Expired (caducidad pasada se traduce a EXPIRED aunque la fuente diga VALID — traducción explícita; REVOKED tampoco es elegible); Superseded (dos certificaciones del mismo scope manda la de mayor certification_id); nueva runtime version NO hereda salvo política explícita (certification_scope_missing / inherit_certification); Model Drift autoridad (sólo fuentes configuradas importan)",
+      "observed": "exit=0; Finished `test` profile [unoptimized + debuginfo] target(s) in 0.55s | Running unittests src\\lib.rs (target\\debug\\deps\\larm_domain-11b22671b55091d0.exe)",
+      "result": "PASS",
+      "evidence_paths": [
+        "docs/reports/P116_runs/P116-CONTRACT-certificaciones.log#sha256=caeab244a381e5bdfb3ec0c47b55212c351ab563e00d4788242ee8561fbbf09c"
+      ]
+    },
+    {
+      "id": "P116-REAL-import-con-outbox-pc-ia",
+      "kind": "REAL",
+      "command": "cargo test -p larm-db --test evaluation_p116",
+      "fixture_hashes": [],
+      "expected": "import REAL en SQLite migrado del PC IA: evaluation_reference validada por el dominio e insertada en la MISMA transacción con su evento evaluation.state_changed del outbox (correlación del ciclo); lectura íntegra (todos los campos del contrato sobreviven: source/status/score/fingerprint/scale/artifact_refs/signature); certificaciones consultadas por variante con resumen sin secretos (sin signature)",
+      "observed": "exit=0; Finished `test` profile [unoptimized + debuginfo] target(s) in 0.76s | Running tests\\evaluation_p116.rs (target\\debug\\deps\\evaluation_p116-cb923a33bd8e3574.exe)",
+      "result": "PASS",
+      "evidence_paths": [
+        "docs/reports/P116_runs/P116-REAL-import-con-outbox-pc-ia.log#sha256=693c39ad3d4339fb158edf672fab63092a770a62d0ed1734a770f8e7889a7a81"
+      ]
+    },
+    {
+      "id": "P116-CONTRACT-api-montada",
+      "kind": "CONTRACT",
+      "command": "cargo build -p larm-daemon",
+      "fixture_hashes": [],
+      "expected": "API montada en el daemon: POST /api/v1/evaluation-references (scope benchmarks:write, origen no configurado → evaluation_source_untrusted Forbidden, schema inválido → evaluation_schema_invalid), GET /api/v1/evaluation-references/{id} y GET /api/v1/certificaciones cableadas con SqlEvaluations (Arc<dyn EvaluationRepository>)",
+      "observed": "exit=0; Compiling larm-core v0.1.0 (C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\crates\\larm-core) | Compiling larm-api v0.1.0 (C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\crates\\larm-api) | Compiling larm-daemon v0.1.0 (C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\apps\\daemon) | Finished `dev` profile [unoptimized + debuginfo] target(s) in 16.45s",
+      "result": "PASS",
+      "evidence_paths": [
+        "docs/reports/P116_runs/P116-CONTRACT-api-montada.log#sha256=88d3a1a4f2138e70d67e8768bbeb44ac8db3ab834d13049bf75bc38239c267db"
+      ]
+    }
+  ],
+  "blockers": [
+    "dependencia P115 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "Model Drift no existe en este PC (P118) — el flujo real del ecosistema con certificaciones reales queda pendiente del repositorio compañero",
+    "dependencia P115 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)"
+  ],
+  "generated_at": "2026-11-22T00:10:25.057Z"
+}

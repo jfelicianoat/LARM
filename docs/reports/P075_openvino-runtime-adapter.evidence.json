@@ -1,0 +1,52 @@
+{
+  "prompt_id": "P075",
+  "status": "BLOCKED_REAL",
+  "host_id": "A9_Mega (Windows-11-10.0.26200-SP0)",
+  "environment_lock_hash": "73a9a32c864be998438fd047e13731e5a4b4595c4b799182e99e1f6fe4cbcd58",
+  "inputs_hash": "1eacf1e4e7a3e0661c2d78e6c58587cf5bc4b39723a7673d4601bf1ef4b4757b",
+  "changed_files": [
+    "adapters/runtime/openvino/.python",
+    "adapters/runtime/openvino/core.py",
+    "adapters/runtime/openvino/fixture.py",
+    "adapters/runtime/openvino/tests/test_p075_core.py",
+    "docs/implementation/STATE.md",
+    "docs/reports/P075_openvino-runtime-adapter.evidence.json",
+    "docs/reports/P075_openvino-runtime-adapter.md",
+    "tools/p075_evidence.py",
+    "tools/run_python_tests.py"
+  ],
+  "tests": [
+    {
+      "id": "P075-REAL-dispositivos-y-fixture-pc-ia",
+      "kind": "REAL",
+      "command": "C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\.venv-openvino\\Scripts\\python.exe -X utf8 -m unittest discover -s adapters/runtime/openvino/tests -v",
+      "fixture_hashes": [],
+      "expected": "REAL con OpenVINO 2026.4.1 del venv dedicado (sin drivers Intel instalados) sobre el PC IA: probe con dispositivos reales (CPU AMD RYZEN AI MAX+ 395, GPU gfx1151 iGPU) y nombres completos; no-device path (NPU ausente) falla cerrado (device_unavailable, adaptador disponible con fit bajo/incompatible); CPU fixture inference con tiempos medidos; sonda GPU efectiva; modelo inválido rechazado (model_invalid); dispositivo efectivo registrado en cada llamada",
+      "observed": "exit=0; ---------------------------------------------------------------------- | Ran 6 tests in 1.840s | OK",
+      "result": "PASS",
+      "evidence_paths": [
+        "docs/reports/P075_runs/P075-REAL-dispositivos-y-fixture-pc-ia.log#sha256=dc4b3d405189f378dcfab5aba6143ad6ced420db3d82479050bafffb79f0fe9b"
+      ]
+    },
+    {
+      "id": "P075-REAL-cualificacion-completa",
+      "kind": "REAL",
+      "command": "cualificación completa del adaptador en el Runtime Adapter Protocol",
+      "fixture_hashes": [],
+      "expected": "registro del worker en el fixture p025, suites del host y quality gates P026/P099 del Runtime Adapter Protocol",
+      "observed": "NO EJECUTADA: el worker y sus oráculos están probados REAL con OpenVINO del venv dedicado; la cualificación completa exige el paquete del Runtime Adapter Protocol (P025/P031/P036/P103/P099/P090 en BLOCKED_REAL)",
+      "result": "BLOCKED",
+      "evidence_paths": []
+    }
+  ],
+  "blockers": [
+    "cualificación completa del adaptador (fixture p025, suites del host, quality gates P026/P099) en BLOCKED_REAL",
+    "dependencia P025 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P031 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P036 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P103 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P099 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P090 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)"
+  ],
+  "generated_at": "2026-11-17T20:59:22.827Z"
+}

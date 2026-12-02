@@ -136,6 +136,23 @@ describe("shell", () => {
     expect(t.calls.some((request) => request.path === "/api/v1/downloads?limit=200")).toBe(true);
     expect(t.calls.some((request) => request.path === "/api/v1/transformations?limit=200")).toBe(true);
   });
+
+  it("la pantalla Benchmarks renderiza su contenido real y consulta la API del contrato (AUC-01)", async () => {
+    const emptyPage = { status: 200, body: { items: [], next_cursor: null } };
+    const t = fakeTransport({
+      "GET /api/v1/health/live": LIVE,
+      "GET /api/v1/health/ready": READY,
+      "GET /api/v1/benchmarks?limit=100": emptyPage,
+    });
+    render(<App transport={t} />);
+    fireEvent.click(screen.getByRole("link", { name: "Benchmarks" }));
+
+    // Ya no el placeholder «todavía no está disponible»: el contenido de P126.
+    expect(await screen.findByRole("heading", { level: 2, name: "Benchmarks técnicos" })).toBeTruthy();
+    expect(screen.getByText(/Sin benchmarks registrados todavía\./)).toBeTruthy();
+    expect(t.calls.some((request) => request.path === "/api/v1/benchmarks?limit=100")).toBe(true);
+    expect(screen.queryByText(/todavía no está disponible en esta versión/)).toBeNull();
+  });
 });
 
 describe("prueba de humo", () => {

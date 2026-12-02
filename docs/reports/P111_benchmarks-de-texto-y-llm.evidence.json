@@ -1,0 +1,52 @@
+{
+  "prompt_id": "P111",
+  "status": "BLOCKED_REAL",
+  "host_id": "A9_Mega (Windows-11-10.0.26300-SP0)",
+  "environment_lock_hash": "73a9a32c864be998438fd047e13731e5a4b4595c4b799182e99e1f6fe4cbcd58",
+  "inputs_hash": "8ac1f1d221c160070869b486069f757d7873c7a645642213eaff96801d33c398",
+  "changed_files": [
+    "crates/larm-benchmark/Cargo.toml",
+    "crates/larm-benchmark/src/lib.rs",
+    "crates/larm-benchmark/src/text.rs",
+    "crates/larm-benchmark/tests/text_real.rs",
+    "docs/implementation/STATE.md",
+    "docs/reports/P111_benchmarks-de-texto-y-llm.evidence.json",
+    "docs/reports/P111_benchmarks-de-texto-y-llm.md",
+    "tests/fixtures/benchmark_prompts/manifest.json",
+    "tests/fixtures/benchmark_prompts/prompt_1024.txt",
+    "tests/fixtures/benchmark_prompts/prompt_256.txt",
+    "tools/p111_evidence.py"
+  ],
+  "tests": [
+    {
+      "id": "P111-CONTRACT-text-suite",
+      "kind": "CONTRACT",
+      "command": "cargo test -p larm-benchmark --lib text",
+      "fixture_hashes": [],
+      "expected": "suite fija versionada (text-suite-1.0.0, seed 42, temperature 0, top_p 1, batch 1, max_tokens 128) con metadata determinista byte-idéntica y fixtures hashlocked contra el manifest; parser llama_perf + usage JSON sin estimar tokens a caracteres; timeout benchmark_timeout; fases separadas (TTFT streaming, throughput generación con n>1, prompt eval null si no expuesto, sin streaming TTFT=UNSUPPORTED); comparación informativa con umbral configurable (regresión con ICs separados, solapados INCONCLUSIVE, sin auto-rollback); resumen median/p95 nearest-rank/IC95 truncado y <5 muestras no da PASS; suite warmup+5 medidas con cancelación y timeout",
+      "observed": "exit=0; Finished `test` profile [unoptimized + debuginfo] target(s) in 0.77s | Running unittests src\\lib.rs (target\\debug\\deps\\larm_benchmark-b00d4ab6225b6d09.exe)",
+      "result": "PASS",
+      "evidence_paths": [
+        "docs/reports/P111_runs/P111-CONTRACT-text-suite.log#sha256=cb754f189fafe1a31cbae940fa8308c37c752d4c9b46808f083bfb3e149ea8eb"
+      ]
+    },
+    {
+      "id": "P111-REAL-koboldcpp-pc-ia",
+      "kind": "REAL",
+      "command": "cargo test -p larm-benchmark --test text_real",
+      "fixture_hashes": [],
+      "expected": "benchmark de texto REAL en el PC IA: KoboldCpp 1.124.2 nocuda con el GGUF de P094 (tiny-random-llama-f16), warmup + 5 repeticiones medidas por la API OpenAI-compatible con streaming (TTFT del primer contenido semántico), tokens declarados por el tokenizer del runtime vía stream_options.include_usage (no estimados), prompt eval no expuesto → null contractual, timeout REAL benchmark_timeout, sin proceso huérfano (taskkill /T)",
+      "observed": "exit=0; Finished `test` profile [unoptimized + debuginfo] target(s) in 0.15s | Running tests\\text_real.rs (target\\debug\\deps\\text_real-09385acd6e46a432.exe)",
+      "result": "PASS",
+      "evidence_paths": [
+        "docs/reports/P111_runs/P111-REAL-koboldcpp-pc-ia.log#sha256=418f2e1981f72f6ddf9641d90a722fa153c8136a5e7371df82782504f32feb71"
+      ]
+    }
+  ],
+  "blockers": [
+    "dependencia P110 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P061 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P063 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)"
+  ],
+  "generated_at": "2026-11-21T01:20:27.421Z"
+}

@@ -14,6 +14,7 @@ mod package_paths;
 pub mod policy;
 pub mod registry;
 pub mod runtime;
+pub mod sandbox;
 pub mod source;
 pub mod source_probe_service;
 pub mod transformation;

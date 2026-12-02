@@ -165,7 +165,7 @@ function InstanceDetails({ client, instanceId, refresh, onUpdated, onRefresh }: 
   </section>;
 }
 
-export function InstancesPage({ client }: { client: ApiClient }) {
+export function InstancesPage({ client, focusResourceId }: { client: ApiClient; focusResourceId?: string }) {
   const [items, setItems] = useState<RuntimeInstance[]>([]), [selected, setSelected] = useState<string | null>(null);
   const [loading, setLoading] = useState(true), [error, setError] = useState<string | null>(null), [refresh, setRefresh] = useState(0);
   const generation = useRef(0);
@@ -175,11 +175,19 @@ export function InstancesPage({ client }: { client: ApiClient }) {
   useEffect(() => {
     const active = ++generation.current; setLoading(true); setError(null);
     void allPages<RuntimeInstance>(client, "/api/v1/instances", () => active === generation.current)
-      .then((values) => { if (active === generation.current) { setItems(values); setSelected((id) => id && values.some((item) => item.id === id) ? id : values[0]?.id ?? null); } })
+      .then((values) => {
+        if (active === generation.current) {
+          setItems(values);
+          setSelected((id) => {
+            if (focusResourceId && values.some((item) => item.id === focusResourceId)) return focusResourceId;
+            return id && values.some((item) => item.id === id) ? id : values[0]?.id ?? null;
+          });
+        }
+      })
       .catch((cause: unknown) => { if (active === generation.current) setError(explain(cause)); })
       .finally(() => { if (active === generation.current) setLoading(false); });
     return () => { generation.current++; };
-  }, [client, refresh]);
+  }, [client, focusResourceId, refresh]);
 
   return <div className="stack instances-page">
     <p>Consulta el estado de los procesos gestionados por LARM y revisa el modelo, backend e identidad de ejecución.</p>

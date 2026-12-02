@@ -165,4 +165,60 @@ describe("panel de transformación de modelo", () => {
     expect(await screen.findByText(/La conversión GGUF falló \(RESOURCE_UNAVAILABLE\)/, undefined, { timeout: 5000 })).toBeTruthy();
     expect(screen.getByText(/Transformación fallida/)).toBeTruthy();
   });
+
+  it("envía Idempotency-Key, permite editar parámetros tras preparar plan y solicita aprobación si approval_required es true (AUD-04)", async () => {
+    const jobId = "0192aaaa-0000-7000-8000-000000000051";
+    const planId1 = "0192aaaa-0000-7000-8000-000000000052";
+    const planId2 = "0192aaaa-0000-7000-8000-000000000053";
+    const approvalId = "0192aaaa-0000-7000-8000-000000000054";
+    const pkgHash = "f".repeat(64);
+    let planCount = 0;
+    const t = transport((request) => {
+      if (request.method === "GET" && request.path === "/api/v1/adapters?family=transformation&limit=200") {
+        return { status: 200, body: { items: [{ ...adaptersPage.items[0], package_hash: pkgHash }], next_cursor: null } };
+      }
+      if (request.method === "GET" && request.path === "/api/v1/storage-locations?limit=200") return { status: 200, body: locationsPage };
+      if (request.method === "POST" && request.path === "/api/v1/transform-plans") {
+        expect(request.headers?.["Idempotency-Key"]).toBeTruthy();
+        planCount += 1;
+        return {
+          status: 201,
+          body: {
+            ...planFixture(planCount === 1 ? planId1 : planId2),
+            resource_ids: [variantId, "loc-1"],
+            approval_required: true,
+          },
+        };
+      }
+      if (request.method === "POST" && request.path === "/api/v1/approvals") {
+        expect(request.headers?.["Idempotency-Key"]).toBeTruthy();
+        expect(request.body).toMatchObject({ code_hash: pkgHash, resource_ids: [variantId, "loc-1"], approved: true });
+        return { status: 201, body: { resource_id: approvalId } };
+      }
+      if (request.method === "POST" && request.path === "/api/v1/transformations") {
+        expect(request.headers?.["Idempotency-Key"]).toBeTruthy();
+        expect(request.body).toEqual({ plan_id: planId2, plan_hash: "ab".repeat(32), approval_id: approvalId });
+        return { status: 202, body: { job_id: jobId, status_url: `/api/v1/jobs/${jobId}`, state: "QUEUED" } };
+      }
+      if (request.method === "GET" && request.path === `/api/v1/jobs/${jobId}`) {
+        return { status: 200, body: { job_id: jobId, state: "COMPLETED", progress: {}, result: null, error: null } };
+      }
+      throw new Error(`unexpected ${request.method} ${request.path}`);
+    });
+    render(<ModelTransform client={new ApiClient(t)} variantId={variantId} onCompleted={() => undefined} onClose={() => undefined} />);
+
+    fireEvent.change(await screen.findByLabelText("Formato de salida"), { target: { value: "GGUF" } });
+    fireEvent.click(screen.getByRole("button", { name: "Preparar plan" }));
+    expect(await screen.findByText(/Plan sellado/)).toBeTruthy();
+
+    // Editar parámetro con plan preparado invalida el plan anterior sin bloquear inputs.
+    fireEvent.change(screen.getByLabelText("Cuantización (opcional)"), { target: { value: "Q4_K_M" } });
+    expect(screen.queryByText(/Plan sellado/)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Preparar plan" }));
+    expect(await screen.findByText(/Plan sellado/)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("checkbox", { name: "Confirmo ejecutar la transformación con este plan sellado." }));
+    fireEvent.click(screen.getByRole("button", { name: "Ejecutar transformación" }));
+    expect(await screen.findByText(/Transformación completada/, undefined, { timeout: 5000 })).toBeTruthy();
+  });
 });

@@ -31,6 +31,41 @@ fn windows_error(reason: &'static str, message: String) -> LarmError {
     LarmError::new(ErrorCode::Internal, message, reason)
 }
 
+fn validate_path_no_quotes(path: &Path) -> Result<String, LarmError> {
+    let text = path.display().to_string();
+    if text.contains('"') || text.chars().any(char::is_control) {
+        return Err(LarmError::new(
+            ErrorCode::ValidationFailed,
+            "La ruta contiene comillas o caracteres de control no permitidos",
+            "windows_path_invalid",
+        ));
+    }
+    Ok(text)
+}
+
+fn quote_cmd_value(value: &str) -> String {
+    if value.starts_with('"') && value.ends_with('"') {
+        value.to_string()
+    } else {
+        format!("\"{value}\"")
+    }
+}
+
+fn quoted_run_args(data_root: &Path, config: &Path) -> String {
+    let mut parts = Vec::new();
+    let mut quote_next = false;
+    for arg in daemon_run_args(data_root, config) {
+        if quote_next {
+            parts.push(quote_cmd_value(&arg));
+            quote_next = false;
+        } else {
+            quote_next = arg == "--data-root" || arg == "--config";
+            parts.push(arg);
+        }
+    }
+    parts.join(" ")
+}
+
 /// Argumentos del daemon para cualquiera de los dos modos: API en loopback
 /// del contrato con rutas explícitas (nunca depende del directorio actual).
 #[must_use]
@@ -77,11 +112,11 @@ pub fn agent_startup_cmd(bin: &Path, data_root: &Path, config: &Path) -> String 
         "rem LARM User Background Agent (P137; spec 102): sin privilegios de admin.
 ",
     );
-    lines.push_str(&format!("start \"LARM agent\" /MIN \"{}\"", bin.display()));
-    for arg in daemon_run_args(data_root, config) {
-        lines.push(' ');
-        lines.push_str(&arg);
-    }
+    lines.push_str(&format!(
+        "start \"LARM agent\" /MIN {} {}",
+        quote_cmd_value(&bin.display().to_string()),
+        quoted_run_args(data_root, config),
+    ));
     lines.push('\r');
     lines
 }
@@ -133,16 +168,19 @@ pub fn service_sc_args(
     config: &Path,
 ) -> Result<Vec<String>, LarmError> {
     let root = service_data_root(data_root)?;
-    let mut bin_path = bin.display().to_string();
-    for arg in daemon_run_args(&root, config) {
-        bin_path.push(' ');
-        bin_path.push_str(&arg);
-    }
+    let bin_text = validate_path_no_quotes(bin)?;
+    let _ = validate_path_no_quotes(&root)?;
+    let _ = validate_path_no_quotes(config)?;
+    let bin_path = format!(
+        "{} {}",
+        quote_cmd_value(&bin_text),
+        quoted_run_args(&root, config),
+    );
     Ok(vec![
         "create".into(),
         SERVICE_NAME.into(),
         "binPath=".into(),
-        format!("\"{bin_path}\""),
+        bin_path,
         "start=".into(),
         "demand".into(),
         "DisplayName=".into(),
@@ -225,6 +263,9 @@ fn run(command: &str, args: &[String]) -> Result<String, LarmError> {
 /// # Errors
 /// `windows_command_failed` si `schtasks` falla.
 pub fn install_agent(bin: &Path, data_root: &Path, config: &Path) -> Result<(), LarmError> {
+    validate_path_no_quotes(bin)?;
+    validate_path_no_quotes(data_root)?;
+    validate_path_no_quotes(config)?;
     let path = agent_autostart_path()?;
     if let Some(parent) = path.parent() {
         std::fs::create_dir_all(parent)
@@ -414,5 +455,41 @@ mod tests {
                 "D:\\larm.json".to_string(),
             ]
         );
+    }
+
+    #[test]
+    fn entrecomilla_rutas_con_espacios_cwe_428_y_rechaza_comillas_embebidas() {
+        let bin = Path::new("C:\\Program Files\\LARM App\\larm-daemon.exe");
+        let data = Path::new("C:\\Users\\Ana Maria\\Local AI Runtime Manager — LARM\\data");
+        let cfg = Path::new("C:\\Users\\Ana Maria\\Local AI Runtime Manager — LARM\\larm.json");
+
+        let cmd = agent_startup_cmd(bin, data, cfg);
+        assert!(cmd.contains(
+            "--data-root \"C:\\Users\\Ana Maria\\Local AI Runtime Manager — LARM\\data\""
+        ));
+        assert!(cmd.contains(
+            "--config \"C:\\Users\\Ana Maria\\Local AI Runtime Manager — LARM\\larm.json\""
+        ));
+
+        let args = service_sc_args(
+            bin,
+            Path::new("C:\\ProgramData\\LARM Service\\data"),
+            Path::new("C:\\ProgramData\\LARM Service\\larm.json"),
+        )
+        .unwrap();
+        let bin_path = &args[args.iter().position(|a| a == "binPath=").unwrap() + 1];
+        assert!(
+            bin_path.starts_with("\"C:\\Program Files\\LARM App\\larm-daemon.exe\" --serve-api")
+        );
+        assert!(bin_path.contains("--data-root \"C:\\ProgramData\\LARM Service\\data\""));
+        assert!(bin_path.contains("--config \"C:\\ProgramData\\LARM Service\\larm.json\""));
+
+        let bad = service_sc_args(
+            Path::new("C:\\Program Files\\bad\"quote\\larm.exe"),
+            Path::new("C:\\ProgramData\\LARM"),
+            Path::new("C:\\ProgramData\\larm.json"),
+        )
+        .unwrap_err();
+        assert_eq!(bad.details.reason, "windows_path_invalid");
     }
 }

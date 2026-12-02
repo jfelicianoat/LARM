@@ -113,6 +113,7 @@ const REASONS: Record<string, string> = {
   root_overlap: "La carpeta está dentro de otra ubicación, o la contiene.",
   location_has_artifacts: "La ubicación tiene modelos: muévelos antes de quitarla.",
   location_in_use: "La ubicación la usan runtimes o descargas.",
+  location_has_active_lease: "La ubicación tiene un modelo con lease activa: detén la instancia o libera la lease antes de operar.",
   root_change_requires_migration: "No se puede cambiar la carpeta de una ubicación con modelos: muévelos.",
   volume_identity_changed: "Esa carpeta está ahora en otro disco; los modelos siguen en el original.",
   reservation_exceeds_capacity: "La reserva supera la capacidad del disco. Introduce una cantidad menor.",

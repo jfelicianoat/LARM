@@ -150,6 +150,80 @@ async fn borrar_con_artefactos_o_en_uso_se_rechaza() {
 }
 
 #[tokio::test]
+async fn lease_activa_bloquea_el_borrado() {
+    let (_d, db) = larm_db::testing::temp_migrated().await.unwrap();
+    let repo = SqlStorageLocations {
+        pool: db.pool.clone(),
+    };
+    let l = location("modelos-lease", "t");
+    repo.insert(&l, &ctx()).await.unwrap();
+    // Sin artefactos: la verificación de artefactos pasa; el bloqueo es por
+    // la LEASE activa sobre una variante cuyo artefacto vive aquí (P139).
+    let mut conn = db.pool.acquire().await.unwrap();
+    sqlx::query("PRAGMA foreign_keys = OFF")
+        .execute(&mut *conn)
+        .await
+        .unwrap();
+    sqlx::query(
+        "INSERT INTO model_artifact (id, created_at, updated_at, row_version, metadata, variant_id, filename, format, expected_size, sha256, required, size_estimate)          VALUES ('art-lease', 't', 't', 1, '{}', 'var-lease', 'm.gguf', 'GGUF', 1, 'a', 1, '1')",
+    )
+    .execute(&mut *conn)
+    .await
+    .unwrap();
+    sqlx::query(
+        "INSERT INTO artifact_location (ownership, id, created_at, updated_at, row_version, metadata, artifact_id,          storage_location_id, relative_path, file_size, sha256, state, verified_at)          VALUES ('LARM_MANAGED', ?, 't', 't', 1, '{}', 'art-lease', ?, 'blobs/x', 1, NULL, 'ONLINE', NULL)",
+    )
+    .bind(uuid::Uuid::now_v7().to_string())
+    .bind(&l.id)
+    .execute(&mut *conn)
+    .await
+    .unwrap();
+    sqlx::query(
+        "INSERT INTO runtime_instance (id, created_at, updated_at, row_version, metadata, runtime_installation_id,          variant_id, backend_id, launch_profile_id, state, generation, ownership)          VALUES ('inst-lease', 't', 't', 1, '{}', 'install-lease', 'var-lease', 'backend-lease', 'lp-lease', 'READY', 0, 'LARM_MANAGED')",
+    )
+    .execute(&mut *conn)
+    .await
+    .unwrap();
+    sqlx::query(
+        "INSERT INTO runtime_lease (id, created_at, updated_at, row_version, metadata, owner_id, request_id,          instance_id, generation, state, constraints)          VALUES ('lease-1', 't', 't', 1, '{}', 'broker', 'req-1', 'inst-lease', 0, 'ACTIVE', '{}')",
+    )
+    .execute(&mut *conn)
+    .await
+    .unwrap();
+    sqlx::query("PRAGMA foreign_keys = ON")
+        .execute(&mut *conn)
+        .await
+        .unwrap();
+    conn.close().await.unwrap();
+
+    let err = repo.delete(&l.id, 1, &ctx()).await.unwrap_err();
+    assert_eq!(
+        (err.code, err.details.reason.as_str()),
+        (ErrorCode::ActiveLease, "location_has_active_lease"),
+        "la lease activa bloquea la operación (P139)"
+    );
+    assert!(
+        repo.get(&l.id).await.unwrap().is_some(),
+        "la ubicación sigue"
+    );
+    assert_eq!(
+        events(&db.pool, &l.id).await,
+        ["created"],
+        "sin evento de un borrado rechazado"
+    );
+    // Liberada la lease, el borrado vuelve a fallar por artefactos (la
+    // ubicación conserva su contenido) — el bloqueo de lease desapareció.
+    let mut conn = db.pool.acquire().await.unwrap();
+    sqlx::query("UPDATE runtime_lease SET state='RELEASED' WHERE id='lease-1'")
+        .execute(&mut *conn)
+        .await
+        .unwrap();
+    conn.close().await.unwrap();
+    let err = repo.delete(&l.id, 1, &ctx()).await.unwrap_err();
+    assert_eq!(err.details.reason.as_str(), "location_has_artifacts");
+}
+
+#[tokio::test]
 async fn lista_paginada_y_filtros() {
     let (_d, db) = larm_db::testing::temp_migrated().await.unwrap();
     let repo = SqlStorageLocations {

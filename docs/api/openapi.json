@@ -3283,6 +3283,17 @@
       "InstallRequest": {
         "additionalProperties": false,
         "properties": {
+          "execution_host_id": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "external_host_id": {
             "anyOf": [
               {
@@ -3332,12 +3343,13 @@
           }
         },
         "required": [
-          "runtime_id",
-          "upstream_version",
-          "strategy",
-          "storage_location_id",
+          "execution_host_id",
+          "external_host_id",
           "profile_lock_hash",
-          "external_host_id"
+          "runtime_id",
+          "storage_location_id",
+          "strategy",
+          "upstream_version"
         ],
         "type": "object"
       },
@@ -6294,6 +6306,17 @@
       "RuntimeUpdateRequest": {
         "additionalProperties": false,
         "properties": {
+          "execution_host_id": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "external_host_id": {
             "anyOf": [
               {
@@ -6335,10 +6358,11 @@
           }
         },
         "required": [
-          "strategy",
-          "storage_location_id",
+          "execution_host_id",
+          "external_host_id",
           "profile_lock_hash",
-          "external_host_id"
+          "storage_location_id",
+          "strategy"
         ],
         "type": "object"
       },
@@ -10589,6 +10613,161 @@
         ],
         "type": "object"
       },
+      "domain.download_admission": {
+        "additionalProperties": false,
+        "properties": {
+          "created_at": {
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$",
+            "type": "string"
+          },
+          "day_key": {
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "type": "string"
+          },
+          "decision": {
+            "enum": [
+              "ADMITTED",
+              "BLOCKED",
+              "REVOKED"
+            ],
+            "type": "string"
+          },
+          "estimated_bytes": {
+            "pattern": "^[0-9]+$",
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "job_id": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "metadata": {
+            "type": "object"
+          },
+          "policy_row_version": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "reason": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "row_version": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "source_id": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "updated_at": {
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$",
+            "type": "string"
+          },
+          "variant_id": {
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "created_at",
+          "updated_at",
+          "row_version",
+          "metadata",
+          "variant_id",
+          "source_id",
+          "estimated_bytes",
+          "decision",
+          "reason",
+          "policy_row_version",
+          "day_key",
+          "job_id"
+        ],
+        "type": "object"
+      },
+      "domain.download_admission_policy": {
+        "additionalProperties": false,
+        "properties": {
+          "capability_allowlist": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "type": "array",
+            "uniqueItems": true
+          },
+          "daily_quota_bytes": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "license_allowlist": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "type": "array",
+            "uniqueItems": true
+          },
+          "min_trust": {
+            "enum": [
+              "CANDIDATE",
+              "TECHNICALLY_APPROVED",
+              "EVALUATION_APPROVED"
+            ],
+            "type": "string"
+          },
+          "source_allowlist": {
+            "items": {
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+              "type": "string"
+            },
+            "type": "array",
+            "uniqueItems": true
+          },
+          "storage_location_id": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "enabled",
+          "source_allowlist",
+          "capability_allowlist",
+          "license_allowlist",
+          "min_trust",
+          "daily_quota_bytes",
+          "storage_location_id"
+        ],
+        "type": "object"
+      },
       "domain.download_job": {
         "additionalProperties": false,
         "properties": {
@@ -12842,12 +13021,117 @@
         ],
         "type": "object"
       },
+      "domain.runtime_execution_host": {
+        "additionalProperties": false,
+        "properties": {
+          "created_at": {
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$",
+            "type": "string"
+          },
+          "default": {
+            "type": "boolean"
+          },
+          "engine_version": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "evidence_refs": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "id": {
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "WSL2",
+              "CONTAINER"
+            ],
+            "type": "string"
+          },
+          "metadata": {
+            "type": "object"
+          },
+          "name": {
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          },
+          "row_version": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "ONLINE",
+              "OFFLINE",
+              "UNKNOWN"
+            ],
+            "type": "string"
+          },
+          "updated_at": {
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$",
+            "type": "string"
+          },
+          "wsl_version": {
+            "anyOf": [
+              {
+                "enum": [
+                  1,
+                  2
+                ],
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "created_at",
+          "updated_at",
+          "row_version",
+          "metadata",
+          "kind",
+          "name",
+          "engine_version",
+          "wsl_version",
+          "default",
+          "status",
+          "evidence_refs"
+        ],
+        "type": "object"
+      },
       "domain.runtime_installation": {
         "additionalProperties": false,
         "properties": {
           "created_at": {
             "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$",
             "type": "string"
+          },
+          "execution_host_id": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "external_host_id": {
             "anyOf": [
@@ -12979,21 +13263,22 @@
           }
         },
         "required": [
-          "id",
           "created_at",
-          "updated_at",
-          "row_version",
-          "metadata",
-          "runtime_version_id",
-          "storage_location_id",
-          "relative_path",
-          "strategy",
+          "execution_host_id",
           "external_host_id",
-          "state",
-          "ownership",
+          "id",
           "lock_hash",
+          "metadata",
+          "ownership",
+          "registration_mode",
+          "relative_path",
+          "row_version",
+          "runtime_version_id",
           "stage",
-          "registration_mode"
+          "state",
+          "storage_location_id",
+          "strategy",
+          "updated_at"
         ],
         "type": "object"
       },
@@ -13889,6 +14174,44 @@
           "error"
         ],
         "type": "object"
+      },
+      "download_admission": {
+        "$ref": "#/components/schemas/domain.download_admission"
+      },
+      "download_admissionList": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/domain.download_admission"
+            },
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "snapshot_at": {
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor",
+          "snapshot_at"
+        ],
+        "type": "object"
+      },
+      "download_admission_policy": {
+        "$ref": "#/components/schemas/domain.download_admission_policy"
       },
       "download_job": {
         "$ref": "#/components/schemas/domain.download_job"
@@ -16656,6 +16979,41 @@
         ],
         "type": "object"
       },
+      "runtime_execution_host": {
+        "$ref": "#/components/schemas/domain.runtime_execution_host"
+      },
+      "runtime_execution_hostList": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/domain.runtime_execution_host"
+            },
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "snapshot_at": {
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor",
+          "snapshot_at"
+        ],
+        "type": "object"
+      },
       "runtime_installation": {
         "$ref": "#/components/schemas/domain.runtime_installation"
       },
@@ -19043,7 +19401,7 @@
           }
         ],
         "x-larm-contract-operation-id": "P096_get__artifact_provenance",
-        "x-larm-implemented": false,
+        "x-larm-implemented": true,
         "x-larm-mode": "sync",
         "x-larm-owner": "P096",
         "x-larm-scope": "read"
@@ -19093,7 +19451,7 @@
           }
         ],
         "x-larm-contract-operation-id": "P096_get__artifact_provenance_id_",
-        "x-larm-implemented": false,
+        "x-larm-implemented": true,
         "x-larm-mode": "sync",
         "x-larm-owner": "P096",
         "x-larm-scope": "read"
@@ -19133,7 +19491,7 @@
           }
         ],
         "x-larm-contract-operation-id": "P110_get__benchmarks",
-        "x-larm-implemented": false,
+        "x-larm-implemented": true,
         "x-larm-mode": "sync",
         "x-larm-owner": "P110",
         "x-larm-scope": "read"
@@ -19240,7 +19598,7 @@
           }
         ],
         "x-larm-contract-operation-id": "P110_get__benchmarks_id_",
-        "x-larm-implemented": false,
+        "x-larm-implemented": true,
         "x-larm-mode": "sync",
         "x-larm-owner": "P110",
         "x-larm-scope": "read"
@@ -19320,7 +19678,7 @@
           }
         ],
         "x-larm-contract-operation-id": "P116_get__certifications",
-        "x-larm-implemented": false,
+        "x-larm-implemented": true,
         "x-larm-mode": "sync",
         "x-larm-owner": "P116",
         "x-larm-scope": "read"
@@ -19370,7 +19728,7 @@
           }
         ],
         "x-larm-contract-operation-id": "P116_get__certifications_id_",
-        "x-larm-implemented": false,
+        "x-larm-implemented": true,
         "x-larm-mode": "sync",
         "x-larm-owner": "P116",
         "x-larm-scope": "read"
@@ -19871,10 +20229,197 @@
           }
         ],
         "x-larm-contract-operation-id": "P134_post__diagnostics",
-        "x-larm-implemented": false,
+        "x-larm-implemented": true,
         "x-larm-mode": "job",
         "x-larm-owner": "P134",
         "x-larm-scope": "admin"
+      }
+    },
+    "/api/v1/download-admission-policy": {
+      "get": {
+        "operationId": "P119_get__download_admission_policy",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/download_admission_policy"
+                }
+              }
+            },
+            "description": "Éxito"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error (contrato 07)"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "read"
+            ]
+          }
+        ],
+        "x-larm-contract-operation-id": "P119_get__download_admission_policy",
+        "x-larm-implemented": true,
+        "x-larm-mode": "sync",
+        "x-larm-owner": "P119",
+        "x-larm-scope": "read"
+      },
+      "put": {
+        "operationId": "P119_put__download_admission_policy",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "If-Match",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/download_admission_policy"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/download_admission_policy"
+                }
+              }
+            },
+            "description": "Éxito"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error (contrato 07)"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "jobs:write"
+            ]
+          }
+        ],
+        "x-larm-contract-operation-id": "P119_put__download_admission_policy",
+        "x-larm-implemented": true,
+        "x-larm-mode": "sync",
+        "x-larm-owner": "P119",
+        "x-larm-scope": "jobs:write"
+      }
+    },
+    "/api/v1/download-admissions": {
+      "get": {
+        "operationId": "P119_get__download_admissions",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/download_admissionList"
+                }
+              }
+            },
+            "description": "Éxito"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error (contrato 07)"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "read"
+            ]
+          }
+        ],
+        "x-larm-contract-operation-id": "P119_get__download_admissions",
+        "x-larm-implemented": true,
+        "x-larm-mode": "sync",
+        "x-larm-owner": "P119",
+        "x-larm-scope": "read"
+      }
+    },
+    "/api/v1/download-admissions/{id}/revoke": {
+      "post": {
+        "operationId": "P119_post__download_admissions_id_revoke",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/download_admission"
+                }
+              }
+            },
+            "description": "Éxito"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error (contrato 07)"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "jobs:write"
+            ]
+          }
+        ],
+        "x-larm-contract-operation-id": "P119_post__download_admissions_id_revoke",
+        "x-larm-implemented": true,
+        "x-larm-mode": "sync",
+        "x-larm-owner": "P119",
+        "x-larm-scope": "jobs:write"
       }
     },
     "/api/v1/download-plans": {
@@ -20339,7 +20884,7 @@
           }
         ],
         "x-larm-contract-operation-id": "P116_get__evaluation_references",
-        "x-larm-implemented": false,
+        "x-larm-implemented": true,
         "x-larm-mode": "sync",
         "x-larm-owner": "P116",
         "x-larm-scope": "read"
@@ -20396,7 +20941,7 @@
           }
         ],
         "x-larm-contract-operation-id": "P116_post__evaluation_references",
-        "x-larm-implemented": false,
+        "x-larm-implemented": true,
         "x-larm-mode": "sync",
         "x-larm-owner": "P116",
         "x-larm-scope": "benchmarks:write"
@@ -20446,7 +20991,7 @@
           }
         ],
         "x-larm-contract-operation-id": "P116_get__evaluation_references_id_",
-        "x-larm-implemented": false,
+        "x-larm-implemented": true,
         "x-larm-mode": "sync",
         "x-larm-owner": "P116",
         "x-larm-scope": "read"
@@ -20489,6 +21034,46 @@
         "x-larm-implemented": true,
         "x-larm-mode": "sse",
         "x-larm-owner": "P113",
+        "x-larm-scope": "read"
+      }
+    },
+    "/api/v1/execution-hosts": {
+      "get": {
+        "operationId": "P081_get__execution_hosts",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/runtime_execution_hostList"
+                }
+              }
+            },
+            "description": "Éxito"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error (contrato 07)"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "read"
+            ]
+          }
+        ],
+        "x-larm-contract-operation-id": "P081_get__execution_hosts",
+        "x-larm-implemented": true,
+        "x-larm-mode": "sync",
+        "x-larm-owner": "P081",
         "x-larm-scope": "read"
       }
     },
@@ -20837,7 +21422,7 @@
           }
         ],
         "x-larm-contract-operation-id": "P033_get__instances",
-        "x-larm-implemented": false,
+        "x-larm-implemented": true,
         "x-larm-mode": "sync",
         "x-larm-owner": "P033",
         "x-larm-scope": "read"
@@ -20887,7 +21472,7 @@
           }
         ],
         "x-larm-contract-operation-id": "P033_get__instances_id_",
-        "x-larm-implemented": false,
+        "x-larm-implemented": true,
         "x-larm-mode": "sync",
         "x-larm-owner": "P033",
         "x-larm-scope": "read"
@@ -20955,7 +21540,7 @@
           }
         ],
         "x-larm-contract-operation-id": "P033_post__instances_id_stop",
-        "x-larm-implemented": false,
+        "x-larm-implemented": true,
         "x-larm-mode": "job",
         "x-larm-owner": "P033",
         "x-larm-scope": "leases:manage"
@@ -22157,7 +22742,7 @@
           }
         ],
         "x-larm-contract-operation-id": "P044_post__models_search",
-        "x-larm-implemented": false,
+        "x-larm-implemented": true,
         "x-larm-mode": "sync",
         "x-larm-owner": "P044",
         "x-larm-scope": "read"
@@ -22705,7 +23290,7 @@
           }
         ],
         "x-larm-contract-operation-id": "P042_post__models_id_verify",
-        "x-larm-implemented": false,
+        "x-larm-implemented": true,
         "x-larm-mode": "job",
         "x-larm-owner": "P042",
         "x-larm-scope": "models:write"
@@ -22920,7 +23505,7 @@
           }
         ],
         "x-larm-contract-operation-id": "P132_post__recovery_rebuild",
-        "x-larm-implemented": false,
+        "x-larm-implemented": true,
         "x-larm-mode": "job",
         "x-larm-owner": "P132",
         "x-larm-scope": "admin"
@@ -23197,7 +23782,7 @@
           }
         ],
         "x-larm-contract-operation-id": "P032_get__runtime_pins",
-        "x-larm-implemented": false,
+        "x-larm-implemented": true,
         "x-larm-mode": "sync",
         "x-larm-owner": "P032",
         "x-larm-scope": "read"
@@ -23257,7 +23842,7 @@
           }
         ],
         "x-larm-contract-operation-id": "P032_delete__runtime_pins_variant_id_launch_profile_id",
-        "x-larm-implemented": false,
+        "x-larm-implemented": true,
         "x-larm-mode": "sync",
         "x-larm-owner": "P032",
         "x-larm-scope": "runtimes:write"
@@ -23523,7 +24108,7 @@
           }
         ],
         "x-larm-contract-operation-id": "P032_post__runtime_versions_id_pin",
-        "x-larm-implemented": false,
+        "x-larm-implemented": true,
         "x-larm-mode": "sync",
         "x-larm-owner": "P032",
         "x-larm-scope": "runtimes:write"
@@ -23659,7 +24244,7 @@
           }
         ],
         "x-larm-contract-operation-id": "P032_post__runtime_versions_id_rollback",
-        "x-larm-implemented": false,
+        "x-larm-implemented": true,
         "x-larm-mode": "sync",
         "x-larm-owner": "P032",
         "x-larm-scope": "runtimes:write"
@@ -23727,7 +24312,7 @@
           }
         ],
         "x-larm-contract-operation-id": "P032_post__runtime_versions_id_update",
-        "x-larm-implemented": false,
+        "x-larm-implemented": true,
         "x-larm-mode": "job",
         "x-larm-owner": "P032",
         "x-larm-scope": "runtimes:write"
@@ -23992,7 +24577,7 @@
           }
         ],
         "x-larm-contract-operation-id": "P033_get__runtimes_id_instances",
-        "x-larm-implemented": false,
+        "x-larm-implemented": true,
         "x-larm-mode": "sync",
         "x-larm-owner": "P033",
         "x-larm-scope": "read"
@@ -24068,7 +24653,7 @@
           }
         ],
         "x-larm-contract-operation-id": "P032_patch__runtimes_id_retention_policy",
-        "x-larm-implemented": false,
+        "x-larm-implemented": true,
         "x-larm-mode": "sync",
         "x-larm-owner": "P032",
         "x-larm-scope": "runtimes:write"
@@ -24852,7 +25437,7 @@
           }
         ],
         "x-larm-contract-operation-id": "P044_post__sources_search",
-        "x-larm-implemented": false,
+        "x-larm-implemented": true,
         "x-larm-mode": "sync",
         "x-larm-owner": "P044",
         "x-larm-scope": "models:write"
@@ -26159,6 +26744,82 @@
         "x-larm-scope": "jobs:write"
       }
     },
+    "/api/v1/transformations/{id}/restart": {
+      "post": {
+        "operationId": "P093_post__transformations_id_restart",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "If-Match",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExecutePlan"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobReceipt"
+                }
+              }
+            },
+            "description": "Éxito"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error (contrato 07)"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "jobs:write"
+            ]
+          }
+        ],
+        "x-larm-contract-operation-id": "P093_post__transformations_id_restart",
+        "x-larm-implemented": true,
+        "x-larm-mode": "job",
+        "x-larm-owner": "P093",
+        "x-larm-scope": "jobs:write"
+      }
+    },
     "/api/v1/updates/larm": {
       "post": {
         "operationId": "P133_post__updates_larm",
@@ -26212,7 +26873,7 @@
           }
         ],
         "x-larm-contract-operation-id": "P133_post__updates_larm",
-        "x-larm-implemented": false,
+        "x-larm-implemented": true,
         "x-larm-mode": "job",
         "x-larm-owner": "P133",
         "x-larm-scope": "admin"
@@ -26356,6 +27017,56 @@
         "x-larm-mode": "sync",
         "x-larm-owner": "P042",
         "x-larm-scope": "read"
+      }
+    },
+    "/api/v1/variants/{id}/promotion": {
+      "patch": {
+        "operationId": "P120_patch__variants_id_promotion",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/model_variant"
+                }
+              }
+            },
+            "description": "Éxito"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Error (contrato 07)"
+          }
+        },
+        "security": [
+          {
+            "bearer": [
+              "models:write"
+            ]
+          }
+        ],
+        "x-larm-contract-operation-id": "P120_patch__variants_id_promotion",
+        "x-larm-implemented": true,
+        "x-larm-mode": "sync",
+        "x-larm-owner": "P120",
+        "x-larm-scope": "models:write"
       }
     }
   },

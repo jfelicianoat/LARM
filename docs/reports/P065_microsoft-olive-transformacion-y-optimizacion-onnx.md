@@ -1,6 +1,6 @@
 # P065 — Microsoft Olive: transformación y optimización ONNX
 
-Fecha: 2026-10-23  
+Fecha: 2026-11-23  
 Estado: BLOCKED_REAL
 
 P065 añade un worker privado y estricto para preparar y probar la integración de Microsoft Olive. Implementa `probe`, `version`, `capabilities`, `plan` y `execute_fixture` sin modificar el protocolo público de transformación. El worker acepta sólo la fixture ONNX `tensor_identity`, fijada en 130 bytes con SHA256 `8de2df197dba94a7151d39371e464bf0bd10316ffa7d7006db81b08159210dde`; rechaza rutas y fixtures arbitrarias, y no inspecciona Olive ni ONNX Runtime desde un Python no gestionado.

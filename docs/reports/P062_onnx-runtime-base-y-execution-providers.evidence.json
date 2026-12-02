@@ -1,0 +1,52 @@
+{
+  "prompt_id": "P062",
+  "status": "BLOCKED_REAL",
+  "host_id": "A9_Mega (Windows-11-10.0.26200-SP0)",
+  "environment_lock_hash": "73a9a32c864be998438fd047e13731e5a4b4595c4b799182e99e1f6fe4cbcd58",
+  "inputs_hash": "0361b7f93c48dc385b4fcc550e21dba3b1512f7116d14168a8054b5e4511bddf",
+  "changed_files": [
+    "adapters/runtime/onnx-runtime/.python",
+    "adapters/runtime/onnx-runtime/core.py",
+    "adapters/runtime/onnx-runtime/fixture.py",
+    "adapters/runtime/onnx-runtime/tests/test_p062_core.py",
+    "docs/adapters/onnx-runtime.md",
+    "docs/implementation/STATE.md",
+    "docs/reports/P062_onnx-runtime-base-y-execution-providers.evidence.json",
+    "docs/reports/P062_onnx-runtime-base-y-execution-providers.md",
+    "tools/p062_evidence.py",
+    "tools/run_python_tests.py"
+  ],
+  "tests": [
+    {
+      "id": "P062-REAL-probe-sesion-inferencia-pc-ia",
+      "kind": "REAL",
+      "command": "C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\.venv-olive\\Scripts\\python.exe -X utf8 -m unittest discover -s adapters/runtime/onnx-runtime/tests -v",
+      "fixture_hashes": [],
+      "expected": "REAL con ORT 1.32.0 del runtime gestionado (P065) sobre el PC IA: probe con versión y providers compilados/registrados reales (Azure+CPU); sonda de sesión segura que lista inputs/outputs sin ejecutar (x tensor(float) [1,64], y tensor(float) [1,128]) con load time; inferencia CPU con fixture pequeño (load+infer medidos); provider no disponible (CUDA) sin fallback -> provider_unavailable y con fallback -> CPU registrado; ONNX inválido -> onnx_invalid; custom op no aprobado -> custom_op_required (riesgo/capability, nunca ejecutado)",
+      "observed": "exit=0; ---------------------------------------------------------------------- | Ran 6 tests in 0.177s | OK",
+      "result": "PASS",
+      "evidence_paths": [
+        "docs/reports/P062_runs/P062-REAL-probe-sesion-inferencia-pc-ia.log#sha256=b905acee59db9357183b5f880862ae7d2254eacb96f508f9a193ea3141dfcf7a"
+      ]
+    },
+    {
+      "id": "P062-REAL-cualificacion-completa",
+      "kind": "REAL",
+      "command": "cualificación completa del adaptador en el Runtime Adapter Protocol",
+      "fixture_hashes": [],
+      "expected": "registro del worker en el fixture p025, suites del host y quality gates P026/P099 con session probe bajo el Runtime Adapter Protocol",
+      "observed": "NO EJECUTADA: el worker y sus oráculos están probados REAL con ORT del runtime gestionado; la cualificación completa exige el paquete del Runtime Adapter Protocol (P061/P065/P099 en BLOCKED_REAL)",
+      "result": "BLOCKED",
+      "evidence_paths": []
+    }
+  ],
+  "blockers": [
+    "cualificación completa del adaptador (fixture p025, suites del host, quality gates P026/P099) en BLOCKED_REAL",
+    "dependencia P025 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P031 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P011 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P071 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P099 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)"
+  ],
+  "generated_at": "2026-11-17T20:07:45.544Z"
+}

@@ -1,0 +1,61 @@
+{
+  "prompt_id": "P095",
+  "status": "BLOCKED_REAL",
+  "host_id": "A9_Mega (Windows-11-10.0.26200-SP0)",
+  "environment_lock_hash": "73a9a32c864be998438fd047e13731e5a4b4595c4b799182e99e1f6fe4cbcd58",
+  "inputs_hash": "acf9f25493bce47137ced9316256dc985bd1bee6ca0d451541cb747c7652d922",
+  "changed_files": [
+    "crates/larm-transform/Cargo.toml",
+    "crates/larm-transform/src/lib.rs",
+    "crates/larm-transform/src/onnx.rs",
+    "docs/implementation/STATE.md",
+    "docs/reports/P095_pipeline-onnx-y-olive-exportacion-y-cuantizacion.evidence.json",
+    "docs/reports/P095_pipeline-onnx-y-olive-exportacion-y-cuantizacion.md",
+    "docs/reports/P095_runs/model-fixture.onnx",
+    "tools/p095_evidence.py",
+    "tools/p095_pipeline.py"
+  ],
+  "tests": [
+    {
+      "id": "P095-CONTRACT-plan-y-validacion",
+      "kind": "CONTRACT",
+      "command": "cargo test -p larm-transform --lib onnx",
+      "fixture_hashes": [],
+      "expected": "plan de exportación determinista (exporter/Olive version explícita, opset y shapes registrados), no-calibration cerrado (StaticInt8 sin dataset -> calibration_required_missing; con dataset el plan procede), shapes vacíos cerrado, validación de lo exportado (checker/sesión/opset/provider metadata) con negativos",
+      "observed": "exit=0; Finished `test` profile [unoptimized + debuginfo] target(s) in 0.24s | Running unittests src\\lib.rs (target\\debug\\deps\\larm_transform-1b8b3c0985c5d74b.exe)",
+      "result": "PASS",
+      "evidence_paths": [
+        "docs/reports/P095_runs/P095-CONTRACT-plan-y-validacion.log#sha256=dfba0e3b40bd3d07d7ab266ebe10a841249991e270e99160bf9cb950814e9132"
+      ]
+    },
+    {
+      "id": "P095-REAL-checker-sesion-pc-ia",
+      "kind": "REAL",
+      "command": "C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\.venv-olive\\Scripts\\python.exe -X utf8 tools/p095_pipeline.py",
+      "fixture_hashes": [],
+      "expected": "REAL sobre el PC IA con el venv de Olive (onnx 1.23.2 + ORT 1.32.0): fixture ONNX generado y verificado por el checker de onnx; sesión ORT real (CPUExecutionProvider) con smoke de inferencia; opset (ai.onnx 17), ir_version y shapes registrados del modelo exportado",
+      "observed": "exit=0; {\"checker\": \"OK\", \"ort_smoke\": {\"shape\": [1, 8], \"sum\": 1308.16}, \"opset_registrado\": [[\"ai.onnx\", 17]], \"ir_version\": 8, \"inputs\": [{\"name\": \"x\", \"shape\": [1, 64]}]}",
+      "result": "PASS",
+      "evidence_paths": [
+        "docs/reports/P095_runs/P095-REAL-checker-sesion-pc-ia.log#sha256=3e962d0ec5dc1e4357c701578fedf593aa9cb1a7840197f40c772b1d26b594c9"
+      ]
+    },
+    {
+      "id": "P095-REAL-olive-export",
+      "kind": "REAL",
+      "command": "exportación real vía Olive con cuantización estática y dataset de calibración",
+      "fixture_hashes": [],
+      "expected": "olive.optimize real sobre un modelo de producción con cuantización estática y dataset de calibración real",
+      "observed": "NO EJECUTADA: el checker/sesión/registro están probados REAL con el fixture; la exportación Olive con cuantización estática exige un modelo de producción y un dataset de calibración (GB) — el plan ya detiene sin calibración (oráculo No calibration)",
+      "result": "BLOCKED",
+      "evidence_paths": []
+    }
+  ],
+  "blockers": [
+    "exportación Olive con cuantización estática y dataset de calibración real (GB) en BLOCKED_REAL",
+    "dependencia P062 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P065 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P093 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)"
+  ],
+  "generated_at": "2026-11-19T20:11:50.794Z"
+}

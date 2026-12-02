@@ -354,21 +354,88 @@ impl EventReplayStore for SqlEventReplayStore {
     }
 }
 
+/// Reintentos de derivación por evento antes de saltarlo: un fallo
+/// determinista de SQLite en una notificación no debe bloquear el bus para
+/// siempre (OBJ-7 del arbitraje). El salto se registra como error.
+const DERIVATION_RETRY_CAP: u32 = 5;
+
 /// Publica el prefijo del outbox que aceptó el bus y lo confirma después. Si
 /// SQLite falla al confirmar o el daemon cae en ese punto, el siguiente ciclo
 /// vuelve a enviar los mismos `event_id`; los consumidores deduplican por ID.
+///
+/// Antes de publicar deriva las notificaciones §80 del catálogo (P113) evento
+/// a evento: el evento cuya notificación NO pudo insertarse **no se publica
+/// ni confirma** (reintento el próximo ciclo; la ventana de deduplicación de
+/// [`larm_events::notifications`] evita duplicados), mientras el resto del
+/// lote sigue su curso normal. Tras [`DERIVATION_RETRY_CAP`] ciclos fallidos
+/// para el mismo evento, se publica y confirma sin su notificación
+/// (registrado como error) para no bloquear el bus indefinidamente.
 async fn dispatch_pending_events(
     db: &Db,
     bus: &EventBus,
+    derivation_failures: &mut std::collections::HashMap<i64, u32>,
+    derived_event_ids: &mut std::collections::HashSet<i64>,
 ) -> Result<usize, larm_domain::error::LarmError> {
     let events = larm_db::events::pending(&db.pool, EVENT_DISPATCH_BATCH).await?;
+    let mut derivable = Vec::new();
+    let mut skipped: std::collections::HashSet<i64> = std::collections::HashSet::new();
+    for event in &events {
+        if !derived_event_ids.contains(&event.event_id)
+            && larm_events::notifications::derivation_for(event).is_some()
+        {
+            let attempts = derivation_failures
+                .get(&event.event_id)
+                .copied()
+                .unwrap_or(0);
+            if attempts >= DERIVATION_RETRY_CAP {
+                skipped.insert(event.event_id);
+            } else {
+                derivable.push(event.clone());
+            }
+        }
+    }
+    let outcome = larm_events::notifications::derive_catalog_notifications(db, &derivable).await;
+    let failed: std::collections::HashSet<i64> = outcome.failed_event_ids.into_iter().collect();
+    for event in &derivable {
+        if !failed.contains(&event.event_id) {
+            derived_event_ids.insert(event.event_id);
+        }
+    }
+    if !failed.is_empty() {
+        tracing::warn!(
+            failed = failed.len(),
+            "derivación §80 fallida para algunos eventos; se retienen y el resto del lote sigue"
+        );
+    }
     let mut dispatched = Vec::with_capacity(events.len());
     for event in events {
         let event_id = event.event_id;
+        if failed.contains(&event_id) {
+            // Retenido: ni publica ni confirma; reintenta el próximo ciclo.
+            let attempts = derivation_failures.entry(event_id).or_default();
+            *attempts += 1;
+            if *attempts == DERIVATION_RETRY_CAP {
+                tracing::error!(
+                    event_id,
+                    "notificación §80 lleva {DERIVATION_RETRY_CAP} reintentos fallidos; el próximo ciclo se publica sin ella"
+                );
+            }
+            continue;
+        }
+        if skipped.contains(&event_id) {
+            tracing::error!(
+                event_id,
+                "notificación §80 no derivada tras {DERIVATION_RETRY_CAP} reintentos; el evento se publica sin ella"
+            );
+        }
+        // El contador de un evento publicado (con o sin notificación) ya no
+        // sirve (OBJ-15).
+        derivation_failures.remove(&event_id);
         let accepted = bus.publish(event_envelope(event));
         if !accepted {
             break;
         }
+        derived_event_ids.remove(&event_id);
         dispatched.push(event_id);
     }
     larm_db::events::mark_dispatched(&db.pool, &dispatched).await?;
@@ -383,9 +450,19 @@ fn spawn_event_feed(db: Db, bus: EventBus, retention_days: u32) -> tokio::task::
         }
         let mut retention = tokio::time::interval(EVENT_RETENTION_CHECK);
         retention.tick().await;
+        let mut derivation_failures: std::collections::HashMap<i64, u32> =
+            std::collections::HashMap::new();
+        let mut derived_event_ids: std::collections::HashSet<i64> =
+            std::collections::HashSet::new();
         loop {
-            if let Err(e) = dispatch_pending_events(&db, &bus).await {
+            if let Err(e) =
+                dispatch_pending_events(&db, &bus, &mut derivation_failures, &mut derived_event_ids)
+                    .await
+            {
                 tracing::warn!(detail = %e.technical_detail(), "despacho de eventos fallido; se reintenta")
+            }
+            if derived_event_ids.len() > 16_384 {
+                derived_event_ids.clear();
             }
             tokio::select! {
                 _ = tokio::time::sleep(EVENT_POLL) => {},
@@ -428,6 +505,33 @@ mod event_feed_tests {
         event_id.parse().unwrap()
     }
 
+    /// Evento derivable real (forma exacta del productor de descargas).
+    async fn append_download_event(db: &Db, job: &str) -> i64 {
+        let mut tx = db.pool.begin().await.unwrap();
+        let event_id = larm_db::events::append(
+            &mut tx,
+            &NewEvent {
+                event_type: "download.state_changed",
+                resource_type: "download_job",
+                resource_id: job,
+                resource_version: 1,
+                data: serde_json::json!({
+                    "action": "completed", "state": "COMPLETED",
+                    "variant_id": "v", "storage_location_id": "loc",
+                    "attempt": 1, "priority": "NORMAL"
+                }),
+            },
+            &MutationContext {
+                actor_id: "poison-test".into(),
+                correlation_id: uuid::Uuid::now_v7().to_string(),
+            },
+        )
+        .await
+        .unwrap();
+        tx.commit().await.unwrap();
+        event_id.parse().unwrap()
+    }
+
     #[tokio::test]
     async fn reintenta_tras_fallo_de_ack_y_reinicio_sin_perder_ni_cambiar_ids() {
         let (directory, db) = temp_migrated().await.unwrap();
@@ -445,9 +549,14 @@ mod event_feed_tests {
         .execute(&db.pool)
         .await
         .unwrap();
-        assert!(dispatch_pending_events(&db, &bus_before_restart)
-            .await
-            .is_err());
+        assert!(dispatch_pending_events(
+            &db,
+            &bus_before_restart,
+            &mut std::collections::HashMap::new(),
+            &mut std::collections::HashSet::new(),
+        )
+        .await
+        .is_err());
         let first_delivery = vec![
             first_receiver
                 .recv()
@@ -482,9 +591,14 @@ mod event_feed_tests {
         let bus_after_restart = EventBus::default();
         let mut retry_receiver = bus_after_restart.subscribe();
         assert_eq!(
-            dispatch_pending_events(&restarted, &bus_after_restart)
-                .await
-                .unwrap(),
+            dispatch_pending_events(
+                &restarted,
+                &bus_after_restart,
+                &mut std::collections::HashMap::new(),
+                &mut std::collections::HashSet::new(),
+            )
+            .await
+            .unwrap(),
             2
         );
         let retry_delivery = vec![
@@ -509,9 +623,14 @@ mod event_feed_tests {
             .unwrap()
             .is_empty());
         assert_eq!(
-            dispatch_pending_events(&restarted, &bus_after_restart)
-                .await
-                .unwrap(),
+            dispatch_pending_events(
+                &restarted,
+                &bus_after_restart,
+                &mut std::collections::HashMap::new(),
+                &mut std::collections::HashSet::new(),
+            )
+            .await
+            .unwrap(),
             0
         );
     }
@@ -521,14 +640,35 @@ mod event_feed_tests {
         let (_directory, db) = temp_migrated().await.unwrap();
         let expected = append_event(&db, "fixture.waiting").await;
         let bus = EventBus::default();
-        assert_eq!(dispatch_pending_events(&db, &bus).await.unwrap(), 0);
+        let mut derived = std::collections::HashSet::new();
+        assert_eq!(
+            dispatch_pending_events(
+                &db,
+                &bus,
+                &mut std::collections::HashMap::new(),
+                &mut derived,
+            )
+            .await
+            .unwrap(),
+            0
+        );
         assert_eq!(
             larm_db::events::pending(&db.pool, 10).await.unwrap().len(),
             1
         );
 
         let mut receiver = bus.subscribe();
-        assert_eq!(dispatch_pending_events(&db, &bus).await.unwrap(), 1);
+        assert_eq!(
+            dispatch_pending_events(
+                &db,
+                &bus,
+                &mut std::collections::HashMap::new(),
+                &mut derived,
+            )
+            .await
+            .unwrap(),
+            1
+        );
         assert_eq!(
             receiver
                 .recv()
@@ -543,6 +683,177 @@ mod event_feed_tests {
             .await
             .unwrap()
             .is_empty());
+    }
+
+    #[tokio::test]
+    async fn sin_suscriptor_no_rederiva_notificaciones_en_ciclos_seguidos() {
+        let (_directory, db) = temp_migrated().await.unwrap();
+        let event_id = append_download_event(&db, "job-dedupe").await;
+        let bus = EventBus::default();
+        let mut failures = std::collections::HashMap::new();
+        let mut derived = std::collections::HashSet::new();
+
+        assert_eq!(
+            dispatch_pending_events(&db, &bus, &mut failures, &mut derived)
+                .await
+                .unwrap(),
+            0
+        );
+        assert!(derived.contains(&event_id));
+        let count_after_cycle_1: i64 =
+            sqlx::query_scalar("SELECT count(*) FROM notification WHERE resource_id='job-dedupe'")
+                .fetch_one(&db.pool)
+                .await
+                .unwrap();
+        assert_eq!(count_after_cycle_1, 1);
+
+        // Si borramos la notificación, el ciclo 2 sin suscriptor NO vuelve a
+        // derivar el mismo event_id (el estado sigue memorizado hasta que haya SSE).
+        sqlx::query("DELETE FROM notification WHERE resource_id='job-dedupe'")
+            .execute(&db.pool)
+            .await
+            .unwrap();
+        assert_eq!(
+            dispatch_pending_events(&db, &bus, &mut failures, &mut derived)
+                .await
+                .unwrap(),
+            0
+        );
+        let count_after_cycle_2: i64 =
+            sqlx::query_scalar("SELECT count(*) FROM notification WHERE resource_id='job-dedupe'")
+                .fetch_one(&db.pool)
+                .await
+                .unwrap();
+        assert_eq!(count_after_cycle_2, 0);
+
+        // Al conectarse un suscriptor, se despachan el evento original y su
+        // `notification.created` derivado (2 eventos) y se limpia del set.
+        let _rx = bus.subscribe();
+        assert_eq!(
+            dispatch_pending_events(&db, &bus, &mut failures, &mut derived)
+                .await
+                .unwrap(),
+            2
+        );
+        assert!(!derived.contains(&event_id));
+    }
+
+    /// OBJ-14 (arbitraje): un evento derivable cuya notificación falla se
+    /// RETIENE (ni publica ni confirma) sin bloquear el resto del lote; tras
+    /// DERIVATION_RETRY_CAP ciclos se publica sin su notificación.
+    #[tokio::test]
+    async fn derivacion_envenenada_retener_y_saltar_tras_el_tope() {
+        let (_directory, db) = temp_migrated().await.unwrap();
+        append_event(&db, "fixture.plain").await; // no derivable
+        let poisoned = append_download_event(&db, "job-poison").await;
+        append_download_event(&db, "job-ok").await; // derivable sin trigger
+        sqlx::query(
+            "CREATE TRIGGER poison_notification BEFORE INSERT ON notification \
+             WHEN NEW.resource_id='job-poison' BEGIN SELECT RAISE(ABORT, 'fixture poison'); END",
+        )
+        .execute(&db.pool)
+        .await
+        .unwrap();
+
+        let bus = EventBus::default();
+        let _receiver = bus.subscribe(); // sin suscriptor publish rechaza todo
+        let mut failures: std::collections::HashMap<i64, u32> = std::collections::HashMap::new();
+        let mut derived: std::collections::HashSet<i64> = std::collections::HashSet::new();
+
+        // Ciclo 1: plain + job-ok se publican y confirman; job-poison retenido.
+        assert_eq!(
+            dispatch_pending_events(&db, &bus, &mut failures, &mut derived)
+                .await
+                .unwrap(),
+            2
+        );
+        assert_eq!(failures.get(&poisoned), Some(&1));
+        let pendiente_poison: i64 = sqlx::query_scalar(
+            "SELECT count(*) FROM event_outbox WHERE event_record_id IN \
+             (SELECT id FROM event WHERE event_id=?) AND delivered_at IS NULL",
+        )
+        .bind(poisoned)
+        .fetch_one(&db.pool)
+        .await
+        .unwrap();
+        assert_eq!(pendiente_poison, 1, "el evento envenenado no se confirma");
+
+        // Ciclo 2: publica el notification.created derivado de job-ok; el
+        // veneno sigue retenido.
+        assert_eq!(
+            dispatch_pending_events(&db, &bus, &mut failures, &mut derived)
+                .await
+                .unwrap(),
+            1,
+            "ciclo 2"
+        );
+        assert_eq!(failures.get(&poisoned), Some(&2));
+        // Ciclos 3..=CAP: sólo queda pendiente el veneno.
+        for ciclo in 3..=DERIVATION_RETRY_CAP {
+            assert_eq!(
+                dispatch_pending_events(&db, &bus, &mut failures, &mut derived)
+                    .await
+                    .unwrap(),
+                0,
+                "ciclo {ciclo}"
+            );
+            assert_eq!(failures.get(&poisoned), Some(&ciclo));
+        }
+        let notificaciones: i64 =
+            sqlx::query_scalar("SELECT count(*) FROM notification WHERE resource_id='job-poison'")
+                .fetch_one(&db.pool)
+                .await
+                .unwrap();
+        assert_eq!(notificaciones, 0);
+
+        // Ciclo siguiente al tope: se publica y confirma SIN notificación.
+        assert_eq!(
+            dispatch_pending_events(&db, &bus, &mut failures, &mut derived)
+                .await
+                .unwrap(),
+            1
+        );
+        assert!(
+            failures.is_empty(),
+            "OBJ-15: el contador del evento saltado se limpia"
+        );
+        let pendientes: i64 =
+            sqlx::query_scalar("SELECT count(*) FROM event_outbox WHERE delivered_at IS NULL")
+                .fetch_one(&db.pool)
+                .await
+                .unwrap();
+        assert_eq!(pendientes, 0);
+        let notificaciones: i64 =
+            sqlx::query_scalar("SELECT count(*) FROM notification WHERE resource_id='job-poison'")
+                .fetch_one(&db.pool)
+                .await
+                .unwrap();
+        assert_eq!(
+            notificaciones, 0,
+            "nunca se inserta la notificación envenenada"
+        );
+
+        // Quitado el trigger, los eventos nuevos del mismo recurso derivan.
+        sqlx::query("DROP TRIGGER poison_notification")
+            .execute(&db.pool)
+            .await
+            .unwrap();
+        let bus2 = EventBus::default();
+        let _receiver2 = bus2.subscribe();
+        append_download_event(&db, "job-poison").await;
+        assert_eq!(
+            dispatch_pending_events(&db, &bus2, &mut failures, &mut derived)
+                .await
+                .unwrap(),
+            1
+        );
+        let notificaciones: i64 = sqlx::query_scalar(
+            "SELECT count(*) FROM notification WHERE resource_id='job-poison' AND message_code='DOWNLOAD_COMPLETED'",
+        )
+        .fetch_one(&db.pool)
+        .await
+        .unwrap();
+        assert_eq!(notificaciones, 1);
     }
 
     #[tokio::test]
@@ -766,6 +1077,7 @@ pub async fn run(
     let limiter_for_settings = bandwidth_limiter.clone();
     let live_thresholds_for_settings = disk_threshold_state.clone();
     let storage_refresh_for_settings = refresh.storage.clone();
+    let initial_settings_for_diagnostics = initial_settings_value.clone();
     admin = admin.merge(larm_api::settings::routes(
         larm_api::settings::SettingsState {
             repository: settings_repository.clone(),
@@ -1058,6 +1370,52 @@ pub async fn run(
             }),
         },
     ));
+    admin = admin.merge(larm_api::evaluations::routes(
+        larm_api::evaluations::EvaluationsState {
+            repository: Arc::new(larm_db::evaluation::SqlEvaluations {
+                pool: db.pool.clone(),
+            }),
+            cursors: cursors_for_storage.clone(),
+            idempotency: Arc::new(SqlIdempotency {
+                pool: db.pool.clone(),
+            }),
+        },
+    ));
+    admin = admin.merge(larm_api::provenance::routes(
+        larm_api::provenance::ProvenanceState {
+            repository: Arc::new(larm_db::provenance::SqlArtifactProvenance {
+                pool: db.pool.clone(),
+            }),
+            cursors: cursors_for_storage.clone(),
+        },
+    ));
+    let diagnostics_runner = Arc::new(crate::diagnostics::DiagnosticsBundleService {
+        db: db.clone(),
+        jobs: Arc::new(larm_db::jobs::SqlJournalJobs::diagnostics(db.pool.clone())),
+        settings: settings_repository.clone(),
+        initial_settings: initial_settings_for_diagnostics,
+        file_overrides: file_settings
+            .cloned()
+            .unwrap_or_else(|| serde_json::json!({})),
+        environment_overrides: environment_overrides.clone(),
+        cli_overrides: cli_overrides.clone(),
+        data_root: data_root.to_path_buf(),
+    });
+    if let Err(error) = diagnostics_runner.recover().await {
+        tracing::error!(
+            reason = %error.details.reason,
+            "no se pudieron recuperar los jobs de diagnóstico"
+        );
+    }
+    job_sources.push(diagnostics_runner.clone());
+    admin = admin.merge(larm_api::diagnostics::routes(
+        larm_api::diagnostics::DiagnosticsState {
+            runner: diagnostics_runner,
+            idempotency: Arc::new(SqlIdempotency {
+                pool: db.pool.clone(),
+            }),
+        },
+    ));
     let source_probes = crate::source_probes::service(&db, adapter_probes.runner.clone());
     let source_watch_worker = Arc::new(crate::source_watches::worker(
         &db,
@@ -1202,6 +1560,14 @@ pub async fn run(
             cursors: cursors_for_storage.clone(),
         },
     ));
+    admin = admin.merge(larm_api::benchmarks::routes(
+        larm_api::benchmarks::BenchmarksState {
+            repository: Arc::new(larm_db::benchmarks::SqlTechnicalBenchmarks {
+                pool: db.pool.clone(),
+            }),
+            cursors: cursors_for_storage.clone(),
+        },
+    ));
     admin = admin.merge(larm_api::source_accounts::routes(
         larm_api::source_accounts::SourceAccountsState {
             service: Arc::new(larm_core::source_accounts::SourceAccounts {
@@ -1258,6 +1624,9 @@ pub async fn run(
         larm_api::recovery::RecoveryState {
             ops: crate::recovery::state(db.pool.clone(), settings.clone(), data_root.to_path_buf()),
             approvals: approvals.clone(),
+            idempotency: Arc::new(SqlIdempotency {
+                pool: db.pool.clone(),
+            }),
         },
     ));
     admin = admin.merge(larm_api::adapters::routes(

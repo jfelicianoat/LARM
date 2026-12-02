@@ -305,6 +305,29 @@ impl StorageLocationRepository for SqlStorageLocations {
             )
             .with_resource(id.to_string()));
         }
+        // P139: las leases activas sobre variantes cuyo artefacto vive aquí
+        // bloquean la operación hasta liberarlas (va antes que el conteo de
+        // artefactos: un modelo cargado SIEMPRE tiene artefactos).
+        let leases: i64 = sqlx::query_scalar(
+            "SELECT COUNT(*) FROM runtime_lease l \
+             JOIN runtime_instance i ON i.id = l.instance_id \
+             WHERE l.state IN ('REQUESTED','ADMITTING','ACTIVE','EXPIRING') AND EXISTS (\
+               SELECT 1 FROM model_artifact a \
+               JOIN artifact_location al ON al.artifact_id = a.id \
+               WHERE a.variant_id = i.variant_id AND al.storage_location_id = ?)",
+        )
+        .bind(id)
+        .fetch_one(&mut *tx)
+        .await
+        .map_err(|e| db_error("contando leases activas", &e))?;
+        if leases > 0 {
+            return Err(LarmError::new(
+                ErrorCode::ActiveLease,
+                "La ubicación tiene un modelo con lease activa: libérala antes de operar",
+                "location_has_active_lease",
+            )
+            .with_resource(id.to_string()));
+        }
         let artifacts: i64 = sqlx::query_scalar(
             "SELECT COUNT(*) FROM artifact_location WHERE storage_location_id = ?",
         )

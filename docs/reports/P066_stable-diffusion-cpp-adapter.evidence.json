@@ -1,0 +1,51 @@
+{
+  "prompt_id": "P066",
+  "status": "BLOCKED_REAL",
+  "host_id": "A9_Mega (Windows-11-10.0.26200-SP0)",
+  "environment_lock_hash": "73a9a32c864be998438fd047e13731e5a4b4595c4b799182e99e1f6fe4cbcd58",
+  "inputs_hash": "efac913eceb771e74d829855a9122ac0cb7ac05a927fb2f0e15662872f718f2a",
+  "changed_files": [
+    "adapters/runtime/stable-diffusion-cpp/core.py",
+    "adapters/runtime/stable-diffusion-cpp/tests/test_p066_core.py",
+    "docs/adapters/stable-diffusion-cpp.md",
+    "docs/implementation/STATE.md",
+    "docs/reports/P066_stable-diffusion-cpp-adapter.evidence.json",
+    "docs/reports/P066_stable-diffusion-cpp-adapter.md",
+    "tools/p066_evidence.py"
+  ],
+  "tests": [
+    {
+      "id": "P066-REAL-fake-cli-y-sonda-pc-ia",
+      "kind": "REAL",
+      "command": "C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\.venv-tools\\Scripts\\python.exe -X utf8 -m unittest discover -s adapters/runtime/stable-diffusion-cpp/tests -v",
+      "fixture_hashes": [],
+      "expected": "REAL sobre el PC IA con el build propio de stable-diffusion.cpp (master-1106-532d2c1, submódulos ggml/cutlass/libwebm/libwebp, Ninja+MSVC): Fake CLI (versión parseada, job lanzado y cancelado), capacidades del build detectadas desde --help (diffusion_fa/vae_tiling/video true, photomaker false), missing VAE/component cerrado, sonda REAL del binario (versión/commit/sha256) y capacidades reales",
+      "observed": "exit=0; ---------------------------------------------------------------------- | Ran 7 tests in 0.088s | OK",
+      "result": "PASS",
+      "evidence_paths": [
+        "docs/reports/P066_runs/P066-REAL-fake-cli-y-sonda-pc-ia.log#sha256=d20839a946c5a55ea98c901b2df4e6ffa77d6d38bcc682911760462586346b3a"
+      ]
+    },
+    {
+      "id": "P066-REAL-generacion-con-modelo",
+      "kind": "REAL",
+      "command": "generación real (smoke low-step) y benchmark con un modelo SD",
+      "fixture_hashes": [],
+      "expected": "smoke de generación con un modelo de prueba autorizado (artefacto diminuto/low-step), seconds/image y peak memory",
+      "observed": "NO EJECUTADA: el binario está construido y sondeado REAL; la generación exige un modelo SD de prueba (GB) cuya adquisición queda pendiente",
+      "result": "BLOCKED",
+      "evidence_paths": []
+    }
+  ],
+  "blockers": [
+    "smoke de generación y benchmark con un modelo SD de prueba (GB) en BLOCKED_REAL",
+    "dependencia P025 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P031 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P034 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P036 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P103 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P099 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P090 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)"
+  ],
+  "generated_at": "2026-11-18T17:54:34.911Z"
+}

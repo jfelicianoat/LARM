@@ -104,7 +104,7 @@ function AdapterDetail({ adapter }: { adapter: AdapterInstallation }) {
   </section>;
 }
 
-export function AdaptersPage({ client }: { client: ApiClient }) {
+export function AdaptersPage({ client, focusResourceId }: { client: ApiClient; focusResourceId?: string }) {
   const [items, setItems] = useState<AdapterInstallation[]>([]);
   const [selected, setSelected] = useState<AdapterInstallation | null>(null);
   const [detailTarget, setDetailTarget] = useState<AdapterInstallation | null>(null);
@@ -126,11 +126,18 @@ export function AdaptersPage({ client }: { client: ApiClient }) {
     let active = true;
     setLoading(true); setError(null); setItems([]); setCursor(null);
     void read(null).then((page) => {
-      if (active) { setItems(page.items); setCursor(page.next_cursor); }
+      if (active) {
+        setItems(page.items);
+        setCursor(page.next_cursor);
+        if (focusResourceId) {
+          const focused = page.items.find((item) => item.id === focusResourceId || item.adapter_id === focusResourceId);
+          if (focused) setSelected(focused);
+        }
+      }
     }).catch((cause: unknown) => { if (active) setError(explain(cause)); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [read, revision]);
+  }, [focusResourceId, read, revision]);
 
   const loadDetail = async (item: AdapterInstallation) => {
     setSelected(null); setDetailTarget(item); setDetailLoading(true); setDetailError(null);

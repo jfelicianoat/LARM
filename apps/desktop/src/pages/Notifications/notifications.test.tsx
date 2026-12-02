@@ -23,6 +23,11 @@ describe("notifications center and source watches", () => {
     expect(safeNotificationDestination(notification())).toEqual({ screen: "fuentes", resourceId: sourceId });
     expect(safeNotificationDestination(notification({ action: { route: "https://example.com", resource_id: sourceId } }))).toBeNull();
     expect(safeNotificationDestination(notification({ action: { route: `/models/${sourceId}`, resource_id: "0192f000-0000-7000-8000-000000000302" } }))).toBeNull();
+    expect(safeNotificationDestination(notification({ message_code: "DOWNLOAD_COMPLETED", resource_id: sourceId, action: { route: "/downloads", resource_id: sourceId } }))).toEqual({ screen: "descargas", resourceId: sourceId });
+    expect(safeNotificationDestination(notification({ message_code: "LOW_DISK_SPACE", resource_id: sourceId, action: { route: "/storage", resource_id: sourceId } }))).toEqual({ screen: "almacenamiento", resourceId: sourceId });
+    expect(safeNotificationDestination(notification({ action: { route: `/model_variant/${sourceId}`, resource_id: sourceId } }))).toEqual({ screen: "mis-modelos", resourceId: sourceId });
+    expect(safeNotificationDestination(notification({ action: { route: "/runtime_version", resource_id: sourceId } }))).toEqual({ screen: "runtimes", resourceId: sourceId });
+    expect(safeNotificationDestination(notification({ action: { route: "//evil.example/downloads", resource_id: null } }))).toBeNull();
   });
 
   it("creates a watcher with exact size and compatibility filters, never an automatic download", async () => {

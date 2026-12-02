@@ -1,0 +1,46 @@
+{
+  "prompt_id": "P096",
+  "status": "BLOCKED_REAL",
+  "host_id": "A9_Mega (Windows-11-10.0.26300-SP0)",
+  "environment_lock_hash": "73a9a32c864be998438fd047e13731e5a4b4595c4b799182e99e1f6fe4cbcd58",
+  "inputs_hash": "c86f204b67efaed8a2d7be539c98cbc4133e5db8d9d109ed1040c125bc4be186",
+  "changed_files": [
+    "crates/larm-models/src/lib.rs",
+    "crates/larm-models/src/lineage.rs",
+    "docs/implementation/STATE.md",
+    "docs/reports/P096_provenance-de-conversiones-y-lineage-graph.evidence.json",
+    "docs/reports/P096_provenance-de-conversiones-y-lineage-graph.md",
+    "tools/p096_evidence.py"
+  ],
+  "tests": [
+    {
+      "id": "P096-CONTRACT-lineage-graph",
+      "kind": "CONTRACT",
+      "command": "cargo test -p larm-models --lib lineage",
+      "fixture_hashes": [],
+      "expected": "grafo de linaje navegable: multi-step lineage en orden determinista (BTreeMap), branching detectado (más de un hijo), ciclo rechazado (auto-ciclo y ciclo vía cadena), divergencia entre dos derivados (primer punto de separación), manifest reproducible sin secretos (api_key/token) ni rutas absolutas, input ausente falla cerrado",
+      "observed": "exit=0; Finished `test` profile [unoptimized + debuginfo] target(s) in 0.23s | Running unittests src\\lib.rs (target\\debug\\deps\\larm_models-a0ba5e42e23aa13b.exe)",
+      "result": "PASS",
+      "evidence_paths": [
+        "docs/reports/P096_runs/P096-CONTRACT-lineage-graph.log#sha256=367d68a6634c61b1a1906ad3cd714a25a591ff2900da86782a26127b3575e0fe"
+      ]
+    },
+    {
+      "id": "P096-REAL-api-lineage",
+      "kind": "REAL",
+      "command": "API /lineage montada sobre el repositorio real de transformaciones",
+      "fixture_hashes": [],
+      "expected": "GET /lineage/{id} real sobre transformaciones ejecutadas en el PC IA con el DAG persistido",
+      "observed": "NO EJECUTADA: el grafo y sus oráculos están probados en el módulo puro; la API real exige transformaciones ejecutadas con modelos de producción (P093/P094 en BLOCKED_REAL)",
+      "result": "BLOCKED",
+      "evidence_paths": []
+    }
+  ],
+  "blockers": [
+    "API /lineage real sobre transformaciones ejecutadas con modelos de producción en BLOCKED_REAL (P093/P094)",
+    "dependencia P093 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P094 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P095 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)"
+  ],
+  "generated_at": "2026-11-20T20:02:20.913Z"
+}

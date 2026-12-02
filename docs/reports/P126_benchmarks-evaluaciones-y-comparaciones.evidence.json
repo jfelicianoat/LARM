@@ -1,0 +1,50 @@
+{
+  "prompt_id": "P126",
+  "status": "BLOCKED",
+  "host_id": "A9_Mega (Windows-11-10.0.26300-SP0)",
+  "environment_lock_hash": "73a9a32c864be998438fd047e13731e5a4b4595c4b799182e99e1f6fe4cbcd58",
+  "inputs_hash": "ed2d14474ba2cb23f700b29648f3f653c4f423c39d5a6068108178995465662f",
+  "changed_files": [
+    "apps/desktop/src/pages/Benchmarks/comparison.test.ts",
+    "apps/desktop/src/pages/Benchmarks/comparison.ts",
+    "apps/desktop/src/pages/Benchmarks/index.tsx",
+    "docs/implementation/STATE.md",
+    "docs/reports/P126_benchmarks-evaluaciones-y-comparaciones.evidence.json",
+    "docs/reports/P126_benchmarks-evaluaciones-y-comparaciones.md",
+    "tools/p126_evidence.py"
+  ],
+  "tests": [
+    {
+      "id": "P126-CONTRACT-comparacion-y-regresiones",
+      "kind": "CONTRACT",
+      "command": "npm test -- src/pages/Benchmarks/comparison.test.ts",
+      "fixture_hashes": [],
+      "expected": "oráculos del prompt: Different fingerprint comparison (fuera del eje o con suite distinta → INCOMPARABLE, no aceptado por advertencia; dentro del eje → válido); No evaluation available (sin evaluación la sección es NO EVALUADO — LARM no interpreta calidad; con import de Model Drift sí aparece); Regression display (flags por métrica con umbral 10% del contrato 05: throughput/latencia/memory con porcentajes sólo cuando hay regresión; mejoras sin flags; en el umbral exacto sin regresión)",
+      "observed": "exit=-2; no se pudo ejecutar: [WinError 2] El sistema no puede encontrar el archivo especificado",
+      "result": "FAIL",
+      "evidence_paths": [
+        "docs/reports/P126_runs/P126-CONTRACT-comparacion-y-regresiones.log#sha256=3fdca4d99a5ec3317d954c5c6af88a783eb29d14955ad27dce26ef13d8e0f7df"
+      ]
+    },
+    {
+      "id": "P126-REAL-frontend-pc-ia",
+      "kind": "REAL",
+      "command": "C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\.venv-tools\\Scripts\\python.exe -c import subprocess, sys; r1 = subprocess.run(['npm', 'test'], cwd=r'apps/desktop', capture_output=True); r2 = subprocess.run(['npm', 'run', 'typecheck'], cwd=r'apps/desktop', capture_output=True); r3 = subprocess.run(['npm', 'run', 'lint'], cwd=r'apps/desktop', capture_output=True); r4 = subprocess.run(['npm', 'run', 'build'], cwd=r'apps/desktop', capture_output=True); sys.exit(r1.returncode or r2.returncode or r3.returncode or r4.returncode)",
+      "fixture_hashes": [],
+      "expected": "frontend REAL en el PC IA: suite completa de componentes PASS (22 archivos / 179 tests, incluidos Benchmarks 3/3), typecheck 0 errores, lint limpio y build de producción OK con la pantalla pages/Benchmarks (eje/componentes de huella visibles, INCOMPARABLE con alerta, flags de regresión, evaluación Model Drift en sección separada con NO EVALUADO)",
+      "observed": "exit=1; ^^^^ | startupinfo) | ^^^^^^^^^^^^ | FileNotFoundError: [WinError 2] El sistema no puede encontrar el archivo especificado",
+      "result": "FAIL",
+      "evidence_paths": [
+        "docs/reports/P126_runs/P126-REAL-frontend-pc-ia.log#sha256=93f8b9463a2a7c9485ead5926ec63fdac864d5d9bf4387369ee26c46c037f22b"
+      ]
+    }
+  ],
+  "blockers": [
+    "dependencias P110/P116/P117 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "los benchmarks reales que alimentan la pantalla exigen el REAL_PASS del motor (P110) y las suites de texto/multimedia (P111/P112)",
+    "dependencia P110 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P116 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P117 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)"
+  ],
+  "generated_at": "2026-11-22T08:39:34.044Z"
+}

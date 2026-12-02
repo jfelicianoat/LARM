@@ -1,9 +1,9 @@
 {
   "prompt_id": "P029",
-  "status": "BLOCKED_REAL",
-  "host_id": "A9_Mega (Windows-11-10.0.26200-SP0)",
-  "environment_lock_hash": "c21eb50332753c9aca1cedf73f8eb296f6dc076d30bc6e2d64489b10296c59c4",
-  "inputs_hash": "4cbadf3852036ce87c5216070d90d29f52f280da14a723d2699d60fbff7f3e51",
+  "status": "BLOCKED",
+  "host_id": "A9_Mega (Windows-11-10.0.26300-SP0)",
+  "environment_lock_hash": "73a9a32c864be998438fd047e13731e5a4b4595c4b799182e99e1f6fe4cbcd58",
+  "inputs_hash": "cefcf6ef76418258297a3c39dbdeee094884e95f10c90fa902491a8f55d45d60",
   "changed_files": [
     "apps/daemon/src/serve.rs",
     "crates/larm-api/src/app.rs",
@@ -26,7 +26,7 @@
       "observed": "exit=0; cargo 1.99.0 (5f94df478 2026-08-27) | rustc 1.99.0 (b940084d7 2026-09-28)",
       "result": "PASS",
       "evidence_paths": [
-        "docs/reports/P029_runs/P029-ENV-VERSIONS.log#sha256=ffa56ab3c2bab19f7ef42036bc00f9b086ef71e4847a1eef0cb32274f2d035d1"
+        "docs/reports/P029_runs/P029-ENV-VERSIONS.log#sha256=deaec7d3cd3e116d5d672554275f26b2601efa1b573e841cb85e03cd649c5b64"
       ]
     },
     {
@@ -34,14 +34,14 @@
       "kind": "INTEGRATION",
       "command": "cargo test -p larm-db --test events -j 1 -- --test-threads=1",
       "fixture_hashes": [
-        "crates/larm-db/src/events.rs:a8846030442d11faf650c55c1e0788f5a5bd455f78af478d0613a3e051c7fa3c",
+        "crates/larm-db/src/events.rs:a32b53119df44b76019aad8c48caa68a81715e39254d2667ad62c241405dbaae",
         "crates/larm-db/tests/events.rs:9504300ee868b12f0cd8efab9375d91a45a2fd6be99967e65447d907a9809d29"
       ],
       "expected": "append transaccional de evento+outbox, rollback, ack idempotente, replay ordenado, cursor expirado/límite y poda que conserva outbox pendiente",
-      "observed": "exit=0; warning: `larm-db` (test \"events\") generated 1 warning | Finished `test` profile [unoptimized + debuginfo] target(s) in 0.54s | Running tests\\events.rs (target\\debug\\deps\\events-774613d5bd321b41.exe)",
+      "observed": "exit=0; Compiling larm-db v0.1.0 (C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\crates\\larm-db) | Finished `test` profile [unoptimized + debuginfo] target(s) in 1.49s | Running tests\\events.rs (target\\debug\\deps\\events-96c13a83bd8b00ed.exe)",
       "result": "PASS",
       "evidence_paths": [
-        "docs/reports/P029_runs/P029-DB-OUTBOX-ATOMIC-AND-ACK.log#sha256=6146f97f93c0404e2dea0038589cb13b3d1672152fd54d670409d9ad7f0944d5"
+        "docs/reports/P029_runs/P029-DB-OUTBOX-ATOMIC-AND-ACK.log#sha256=ab06a10b6127c06eccc9439487b81b6e08472e3ab91b23aeb99419740172d95e"
       ]
     },
     {
@@ -49,14 +49,14 @@
       "kind": "INTEGRATION",
       "command": "cargo test -p larm-daemon --bin larm-daemon event_feed_tests -j 1 -- --test-threads=1",
       "fixture_hashes": [
-        "apps/daemon/src/serve.rs:bfee0601ff17198a50cbedf603b0172ebfe155ecee87e2af18607efc1ed15bf5",
-        "crates/larm-api/src/app.rs:ff92e7a7de714d9212de0dbfdd586a6dbcd82645a65a1b8fc0144937e8e4a6d0"
+        "apps/daemon/src/serve.rs:6394b8ae0f529bb3f93aff8aa7205608e46908d76bce7a8d73c913b3a61f2a29",
+        "crates/larm-api/src/app.rs:ac9b0ad2d70f21c7b6fb5b95c49846c30aa20094eb7aeb0d9142e40aacd23d53"
       ],
       "expected": "el dispatcher espera suscriptor, publica en orden, reintenta el mismo event_id tras fallo de ack, y SQLite proyecta el historial al envelope SSE",
-      "observed": "exit=0; warning: `larm-daemon` (bin \"larm-daemon\" test) generated 1 warning | Finished `test` profile [unoptimized + debuginfo] target(s) in 0.63s | Running unittests src\\main.rs (target\\debug\\deps\\larm_daemon-c339f5af87b8300a.exe)",
+      "observed": "exit=0; Compiling larm-events v0.1.0 (C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\crates\\larm-events) | Compiling larm-daemon v0.1.0 (C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\apps\\daemon) | Finished `test` profile [unoptimized + debuginfo] target(s) in 50.87s | Running unittests src\\main.rs (target\\debug\\deps\\larm_daemon-94624491b53da795.exe)",
       "result": "PASS",
       "evidence_paths": [
-        "docs/reports/P029_runs/P029-DAEMON-DISPATCH-RETRY.log#sha256=45b29e16d8aa17dcf30bedfc6a79e4a1402bbfb287a1638b3b50032e4b3d5205"
+        "docs/reports/P029_runs/P029-DAEMON-DISPATCH-RETRY.log#sha256=783e87be8fcc1c4cea0b0bbc3c19a0e53293baa2a3d05951a147e288e96af153"
       ]
     },
     {
@@ -64,14 +64,14 @@
       "kind": "INTEGRATION",
       "command": "cargo test -p larm-api --test app -j 1 -- --test-threads=1",
       "fixture_hashes": [
-        "crates/larm-api/src/app.rs:ff92e7a7de714d9212de0dbfdd586a6dbcd82645a65a1b8fc0144937e8e4a6d0",
-        "crates/larm-api/tests/app.rs:96ad05add761d0f14d39806f15a527a1cbacc88281d821fa77a9a5f782e17cb2"
+        "crates/larm-api/src/app.rs:ac9b0ad2d70f21c7b6fb5b95c49846c30aa20094eb7aeb0d9142e40aacd23d53",
+        "crates/larm-api/tests/app.rs:1269c0bec82080cc68f527cb61be06e378663ea6d3705cbf5161ce71154768a0"
       ],
       "expected": "la suite API verifica auth read, Last-Event-ID, replay antes de eventos vivos, dedupe en la carrera replay/bus, 410 antes de SSE, cursor inválido, cola lenta y cierre ordenado",
-      "observed": "exit=0; warning: `larm-api` (test \"app\") generated 1 warning | Finished `test` profile [unoptimized + debuginfo] target(s) in 0.47s | Running tests\\app.rs (target\\debug\\deps\\app-a618e45624568ea5.exe)",
+      "observed": "exit=0; Compiling larm-core v0.1.0 (C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\crates\\larm-core) | Compiling larm-api v0.1.0 (C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\crates\\larm-api) | Finished `test` profile [unoptimized + debuginfo] target(s) in 20.00s | Running tests\\app.rs (target\\debug\\deps\\app-5fdf2141a44bb254.exe)",
       "result": "PASS",
       "evidence_paths": [
-        "docs/reports/P029_runs/P029-API-SSE-AUTH-QUEUE-SHUTDOWN.log#sha256=590eddb7f489a6ef24b64adbcac3901e069d79b07b06f990caa210739b0679ea"
+        "docs/reports/P029_runs/P029-API-SSE-AUTH-QUEUE-SHUTDOWN.log#sha256=4f3366ba46dbc8840f468a3ddd3c79b9867aeb8c1308a2b2e2102ec08d8538b0"
       ]
     },
     {
@@ -83,7 +83,7 @@
       "observed": "exit=0; sin salida",
       "result": "PASS",
       "evidence_paths": [
-        "docs/reports/P029_runs/P029-FMT.log#sha256=ef4f3a9791f87d34246c02b6e720e60252b72bf709e08bae305f8acab9bcc9b5"
+        "docs/reports/P029_runs/P029-FMT.log#sha256=86d40a82b17b2863bc1a4ccfade51c8dbe2050c90c9c99ed6a9ea98045593b7f"
       ]
     },
     {
@@ -92,10 +92,10 @@
       "command": "cargo clippy --workspace --all-targets -j 1 -- -D warnings",
       "fixture_hashes": [],
       "expected": "Clippy del workspace y todos los targets sin avisos",
-      "observed": "exit=0; warning: hard linking files in the incremental compilation cache failed. copying files instead. consider moving the cache directory to a file system which supports hard linking in session dir `\\\\?\\C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\target\\debug\\incremental\\larm_download-0224lpt6e472a\\s-hnfr6lkqsq-18r5a1m-working` | warning: `larm-download` (lib) generated 1 warning | Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.75s",
+      "observed": "exit=0; Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.46s",
       "result": "PASS",
       "evidence_paths": [
-        "docs/reports/P029_runs/P029-CLIPPY.log#sha256=952135765407650f5df6681efcdb3ad2e281c96441e90e05588a9c97ffb2488b"
+        "docs/reports/P029_runs/P029-CLIPPY.log#sha256=29a4d932e804e8b2af797b4da8bd4660d9b9cff35be67af6ebbca4fb68745a13"
       ]
     },
     {
@@ -104,10 +104,10 @@
       "command": "cargo test --workspace -j 1",
       "fixture_hashes": [],
       "expected": "pruebas de todos los crates y adaptadores del workspace",
-      "observed": "exit=0; Doc-tests larm_protocol | Doc-tests larm_runtime | Doc-tests larm_storage | Doc-tests larm_transform",
-      "result": "PASS",
+      "observed": "exit=0; Doc-tests larm_runtime | Doc-tests larm_source_p048 | Doc-tests larm_storage | Doc-tests larm_transform",
+      "result": "FAIL",
       "evidence_paths": [
-        "docs/reports/P029_runs/P029-WORKSPACE-TESTS.log#sha256=9e85779452bd913e0af3e9dfdc9f3177496429390e990ba61bea63b0d69a0161"
+        "docs/reports/P029_runs/P029-WORKSPACE-TESTS.log#sha256=6fdede8a40f9b8a39cc241a39d23d3af0702a99324237c1ad9ac332dc384ee95"
       ]
     },
     {
@@ -116,10 +116,10 @@
       "command": "cargo build -p larm-daemon -j 1",
       "fixture_hashes": [],
       "expected": "binario servidor actualizado para ejecutar la prueba REAL de reinicio",
-      "observed": "exit=0; warning: hard linking files in the incremental compilation cache failed. copying files instead. consider moving the cache directory to a file system which supports hard linking in session dir `\\\\?\\C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\target\\debug\\incremental\\larm_db-208b7v64i122x\\s-hnftaluiq7-15fhh51-working` | warning: `larm-db` (lib) generated 1 warning | Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.68s",
+      "observed": "exit=0; Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.98s",
       "result": "PASS",
       "evidence_paths": [
-        "docs/reports/P029_runs/P029-DAEMON-BUILD.log#sha256=ba2142d5bd1a71772556a2b6f0af7ca1b1fad123eaec7751bf2ea68200024d31"
+        "docs/reports/P029_runs/P029-DAEMON-BUILD.log#sha256=bebf5651b06bc8c55e4377823b39d4028970595176777ec8c95458f72a2aa78f"
       ]
     },
     {
@@ -128,13 +128,13 @@
       "command": "C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\.venv-tools\\Scripts\\python.exe tools/p029_real.py",
       "fixture_hashes": [
         "tools/p029_real.py:55b2d7a575616361d1cbc708600f1a1f02c44583f6ed09efb735ea1aee06614a",
-        "crates/larm-db/src/events.rs:a8846030442d11faf650c55c1e0788f5a5bd455f78af478d0613a3e051c7fa3c"
+        "crates/larm-db/src/events.rs:a32b53119df44b76019aad8c48caa68a81715e39254d2667ad62c241405dbaae"
       ],
       "expected": "reiniciar el proceso daemon con escrituras concurrentes en vuelo; replay SSE recupera todas las filas confirmadas una sola vez y la escritura live posterior no repite IDs",
-      "observed": "exit=0; PASS: proceso reiniciado con 39 escrituras en curso; 2 filas durables replayadas sin duplicados",
+      "observed": "exit=0; PASS: proceso reiniciado con 35 escrituras en curso; 6 filas durables replayadas sin duplicados",
       "result": "PASS",
       "evidence_paths": [
-        "docs/reports/P029_runs/P029-REAL-DAEMON-RESTART-WRITE-AND-CONSUMER-REPLAY.log#sha256=1fb7f2018df2b36aee04a8c6c68a4224ce9ce5d7eb9a37a517eb7e6b1f137106"
+        "docs/reports/P029_runs/P029-REAL-DAEMON-RESTART-WRITE-AND-CONSUMER-REPLAY.log#sha256=38498039dc59fa6c7039180397593483a01fb9cd818024ef1ba892984df9dd7f"
       ]
     }
   ],
@@ -143,5 +143,5 @@
     "dependencia P004 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
     "dependencia P005 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)"
   ],
-  "generated_at": "2026-10-22T05:10:29.889Z"
+  "generated_at": "2026-11-23T06:59:06.229Z"
 }

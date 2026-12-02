@@ -1,0 +1,47 @@
+{
+  "prompt_id": "P110",
+  "status": "BLOCKED_REAL",
+  "host_id": "A9_Mega (Windows-11-10.0.26300-SP0)",
+  "environment_lock_hash": "73a9a32c864be998438fd047e13731e5a4b4595c4b799182e99e1f6fe4cbcd58",
+  "inputs_hash": "2c7a5d3f61fd2610669d87476d07e4b7f4e41a3c83a2a2825b817b1733977ad9",
+  "changed_files": [
+    "crates/larm-benchmark/Cargo.toml",
+    "crates/larm-benchmark/src/engine.rs",
+    "crates/larm-benchmark/src/lib.rs",
+    "docs/implementation/STATE.md",
+    "docs/reports/P110_benchmark-engine-framework.evidence.json",
+    "docs/reports/P110_benchmark-engine-framework.md",
+    "tools/p110_evidence.py"
+  ],
+  "tests": [
+    {
+      "id": "P110-CONTRACT-engine-mock",
+      "kind": "CONTRACT",
+      "command": "cargo test -p larm-benchmark --lib engine",
+      "fixture_hashes": [],
+      "expected": "motor de benchmarks con mock plugin (oráculo del prompt): warmup + 5 repeticiones medidas; cancelación detiene sin dejar huérfanos (run.cancelled true, measured < MEASURED_ITERATIONS); warmup fallido propaga el error; fingerprint mismatch INCOMPARABLE por eje",
+      "observed": "exit=0; Finished `test` profile [unoptimized + debuginfo] target(s) in 0.23s | Running unittests src\\lib.rs (target\\debug\\deps\\larm_benchmark-925910638a084d7b.exe)",
+      "result": "PASS",
+      "evidence_paths": [
+        "docs/reports/P110_runs/P110-CONTRACT-engine-mock.log#sha256=2f2386d4a038707740322e9f09a8ca98bdd8403ab6ae0e821bc57d5875eabe43"
+      ]
+    },
+    {
+      "id": "P110-REAL-api-y-migracion",
+      "kind": "REAL",
+      "command": "API /benchmarks montada con migración y job real",
+      "fixture_hashes": [],
+      "expected": "POST /benchmarks job real sobre la migración 0017 con el motor integrado y el plugin llama-bench real",
+      "observed": "NO EJECUTADA: el motor está probado REAL con el mock plugin; la integración completa exige el ciclo de vida de modelos (P042/P093) en BLOCKED_REAL",
+      "result": "BLOCKED",
+      "evidence_paths": []
+    }
+  ],
+  "blockers": [
+    "API /benchmarks montada con migración y job real en BLOCKED_REAL (P042/P093)",
+    "dependencia P013 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P034 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P096 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)"
+  ],
+  "generated_at": "2026-11-20T22:05:27.129Z"
+}

@@ -1,9 +1,9 @@
 {
   "prompt_id": "P046",
   "status": "BLOCKED_REAL",
-  "host_id": "A9_Mega (Windows-11-10.0.26200-SP0)",
-  "environment_lock_hash": "c21eb50332753c9aca1cedf73f8eb296f6dc076d30bc6e2d64489b10296c59c4",
-  "inputs_hash": "55c3d46f5d3af4c0e49d9e12f5402fdddd8e8d00f53945fe07e36c23c9945b11",
+  "host_id": "A9_Mega (Windows-11-10.0.26300-SP0)",
+  "environment_lock_hash": "73a9a32c864be998438fd047e13731e5a4b4595c4b799182e99e1f6fe4cbcd58",
+  "inputs_hash": "53c254e9210c0a30b493ab7240904b909740aab9c9a7d43efb0af7911f9d19c0",
   "changed_files": [
     "adapters/source/huggingface/__init__.py",
     "adapters/source/huggingface/adapter.py",
@@ -26,20 +26,20 @@
       "kind": "INTEGRATION",
       "command": "C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\.venv-tools\\Scripts\\python.exe -m unittest tests.integration.huggingface_adapter -v",
       "fixture_hashes": [
-        "adapters/source/huggingface/adapter.py:646090a7274a91c96860abc24e01e008ae5b1850c67b0f3dcf7b7e15a15fec03",
+        "adapters/source/huggingface/adapter.py:a0c24c67604e04dbba40c6bc1ae9bb1932fa1d895052c61929d442b48b7614fd",
         "adapters/source/huggingface/main.py:de1e266ea99bf103e6f15db442b527df515f7f98b533cfd76e9a67a743de5cf2",
         "adapters/source/huggingface/package.py:9eb3e1682b199dc121b8971c8b3c48b617d4581904d57084c82c1b9df150b6ff",
-        "tests/integration/huggingface_adapter.py:f13cad70d84812a96cc64e31464432ddfe737ef0052e8703797dba69176134a9",
-        "docs/contracts/source-profiles.json:051742bff9a5aba246bccfd8cf2391c6e6996242d53ce654777c2a5199a2e297",
-        "docs/contracts/schemas/larm.schema.json:feda3d66c09f322f558846789f84c4908db5a096dd206ea4d6e92c2e1e641a08",
-        "docs/adapters/method-schemas/index.json:688ec6ae869275ef5b6611f82d260332cd0c4ade55442ed7d7c638dedb47dd15",
-        "docs/contracts/02_STORAGE_DOWNLOAD.md:f2a607a04e8d52fed208fb300206d855061b3b635a8dee2428bf1c88edf66dc1"
+        "tests/integration/huggingface_adapter.py:b4e4844628598cec7bfb3573d3276aa57e5e48507907448799e78dc52bead16c",
+        "docs/contracts/source-profiles.json:dc066f7473b36e192b7858e5fabfa46b56475292bb4f1d2c5518ef620e953254",
+        "docs/contracts/schemas/larm.schema.json:1e27cd667c415e8663bc6c8a0562257f8a3ac6cb44a0b14dfd61d1b065025aca",
+        "docs/adapters/method-schemas/index.json:292f8da4ec62d0a3dc4a89d079d39178f3810948d577593b2b50ae36afe01d98",
+        "docs/contracts/02_STORAGE_DOWNLOAD.md:a83f2d99ca0e3a785812d45b1ca0e0a8396839eac329ffbc6350e0a23210a75b"
       ],
       "expected": "Los métodos source cumplen sus schemas y las fixtures cubren búsqueda, formatos, tamaños, revisiones, acceso y rangos.",
-      "observed": "exit=0; ---------------------------------------------------------------------- | Ran 19 tests in 6.807s | OK",
+      "observed": "exit=0; ---------------------------------------------------------------------- | Ran 20 tests in 6.813s | OK",
       "result": "PASS",
       "evidence_paths": [
-        "docs/reports/P046_runs/P046-HUB-CONTRACT-INTEGRATION.log#sha256=ba8d9c256ed4c6d1f70939f48fc66a7abe6da4f76b2c3f28152ceeaa3d23666e"
+        "docs/reports/P046_runs/P046-HUB-CONTRACT-INTEGRATION.log#sha256=b6c5afcafc4c72243927fce950a4c5c1605a448300dd42705820050cc60e770b"
       ]
     },
     {
@@ -47,21 +47,21 @@
       "kind": "INTEGRATION",
       "command": "C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\.venv-tools\\Scripts\\python.exe tools/p046_package_smoke.py",
       "fixture_hashes": [
-        "adapters/source/huggingface/adapter.py:646090a7274a91c96860abc24e01e008ae5b1850c67b0f3dcf7b7e15a15fec03",
+        "adapters/source/huggingface/adapter.py:a0c24c67604e04dbba40c6bc1ae9bb1932fa1d895052c61929d442b48b7614fd",
         "adapters/source/huggingface/main.py:de1e266ea99bf103e6f15db442b527df515f7f98b533cfd76e9a67a743de5cf2",
         "adapters/source/huggingface/package.py:9eb3e1682b199dc121b8971c8b3c48b617d4581904d57084c82c1b9df150b6ff",
-        "tests/integration/huggingface_adapter.py:f13cad70d84812a96cc64e31464432ddfe737ef0052e8703797dba69176134a9",
-        "docs/contracts/source-profiles.json:051742bff9a5aba246bccfd8cf2391c6e6996242d53ce654777c2a5199a2e297",
-        "docs/contracts/schemas/larm.schema.json:feda3d66c09f322f558846789f84c4908db5a096dd206ea4d6e92c2e1e641a08",
-        "docs/adapters/method-schemas/index.json:688ec6ae869275ef5b6611f82d260332cd0c4ade55442ed7d7c638dedb47dd15",
-        "docs/contracts/02_STORAGE_DOWNLOAD.md:f2a607a04e8d52fed208fb300206d855061b3b635a8dee2428bf1c88edf66dc1",
-        "tools/p046_package_smoke.py:fb4aa976ab50dd60c5ef284e4ee1121cb1f90d65935a17385f1e547330ce5d4e"
+        "tests/integration/huggingface_adapter.py:b4e4844628598cec7bfb3573d3276aa57e5e48507907448799e78dc52bead16c",
+        "docs/contracts/source-profiles.json:dc066f7473b36e192b7858e5fabfa46b56475292bb4f1d2c5518ef620e953254",
+        "docs/contracts/schemas/larm.schema.json:1e27cd667c415e8663bc6c8a0562257f8a3ac6cb44a0b14dfd61d1b065025aca",
+        "docs/adapters/method-schemas/index.json:292f8da4ec62d0a3dc4a89d079d39178f3810948d577593b2b50ae36afe01d98",
+        "docs/contracts/02_STORAGE_DOWNLOAD.md:a83f2d99ca0e3a785812d45b1ca0e0a8396839eac329ffbc6350e0a23210a75b",
+        "tools/p046_package_smoke.py:19f62662ae95fced91f001f4850865be0255444ef195fc21fb621c36b30a18b4"
       ],
       "expected": "El paquete portable conserva su hash, arranca Python aislado y completa handshake y auth probe anónimo.",
       "observed": "exit=0; PASS portable package hash, isolated worker handshake, and public auth probe",
       "result": "PASS",
       "evidence_paths": [
-        "docs/reports/P046_runs/P046-PORTABLE-WORKER.log#sha256=90a4317ec910f77f8d511561610965fe3ccddbe713113189b29acc894d857ba8"
+        "docs/reports/P046_runs/P046-PORTABLE-WORKER.log#sha256=59d8df9a9842ecd2bdfe9edf8621aa4eed4bc7e815a64fb0ddfd86e3c50b6f38"
       ]
     },
     {
@@ -70,14 +70,14 @@
       "command": "C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\.venv-tools\\Scripts\\python.exe tools/p046_live_probe.py",
       "fixture_hashes": [
         "tools/p046_live_probe.py:b31fe7ccdf04d501148026487e9f88153adf3c55d30a3c92b2137b4962f200e1",
-        "adapters/source/huggingface/adapter.py:646090a7274a91c96860abc24e01e008ae5b1850c67b0f3dcf7b7e15a15fec03",
+        "adapters/source/huggingface/adapter.py:a0c24c67604e04dbba40c6bc1ae9bb1932fa1d895052c61929d442b48b7614fd",
         "adapters/source/huggingface/package.py:9eb3e1682b199dc121b8971c8b3c48b617d4581904d57084c82c1b9df150b6ff"
       ],
       "expected": "El worker completa una búsqueda pública read-only sin credenciales y valida la respuesta Hub.",
       "observed": "Consulta pública de solo lectura completada; items=2",
       "result": "PASS",
       "evidence_paths": [
-        "docs/reports/P046_runs/P046-HF-PUBLIC-SEARCH.log#sha256=c71c28f3ca20daa3185f136f23a3676faf17eeec2bc1706b621e825677fc5ec7"
+        "docs/reports/P046_runs/P046-HF-PUBLIC-SEARCH.log#sha256=eaa6770a3d1356304b1826230a867b777f3ea597415579e6acacb3a83a169595"
       ]
     }
   ],
@@ -86,5 +86,5 @@
     "dependencia P043 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
     "dependencia P045 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)"
   ],
-  "generated_at": "2026-10-23T21:38:45.258Z"
+  "generated_at": "2026-11-23T13:00:19.262Z"
 }

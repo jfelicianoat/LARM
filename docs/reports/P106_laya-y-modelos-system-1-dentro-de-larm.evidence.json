@@ -1,0 +1,61 @@
+{
+  "prompt_id": "P106",
+  "status": "BLOCKED_REAL",
+  "host_id": "A9_Mega (Windows-11-10.0.26200-SP0)",
+  "environment_lock_hash": "73a9a32c864be998438fd047e13731e5a4b4595c4b799182e99e1f6fe4cbcd58",
+  "inputs_hash": "5db70d7b0568a0b887406b21e67621a0696627e4d4baf474f8c47b079d1a829d",
+  "changed_files": [
+    "crates/larm-core/src/lib.rs",
+    "crates/larm-core/src/system1.rs",
+    "crates/larm-models/src/lib.rs",
+    "crates/larm-models/src/system_role.rs",
+    "docs/implementation/STATE.md",
+    "docs/reports/P106_laya-y-modelos-system-1-dentro-de-larm.evidence.json",
+    "docs/reports/P106_laya-y-modelos-system-1-dentro-de-larm.md",
+    "tools/p106_evidence.py"
+  ],
+  "tests": [
+    {
+      "id": "P106-CONTRACT-maquina-y-politica",
+      "kind": "CONTRACT",
+      "command": "cargo test -p larm-models --lib system_role",
+      "fixture_hashes": [],
+      "expected": "máquina de estados System-1 del contrato 01 (CANDIDATE->TECHNICALLY_VALID con validación técnica; ->EVALUATED sólo con evidencia Lab; ->CERTIFIED sólo con certificación Model Drift; fallo funcional -> REJECTED; sin evidencia NO auto-promoción; cambio técnico invalida a CANDIDATE conservando la evidencia)",
+      "observed": "exit=0; Finished `test` profile [unoptimized + debuginfo] target(s) in 0.24s | Running unittests src\\lib.rs (target\\debug\\deps\\larm_models-a0ba5e42e23aa13b.exe)",
+      "result": "PASS",
+      "evidence_paths": [
+        "docs/reports/P106_runs/P106-CONTRACT-maquina-y-politica.log#sha256=17021cb514ce94c41e2c2746574b3440ff5879f69cc9e8f26168b5d4cac1fda5"
+      ]
+    },
+    {
+      "id": "P106-CONTRACT-decision-evaluate",
+      "kind": "CONTRACT",
+      "command": "cargo test -p larm-core --lib system1",
+      "fixture_hashes": [],
+      "expected": "selección decision.evaluate: sólo SYSTEM1_CERTIFIED se ofrece al Broker con score_source/attempts conservados tal cual (no se infiere probabilidad nativa de JSON generativo)",
+      "observed": "exit=0; Finished `test` profile [unoptimized + debuginfo] target(s) in 0.18s | Running unittests src\\lib.rs (target\\debug\\deps\\larm_core-96d25ac457f82638.exe)",
+      "result": "PASS",
+      "evidence_paths": [
+        "docs/reports/P106_runs/P106-CONTRACT-decision-evaluate.log#sha256=3768ff9eb307127fdb327bd8113c52f9086cd8208ea76b214d65a10b9c25ef37"
+      ]
+    },
+    {
+      "id": "P106-REAL-broker-decision-evaluate",
+      "kind": "REAL",
+      "command": "decision.evaluate real vía AI Broker",
+      "fixture_hashes": [],
+      "expected": "una petición decision.evaluate real del AI Broker recibiendo el candidato CERTIFIED por su policy con score_source/attempts conservados",
+      "observed": "NO EJECUTADA: la máquina de estados y la selección de candidatos están probadas con los oráculos del prompt (Laya fixture, uncertified no auto-promovido, múltiples System-1); la petición real exige el AI Broker sirviendo el provider laya_mcp (P100 en BLOCKED_REAL)",
+      "result": "BLOCKED",
+      "evidence_paths": []
+    }
+  ],
+  "blockers": [
+    "decision.evaluate real vía AI Broker (provider laya_mcp) en BLOCKED_REAL (P100)",
+    "dependencia P042 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P092 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P100 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P103 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)"
+  ],
+  "generated_at": "2026-11-19T20:58:12.029Z"
+}

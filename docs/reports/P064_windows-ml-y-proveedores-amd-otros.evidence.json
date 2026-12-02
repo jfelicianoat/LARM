@@ -1,0 +1,46 @@
+{
+  "prompt_id": "P064",
+  "status": "BLOCKED_REAL",
+  "host_id": "A9_Mega (Windows-11-10.0.26200-SP0)",
+  "environment_lock_hash": "73a9a32c864be998438fd047e13731e5a4b4595c4b799182e99e1f6fe4cbcd58",
+  "inputs_hash": "aa7adc44554eed8b717d016b97314920d65efa79805b38361e042b9101a60178",
+  "changed_files": [
+    "adapters/runtime/windows-ml/core.py",
+    "adapters/runtime/windows-ml/tests/test_p064_core.py",
+    "docs/implementation/STATE.md",
+    "docs/reports/P064_windows-ml-y-proveedores-amd-otros.evidence.json",
+    "docs/reports/P064_windows-ml-y-proveedores-amd-otros.md",
+    "tools/p064_evidence.py"
+  ],
+  "tests": [
+    {
+      "id": "P064-REAL-sonda-windows-ml-pc-ia",
+      "kind": "REAL",
+      "command": "C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\.venv-tools\\Scripts\\python.exe -X utf8 -m unittest discover -s adapters/runtime/windows-ml/tests -v",
+      "fixture_hashes": [],
+      "expected": "REAL sobre el PC IA: sonda del Windows ML del propio Windows (WinRT type-load OK, build 26200.9974) sin instalar drivers; CPU base declarada instalada; DirectML ausente en el build de ORT de Olive NO declarado instalado; EP vendor (VitisNPU) distinguido de base; provider desconocido clasificado unknown",
+      "observed": "exit=0; ---------------------------------------------------------------------- | Ran 5 tests in 0.524s | OK",
+      "result": "PASS",
+      "evidence_paths": [
+        "docs/reports/P064_runs/P064-REAL-sonda-windows-ml-pc-ia.log#sha256=d80a1070204ac3a92974b9bc1b921b176dbcd8774110909559df6670ce42b185"
+      ]
+    },
+    {
+      "id": "P064-REAL-dml-build",
+      "kind": "REAL",
+      "command": "sesión real por DirectML con un build de ORT-DirectML",
+      "fixture_hashes": [],
+      "expected": "un build de ORT con DmlExecutionProvider ejecutando el fixture ONNX por DirectML en el iGPU del host",
+      "observed": "NO EJECUTADA: el build de ORT gestionado (1.32.0 de P065) no trae DmlExecutionProvider — la adquisición de un build DirectML específico queda pendiente y la ausencia está probada REAL (no se declara instalado)",
+      "result": "BLOCKED",
+      "evidence_paths": []
+    }
+  ],
+  "blockers": [
+    "sesión DirectML real exige un build de ORT-DirectML (adquisición pendiente; la ausencia está probada REAL)",
+    "dependencia P062 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P011 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P099 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)"
+  ],
+  "generated_at": "2026-11-18T17:11:33.855Z"
+}

@@ -1251,6 +1251,67 @@ impl RuntimeRepository for SqlRuntimes {
         }
         self.record(value, ctx).await
     }
+    async fn mark_version_broken(
+        &self,
+        version_id: &str,
+        reason: &str,
+        ctx: &MutationContext,
+    ) -> Result<(), LarmError> {
+        if !is_uuid_v7(version_id) || reason.is_empty() {
+            return Err(invalid("runtime_version_identity_invalid"));
+        }
+        let mut tx = self
+            .pool
+            .begin()
+            .await
+            .map_err(|e| db_error("BEGIN broken runtime", &e))?;
+        lock(&mut tx).await?;
+        let now = chrono::Utc::now();
+        let at = timestamp(now);
+        let rows = sqlx::query("SELECT * FROM runtime_version WHERE id=?")
+            .bind(version_id)
+            .fetch_all(&mut *tx)
+            .await
+            .map_err(|e| db_error("buscando la versión", &e))?;
+        let mut value = rows
+            .first()
+            .map(row::<RuntimeVersion>)
+            .transpose()?
+            .ok_or_else(|| invalid("runtime_version_not_found"))?;
+        if matches!(
+            value.lifecycle,
+            RuntimeVersionLifecycle::Default
+                | RuntimeVersionLifecycle::Broken
+                | RuntimeVersionLifecycle::Rejected
+        ) {
+            return Err(invalid("runtime_version_lifecycle_requires_use_case"));
+        }
+        value.row_version = value
+            .row_version
+            .checked_add(1)
+            .ok_or_else(|| invalid("row_version_overflow"))?;
+        value.updated_at = at.clone();
+        value.lifecycle = RuntimeVersionLifecycle::Broken;
+        value.promotion = RuntimePromotion::Rejected;
+        let changed = sqlx::query(
+            "UPDATE runtime_version SET lifecycle='BROKEN',promotion='REJECTED',row_version=?,updated_at=?,metadata=?              WHERE id=? AND lifecycle NOT IN ('DEFAULT','BROKEN','REJECTED')",
+        )
+        .bind(value.row_version)
+        .bind(&value.updated_at)
+        .bind(serde_json::to_string(&value.metadata).unwrap_or_default())
+        .bind(version_id)
+        .execute(&mut *tx)
+        .await
+        .map_err(|e| db_error("marcando versión broken", &e))?
+        .rows_affected();
+        if changed != 1 {
+            return Err(error(ErrorCode::StaleRevision, "runtime_default_changed"));
+        }
+        mutation(&mut tx, &value, "broken", ctx).await?;
+        tx.commit()
+            .await
+            .map_err(|e| db_error("COMMIT broken runtime", &e))
+    }
     async fn version(&self, id: &str) -> Result<Option<RuntimeVersion>, LarmError> {
         self.get(id).await
     }

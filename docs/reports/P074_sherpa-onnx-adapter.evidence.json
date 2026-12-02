@@ -1,0 +1,63 @@
+{
+  "prompt_id": "P074",
+  "status": "BLOCKED_REAL",
+  "host_id": "A9_Mega (Windows-11-10.0.26200-SP0)",
+  "environment_lock_hash": "73a9a32c864be998438fd047e13731e5a4b4595c4b799182e99e1f6fe4cbcd58",
+  "inputs_hash": "65ca8a4755f02a54b4f74ff08103727d245781eacab0c5b1628e1b0b3e1ea279",
+  "changed_files": [
+    "adapters/runtime/sherpa-onnx/.python",
+    "adapters/runtime/sherpa-onnx/core.py",
+    "adapters/runtime/sherpa-onnx/tests/test_p074_core.py",
+    "docs/implementation/STATE.md",
+    "docs/reports/P074_sherpa-onnx-adapter.evidence.json",
+    "docs/reports/P074_sherpa-onnx-adapter.md",
+    "tools/p074_evidence.py",
+    "tools/p074_real_vad.py",
+    "tools/run_python_tests.py"
+  ],
+  "tests": [
+    {
+      "id": "P074-REAL-bundles-y-tareas-pc-ia",
+      "kind": "REAL",
+      "command": "C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\.venv-sherpa\\Scripts\\python.exe -X utf8 -m unittest discover -s adapters/runtime/sherpa-onnx/tests -v",
+      "fixture_hashes": [],
+      "expected": "REAL sobre el PC IA con sherpa-onnx 2.0.1 del venv dedicado: probe de versión; fixtures mock ASR/VAD (oráculo del prompt) con las APIs tipadas por tarea (ASR con RTF, VAD por segmentos); capability mismatch falla cerrado (capability no soportada y bundle que declara VAD trayendo un modelo ASR); bundle con ficheros ausentes cerrado (bundle_files_missing); bundle VAD válido listo",
+      "observed": "exit=0; ---------------------------------------------------------------------- | Ran 6 tests in 0.020s | OK",
+      "result": "PASS",
+      "evidence_paths": [
+        "docs/reports/P074_runs/P074-REAL-bundles-y-tareas-pc-ia.log#sha256=7665121a1f06c8dd3eb52d32e6568e13a4fbef09b57f9356bdf69df11a2771ef"
+      ]
+    },
+    {
+      "id": "P074-REAL-vad-silero-jfk",
+      "kind": "REAL",
+      "command": "C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\.venv-sherpa\\Scripts\\python.exe -X utf8 tools/p074_real_vad.py",
+      "fixture_hashes": [],
+      "expected": "REAL con el modelo silero_vad.onnx real (~2 MB de GitHub) y el fixture jfk.wav: segmentos de voz detectados por el VAD real de sherpa-onnx con latencia medida",
+      "observed": "exit=0; REAL P074: VAD real detectó 1 segmentos en 11.0s de audio (infer 23.513 ms, rtf 0.0021)",
+      "result": "PASS",
+      "evidence_paths": [
+        "docs/reports/P074_runs/P074-REAL-vad-silero-jfk.log#sha256=bb74a7660ce0b2755ef5b30818059668cd761ff0bff2293cc46691b2d079e8b0"
+      ]
+    },
+    {
+      "id": "P074-REAL-asr-con-modelos",
+      "kind": "REAL",
+      "command": "ASR/TTS/KWS reales con sus bundles descargados",
+      "fixture_hashes": [],
+      "expected": "transcripción real con un bundle transducer de sherpa (decenas de MB) y las demás tareas con sus modelos",
+      "observed": "NO EJECUTADA: las tareas tipadas están probadas con el mock sancionado por el prompt y el VAD real con silero; los bundles de ASR/TTS (decenas de MB por modelo) quedan como extensión del REAL_PASS",
+      "result": "BLOCKED",
+      "evidence_paths": []
+    }
+  ],
+  "blockers": [
+    "bundles reales de ASR/TTS/KWS (decenas de MB por modelo) en BLOCKED_REAL",
+    "dependencia P062 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P036 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P103 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P099 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P090 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)"
+  ],
+  "generated_at": "2026-11-18T20:56:09.481Z"
+}

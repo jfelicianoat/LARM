@@ -159,4 +159,61 @@ describe("cola de descargas y transformaciones", () => {
     const saveButton = screen.getByRole("button", { name: "Guardar" }) as HTMLButtonElement;
     await waitFor(() => expect(saveButton.disabled).toBe(true));
   });
+
+  it("permite calcular un nuevo preflight y reiniciar una transformación FAILED_RECOVERABLE (AUD-04)", async () => {
+    const planId = "0192aaaa-0000-7000-8000-000000000199";
+    const planHash = "c".repeat(64);
+    const calls: RawRequest[] = [];
+    let restarted = false;
+    const fake = (async (request: RawRequest) => {
+      calls.push(request);
+      if (request.path.startsWith("/api/v1/downloads")) {
+        return { status: 200, body: { items: [], next_cursor: null, snapshot_at: "2026-10-24T10:00:00.000Z" } };
+      }
+      if (request.method === "GET" && request.path.startsWith("/api/v1/transformations")) {
+        return {
+          status: 200,
+          body: {
+            items: [{
+              id: transformId, created_at: "2026-10-24T10:00:00.000Z", updated_at: "2026-10-24T10:00:00.000Z", row_version: 3,
+              metadata: {
+                request: {
+                  input_variant_id: inputId, adapter_id: adapterId, tool_version: "1.2.3",
+                  target_format: "GGUF", parameters: { quantization: "Q4_K_M" }, storage_location_id: locationId,
+                },
+              },
+              input_variant_id: inputId, output_variant_id: null, adapter_id: adapterId, tool_version: "1.2.3",
+              parameters: { quantization: "Q4_K_M" }, plan_hash: "a".repeat(64),
+              state: restarted ? "QUEUED" : "FAILED_RECOVERABLE", attempt: restarted ? 2 : 1, error: null,
+            }],
+            next_cursor: null, snapshot_at: "2026-10-24T10:00:00.000Z",
+          },
+        };
+      }
+      if (request.method === "POST" && request.path === "/api/v1/transform-plans") {
+        expect(request.headers?.["Idempotency-Key"]).toBeTruthy();
+        return {
+          status: 201,
+          body: { plan_id: planId, plan_hash: planHash, resource_ids: [inputId], expires_at: "2027-01-01T00:00:00.000Z", approval_required: false },
+        };
+      }
+      if (request.method === "POST" && request.path === `/api/v1/transformations/${transformId}/restart`) {
+        expect(request.headers?.["If-Match"]).toBe("3");
+        expect(request.headers?.["Idempotency-Key"]).toBeTruthy();
+        expect(request.body).toEqual({ plan_id: planId, plan_hash: planHash, approval_id: null });
+        restarted = true;
+        return { status: 202, body: { job_id: transformId, status_url: `/api/v1/jobs/${transformId}`, state: "QUEUED" } };
+      }
+      throw new Error(`Ruta inesperada: ${request.method} ${request.path}`);
+    }) as Transport & { calls: RawRequest[] };
+
+    render(<DownloadsPage client={new ApiClient(fake)} pollMs={60_000} />);
+    fireEvent.click(screen.getByRole("tab", { name: "Transformaciones" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Preparar nuevo preflight y reiniciar" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Calcular preflight de reinicio" }));
+    fireEvent.click(await screen.findByLabelText("Confirmo reiniciar esta transformación con el nuevo preflight."));
+    fireEvent.click(screen.getByRole("button", { name: "Confirmar reinicio" }));
+
+    expect(await screen.findByText("En cola")).toBeTruthy();
+  });
 });

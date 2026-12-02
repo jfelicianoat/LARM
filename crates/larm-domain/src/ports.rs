@@ -59,6 +59,55 @@ pub trait SettingsRepository: Send + Sync {
     ) -> Result<SettingsSnapshot, ApiError>;
 }
 
+/// Persistencia de evaluaciones importadas y consulta de certificaciones
+/// (P116). Model Drift es la autoridad del score; LARM valida y persiste.
+#[async_trait]
+pub trait EvaluationRepository: Send + Sync {
+    async fn insert_evaluation_reference(
+        &self,
+        reference: &crate::evaluation::EvaluationReference,
+        link: &crate::evaluation::LabResultLink,
+        ctx: &MutationContext,
+    ) -> Result<(), crate::error::LarmError>;
+    async fn evaluation_reference(
+        &self,
+        id: &str,
+    ) -> Result<Option<crate::evaluation::EvaluationReference>, crate::error::LarmError>;
+    async fn list_evaluation_references(
+        &self,
+        after: Option<(String, String)>,
+        limit: u32,
+    ) -> Result<Vec<crate::evaluation::EvaluationReference>, crate::error::LarmError>;
+    async fn list_certifications_page(
+        &self,
+        after: Option<(String, String)>,
+        limit: u32,
+    ) -> Result<Vec<serde_json::Value>, crate::error::LarmError>;
+    async fn certification(
+        &self,
+        id: &str,
+    ) -> Result<Option<serde_json::Value>, crate::error::LarmError>;
+    async fn list_certifications_summary(
+        &self,
+    ) -> Result<Vec<crate::evaluation::CertificationSummary>, crate::error::LarmError>;
+}
+
+/// Lectura de benchmarks técnicos persistidos (P110; tabla §81
+/// `technical_benchmark`). Sólo lectura: la escritura llega con el ciclo de
+/// vida de modelos REAL y sigue BLOCKED_REAL declarada.
+#[async_trait]
+pub trait TechnicalBenchmarkRepository: Send + Sync {
+    async fn page_benchmarks(
+        &self,
+        after: Option<(String, String)>,
+        limit: u32,
+    ) -> Result<Vec<crate::benchmark::TechnicalBenchmark>, crate::error::LarmError>;
+    async fn benchmark(
+        &self,
+        id: &str,
+    ) -> Result<Option<crate::benchmark::TechnicalBenchmark>, crate::error::LarmError>;
+}
+
 /// Lectura y estado visto de notificaciones persistidas (P113). Las
 /// transiciones leído/no leído usan CAS y escriben su evento en el outbox.
 #[async_trait]
@@ -1932,5 +1981,27 @@ pub trait SourceProber: JobSource {
         body_hash: &str,
         key: &str,
         ctx: &MutationContext,
+    ) -> Result<crate::bridge::JobReceipt, ApiError>;
+}
+
+/// Lectura de procedencia/linaje de artefactos (`artifact_provenance`, P096).
+#[async_trait]
+pub trait ArtifactProvenanceRepository: Send + Sync {
+    async fn get(&self, id: &str)
+        -> Result<Option<crate::artifacts::ArtifactProvenance>, ApiError>;
+    async fn list(
+        &self,
+        after: Option<(String, String)>,
+        limit: u32,
+    ) -> Result<Vec<crate::artifacts::ArtifactProvenance>, ApiError>;
+}
+
+/// Lanzador de paquetes de diagnóstico en segundo plano (P134).
+#[async_trait]
+pub trait DiagnosticsRunner: JobSource {
+    async fn start_bundle(
+        &self,
+        ctx: &MutationContext,
+        resource_id: Option<&str>,
     ) -> Result<crate::bridge::JobReceipt, ApiError>;
 }

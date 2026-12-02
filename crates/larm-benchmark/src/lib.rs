@@ -2,6 +2,10 @@
 #![forbid(unsafe_code)]
 
 /// Identificador estable del crate para inventario y trazabilidad.
+pub mod engine;
+pub mod media;
+pub mod text;
+
 pub const CRATE_NAME: &str = "larm-benchmark";
 
 #[cfg(test)]

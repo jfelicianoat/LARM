@@ -55,7 +55,11 @@ export function ModelStorageTools({ client }: { client: ApiClient }) {
   const [analysis, setAnalysis] = useState<StorageAnalysis | null>(null);
   const [loadingAnalysis, setLoadingAnalysis] = useState(false);
   const [plan, setPlan] = useState<CleanupPlan | null>(null);
+  const [confirmCleanup, setConfirmCleanup] = useState(false);
+  const [cleaning, setCleaning] = useState(false);
+  const [cleanupStatus, setCleanupStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [refreshAnalysisKey, setRefreshAnalysisKey] = useState(0);
 
   useEffect(() => {
     if (!open || locations.length) return;
@@ -71,19 +75,19 @@ export function ModelStorageTools({ client }: { client: ApiClient }) {
   }, [client, locations.length, open]);
 
   useEffect(() => {
-    if (!open || !selectedId) { setAnalysis(null); setPlan(null); return; }
+    if (!open || !selectedId) { setAnalysis(null); setPlan(null); setConfirmCleanup(false); return; }
     let active = true;
-    setLoadingAnalysis(true); setError(null); setPlan(null);
+    setLoadingAnalysis(true); setError(null); setPlan(null); setConfirmCleanup(false);
     void client.get<StorageAnalysis>(`/api/v1/storage-locations/${encodeURIComponent(selectedId)}/analysis`).then((value) => {
       if (active) setAnalysis(value);
     }).catch((e: unknown) => { if (active) { setAnalysis(null); setError(explain(e)); } })
       .finally(() => { if (active) setLoadingAnalysis(false); });
     return () => { active = false; };
-  }, [client, open, selectedId]);
+  }, [client, open, selectedId, refreshAnalysisKey]);
 
   const previewCleanup = async () => {
     if (!selectedId) return;
-    setError(null); setPlan(null);
+    setError(null); setPlan(null); setConfirmCleanup(false); setCleanupStatus(null);
     try {
       const value = await client.request<CleanupPlan>({
         method: "POST", path: `/api/v1/storage-locations/${encodeURIComponent(selectedId)}/cleanup-plan`,
@@ -94,6 +98,57 @@ export function ModelStorageTools({ client }: { client: ApiClient }) {
       setPlan(value);
     } catch (e) {
       setError(e instanceof Error && e.message === "cleanup_plan_response_invalid" ? "LARM devolvió un plan de limpieza no válido." : explain(e));
+    }
+  };
+
+  const executeCleanup = async () => {
+    if (!selectedId || !plan || !confirmCleanup || cleaning) return;
+    setCleaning(true);
+    setError(null);
+    setCleanupStatus(null);
+    try {
+      const approval = await client.request<{ resource_id: string }>({
+        method: "POST",
+        path: "/api/v1/approvals",
+        headers: { "Idempotency-Key": `storage-cleanup-approval-${plan.plan_hash}` },
+        body: {
+          operation_digest: plan.plan_hash,
+          resource_ids: plan.resource_ids,
+          code_hash: null,
+          permissions: {},
+          approved: true,
+        },
+      });
+      const receipt = await client.request<{ job_id: string; state: string }>({
+        method: "POST",
+        path: `/api/v1/storage-locations/${encodeURIComponent(selectedId)}/cleanup`,
+        headers: { "Idempotency-Key": `storage-cleanup-exec-${plan.plan_hash}` },
+        body: {
+          plan_id: plan.plan_id,
+          plan_hash: plan.plan_hash,
+          approval_id: approval.resource_id,
+        },
+      });
+      let state = receipt.state;
+      for (let attempt = 0; attempt < 20 && (state === "QUEUED" || state === "RUNNING"); attempt += 1) {
+        const job = await client.get<{ state: string; error?: { message?: string } | null }>(`/api/v1/jobs/${encodeURIComponent(receipt.job_id)}`);
+        state = job.state;
+        if (state === "FAILED" || state === "CANCELLED") {
+          setError(job.error?.message ?? "La limpieza no se pudo completar.");
+          return;
+        }
+        if (state === "QUEUED" || state === "RUNNING") {
+          await new Promise((resolve) => window.setTimeout(resolve, 400));
+        }
+      }
+      setCleanupStatus(`Limpieza ${state === "COMPLETED" ? "completada" : "iniciada"} (trabajo ${receipt.job_id.slice(0, 8)}).`);
+      setPlan(null);
+      setConfirmCleanup(false);
+      setRefreshAnalysisKey((value) => value + 1);
+    } catch (e) {
+      setError(explain(e));
+    } finally {
+      setCleaning(false);
     }
   };
 
@@ -125,11 +180,23 @@ export function ModelStorageTools({ client }: { client: ApiClient }) {
         </tbody></table></div>
         {reclaimable && <button type="button" className="secondary" onClick={() => void previewCleanup()}>Preparar vista previa de limpieza</button>}
       </>}
+      {cleanupStatus && <p role="status" className="state-verified">{cleanupStatus}</p>}
       {plan && <section className="cleanup-preview" aria-labelledby={`${id}-cleanup-heading`}>
         <h3 id={`${id}-cleanup-heading`}>Archivos que el plan propone retirar</h3>
-        <p>{plan.steps.length} elementos · {plan.storage_estimate.reason}. El plan requiere aprobación asociada al hash y aquí solo se muestra; no se borra ningún archivo.</p>
+        <p>{plan.steps.length} elementos · {plan.storage_estimate.reason}: aquí solo se muestra; no se borra ningún archivo hasta aprobar y ejecutar la limpieza.</p>
         <ul>{plan.steps.map((step, index) => <li key={`${step.phase}-${index}`}><strong>{CATEGORY_LABEL[String(step.request.category) as CategoryUsage["kind"]] ?? String(step.request.category ?? step.phase)}</strong> · {String(step.request.relative_path ?? "Ruta no disponible")} · {typeof step.request.size_bytes === "string" ? formatBytes(step.request.size_bytes) : "Tamaño desconocido"} · {String(step.request.reason ?? "")}</li>)}</ul>
         <p className="detail">Plan {plan.plan_hash.slice(0, 12)}… · caduca {new Date(plan.expires_at).toLocaleString("es-ES")}.</p>
+        {plan.steps.length > 0 && <div className="stack">
+          <label className="check-row">
+            <input type="checkbox" checked={confirmCleanup} onChange={(e) => setConfirmCleanup(e.target.checked)} disabled={cleaning} />
+            Confirmo retirar definitivamente los archivos listados en este plan.
+          </label>
+          <div className="actions">
+            <button type="button" disabled={!confirmCleanup || cleaning} onClick={() => void executeCleanup()}>
+              {cleaning ? "Ejecutando limpieza…" : "Aprobar y ejecutar limpieza"}
+            </button>
+          </div>
+        </div>}
       </section>}
     </div>}
   </section>;

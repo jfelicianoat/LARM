@@ -1,0 +1,50 @@
+{
+  "prompt_id": "P067",
+  "status": "BLOCKED_REAL",
+  "host_id": "A9_Mega (Windows-11-10.0.26200-SP0)",
+  "environment_lock_hash": "73a9a32c864be998438fd047e13731e5a4b4595c4b799182e99e1f6fe4cbcd58",
+  "inputs_hash": "f2b2d14c32c01dfca42c893bb48d33dcff680da000a0ab3a91c6e9cee37e246e",
+  "changed_files": [
+    "adapters/runtime/whisper-cpp/core.py",
+    "adapters/runtime/whisper-cpp/tests/test_p067_core.py",
+    "docs/implementation/STATE.md",
+    "docs/reports/P067_whisper-cpp-adapter.evidence.json",
+    "docs/reports/P067_whisper-cpp-adapter.md",
+    "tools/p067_evidence.py"
+  ],
+  "tests": [
+    {
+      "id": "P067-REAL-transcripcion-pc-ia",
+      "kind": "REAL",
+      "command": "C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\.venv-tools\\Scripts\\python.exe -X utf8 -m unittest discover -s adapters/runtime/whisper-cpp/tests -v",
+      "fixture_hashes": [],
+      "expected": "REAL sobre el PC IA con el build propio de whisper.cpp (Ninja+MSVC, submódulos): instalación side-by-side (sha256 del binario), compatibilidad del modelo ggml-tiny (77.7 MB de HF), transcripción REAL del fixture jfk.wav con transcripción no vacía (108 chars del discurso JFK) y benchmark parseado (encode 133 ms, total ~390 ms); wav inexistente falla cerrado; modelo ausente falla cerrado",
+      "observed": "exit=0; ---------------------------------------------------------------------- | Ran 5 tests in 0.545s | OK",
+      "result": "PASS",
+      "evidence_paths": [
+        "docs/reports/P067_runs/P067-REAL-transcripcion-pc-ia.log#sha256=a72538168b24282d746cd7aa0a26b1e02cee879700503f4d057f826b2fbb354c"
+      ]
+    },
+    {
+      "id": "P067-REAL-modelos-mayores-y-streaming",
+      "kind": "REAL",
+      "command": "modelos mayores (base/small) y streaming real",
+      "fixture_hashes": [],
+      "expected": "transcripción con modelos whisper mayores y streaming real si el build lo permite",
+      "observed": "NO EJECUTADA: la transcripción REAL está probada con ggml-tiny; modelos mayores (más MB) y streaming quedan como extensión del REAL_PASS",
+      "result": "BLOCKED",
+      "evidence_paths": []
+    }
+  ],
+  "blockers": [
+    "modelos whisper mayores y streaming real en BLOCKED_REAL",
+    "dependencia P025 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P031 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P034 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P036 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P103 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P099 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P090 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)"
+  ],
+  "generated_at": "2026-11-18T18:47:16.386Z"
+}

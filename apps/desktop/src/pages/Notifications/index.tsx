@@ -32,12 +32,47 @@ const LABELS: Record<string, string> = {
 export function safeNotificationDestination(item: NotificationItem): Destination | null {
   const route = item.action?.route;
   const resourceId = item.action?.resource_id ?? item.resource_id;
-  if (route === "/storage" && (resourceId === null || resourceId === undefined)) return { screen: "almacenamiento" };
-  if (typeof route !== "string" || typeof resourceId !== "string" || !UUID7.test(resourceId)) return null;
-  const match = /^\/(sources|models|runtimes|storage)\/([0-9a-f-]+)$/i.exec(route);
-  if (!match || match[2].toLowerCase() !== resourceId.toLowerCase()) return null;
-  const screen = ({ sources: "fuentes", models: "mis-modelos", runtimes: "runtimes", storage: "almacenamiento" } as const)[match[1].toLowerCase() as "sources" | "models" | "runtimes" | "storage"];
-  return screen ? { screen, resourceId } : null;
+  if (typeof route !== "string") return null;
+  if (route.startsWith("//") || /^[a-z]+:/i.test(route)) return null;
+
+  const trimmed = route.trim();
+  const singleOrDetail = /^\/([a-z0-9_-]+)(?:\/([0-9a-f-]+))?$/i.exec(trimmed);
+  if (!singleOrDetail) return null;
+
+  const segment = singleOrDetail[1].toLowerCase();
+  const routeId = singleOrDetail[2] ?? null;
+  if (routeId) {
+    if (typeof resourceId !== "string" || !UUID7.test(resourceId)) return null;
+    if (routeId.toLowerCase() !== resourceId.toLowerCase()) return null;
+  }
+
+  const screenMap: Record<string, string> = {
+    sources: "fuentes",
+    model_source: "fuentes",
+    models: "mis-modelos",
+    model_variant: "mis-modelos",
+    canonical_model: "mis-modelos",
+    runtimes: "runtimes",
+    runtime: "runtimes",
+    runtime_version: "runtimes",
+    storage: "almacenamiento",
+    storage_location: "almacenamiento",
+    downloads: "descargas",
+    download_job: "descargas",
+    benchmarks: "benchmarks",
+    technical_benchmark: "benchmarks",
+    instances: "instancias",
+    runtime_instance: "instancias",
+    adapters: "adaptadores",
+    adapter_installation: "adaptadores",
+  };
+  const screen = screenMap[segment];
+  if (!screen) return null;
+
+  if (typeof resourceId === "string" && UUID7.test(resourceId)) {
+    return { screen, resourceId };
+  }
+  return { screen };
 }
 
 export function dedupeNotifications(items: NotificationItem[]): NotificationItem[] {

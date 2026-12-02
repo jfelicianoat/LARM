@@ -38,3 +38,30 @@ docs/reports/**/*.bin
 docs/reports/**/*.log
 docs/reports/**/*.lock
 **/target/
+
+# Model files (never commit - too large)
+*.gguf
+*.safetensors
+*.bin
+*.onnx
+
+# Import buckets containing model files
+larm-models/larm-import-*/recuperacion/
+larm-models/larm-import-*/externo/
+larm-models/larm-import-*/maintenance-*/fuente/
+larm-models/larm-import-*/maintenance-*/cas/blobs/
+larm-models/larm-import-*/maintenance-*/cas/views/
+larm-models/larm-import-*/cas/blobs/
+larm-models/larm-import-*/cas/views/
+larm-models/larm-maintenance-*/cas/blobs/
+larm-models/larm-maintenance-*/cas/views/
+larm-models/larm-maintenance-*/cas/staging/
+
+# Ignore all CAS directories containing binary blobs
+**/cas/blobs/
+**/cas/views/
+**/cas/staging/
+
+# Ignore partial model files
+*.gguf.partial
+*.safetensors.partial

@@ -2,6 +2,22 @@ import { Component, createContext, useCallback, useContext, useMemo, useState, t
 import type { DaemonStatus } from "./api/status";
 import { STATUS_LABEL } from "./api/status";
 
+/** P129.4: copia el diagnóstico (mensaje de error) al portapapeles con
+ *  confirmación accesible; sin secretos — sólo el mensaje que ya se muestra. */
+export function CopyDiagnosticsButton({ message }: { message: string }) {
+  const [copied, setCopied] = useState(false);
+  const copy = useCallback(() => {
+    void navigator.clipboard?.writeText(message).then(() => {
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    }).catch(() => setCopied(false));
+  }, [message]);
+  return <span className="copy-diagnostics">
+    <button type="button" className="secondary" onClick={copy}>Copiar diagnóstico</button>
+    <span role="status" aria-live="polite">{copied ? "Copiado" : ""}</span>
+  </span>;
+}
+
 /** Captura errores de render de una pantalla sin tumbar el shell. */
 export class ErrorBoundary extends Component<{ children: ReactNode; resetKey: string }, { error: Error | null }> {
   state: { error: Error | null } = { error: null };
@@ -28,6 +44,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode; resetKey: st
           <h2>Esta pantalla ha fallado</h2>
           <p>El resto de LARM sigue funcionando. Puedes volver a intentarlo o ir a otra pantalla.</p>
           <p className="mono">{this.state.error.message}</p>
+          <CopyDiagnosticsButton message={this.state.error.message} />
           <button type="button" onClick={() => this.setState({ error: null })}>
             Reintentar
           </button>

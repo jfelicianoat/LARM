@@ -1,0 +1,65 @@
+{
+  "prompt_id": "P113",
+  "status": "BLOCKED_REAL",
+  "host_id": "A9_Mega (Windows-11-10.0.26300-SP0)",
+  "environment_lock_hash": "73a9a32c864be998438fd047e13731e5a4b4595c4b799182e99e1f6fe4cbcd58",
+  "inputs_hash": "e87058ccd35f94f0d26e1dcbc79967bbbc1542e6c95b0600b2d8b69bcb4f0bbe",
+  "changed_files": [
+    "apps/daemon/Cargo.toml",
+    "apps/daemon/tests/events_bus_real.rs",
+    "crates/larm-events/Cargo.toml",
+    "crates/larm-events/Cargo.toml",
+    "crates/larm-events/src/catalog.rs",
+    "crates/larm-events/src/lib.rs",
+    "crates/larm-events/tests/oraculo_outbox.rs",
+    "docs/implementation/STATE.md",
+    "docs/reports/P113_event-bus-notificaciones-y-auditoria.evidence.json",
+    "docs/reports/P113_event-bus-notificaciones-y-auditoria.md",
+    "tools/p113_evidence.py"
+  ],
+  "tests": [
+    {
+      "id": "P113-CONTRACT-catalogo-77-y-derivacion-80",
+      "kind": "CONTRACT",
+      "command": "cargo test -p larm-events --lib",
+      "fixture_hashes": [],
+      "expected": "catálogo §77 completo (13 eventos, nombres exactos, biyección por nombre), derivación §80 sólo correspondencias directas, LOW_DISK WARNING/CRITICAL y STORAGE_OFFLINE, dedupe determinista por evento/recurso, payload sin secretos ni rutas, sólo destinos locales, versión desconocida del envelope manejada sin romper el stream, orden estable",
+      "observed": "exit=0; Finished `test` profile [unoptimized + debuginfo] target(s) in 0.97s | Running unittests src\\lib.rs (target\\debug\\deps\\larm_events-c99b05750880439a.exe)",
+      "result": "PASS",
+      "evidence_paths": [
+        "docs/reports/P113_runs/P113-CONTRACT-catalogo-77-y-derivacion-80.log#sha256=7caa6812ab7affcfe0430082d3bef18a077032040a1379ad463ffc7caaf04994"
+      ]
+    },
+    {
+      "id": "P113-CONTRACT-oraculo-outbox-replay",
+      "kind": "CONTRACT",
+      "command": "cargo test -p larm-events --test oraculo_outbox",
+      "fixture_hashes": [],
+      "expected": "oráculo conformidad v3 sobre SQLite migrado: el outbox y el replay aceptan transformation.state_changed con FAILED_RECOVERABLE y storage.state_changed LOW_DISK con level WARNING/CRITICAL; orden del cursor con eventos intercalados; ack vacía el outbox y el replay conserva la retención; dedupe por evento/recurso; derivación sin secretos ni rutas; la poda no descarta eventos pendientes",
+      "observed": "exit=0; Finished `test` profile [unoptimized + debuginfo] target(s) in 0.16s | Running tests\\oraculo_outbox.rs (target\\debug\\deps\\oraculo_outbox-7783c11743a88e19.exe)",
+      "result": "PASS",
+      "evidence_paths": [
+        "docs/reports/P113_runs/P113-CONTRACT-oraculo-outbox-replay.log#sha256=472466732ff464d3263641089c73e2fa6afbc2ea289dcfa148bddb517de1bed8"
+      ]
+    },
+    {
+      "id": "P113-REAL-bus-daemon-pc-ia",
+      "kind": "REAL",
+      "command": "cargo test -p larm-daemon --test events_bus_real",
+      "fixture_hashes": [],
+      "expected": "bus REAL del daemon en Windows/PC IA: SSE autenticado (401 sin bearer), outbox→dispatcher→bus→SSE end-to-end para FAILED_RECOVERABLE y LOW_DISK WARNING/CRITICAL sembrados en la SQLite real, envelope v1 en el cable decodificado con el catálogo, entrega en orden, replay con Last-Event-ID reentrega sólo posteriores al cursor, derivación §80 sobre los datos recibidos",
+      "observed": "exit=0; Finished `test` profile [unoptimized + debuginfo] target(s) in 1.49s | Running tests\\events_bus_real.rs (target\\debug\\deps\\events_bus_real-ebc173152491f03c.exe)",
+      "result": "PASS",
+      "evidence_paths": [
+        "docs/reports/P113_runs/P113-REAL-bus-daemon-pc-ia.log#sha256=8901cf28d361864c6c126a14c95157c72269f03e3c21ca3dd1c8f03d20351044"
+      ]
+    }
+  ],
+  "blockers": [
+    "dependencia P005 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P050 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P110 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P029 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)"
+  ],
+  "generated_at": "2026-11-20T23:40:08.134Z"
+}

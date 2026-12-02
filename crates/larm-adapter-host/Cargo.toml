@@ -32,6 +32,7 @@ workspace = true
 
 [dev-dependencies]
 larm-download = { workspace = true }
+larm-events = { workspace = true }
 
 [target.'cfg(windows)'.dependencies]
 win32job = { workspace = true }

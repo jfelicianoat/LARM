@@ -4,6 +4,8 @@
 /// Identificador estable del crate para inventario y trazabilidad.
 pub const CRATE_NAME: &str = "larm-events";
 
+pub mod catalog;
+pub mod notifications;
 pub mod source_watch;
 
 #[cfg(test)]

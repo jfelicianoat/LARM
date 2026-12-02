@@ -1,0 +1,55 @@
+{
+  "prompt_id": "P112",
+  "status": "BLOCKED_REAL",
+  "host_id": "A9_Mega (Windows-11-10.0.26300-SP0)",
+  "environment_lock_hash": "73a9a32c864be998438fd047e13731e5a4b4595c4b799182e99e1f6fe4cbcd58",
+  "inputs_hash": "e210497c62c60c7f58b86b174a4f5ca9c3dc1f5536181686db94fb9fb5142b79",
+  "changed_files": [
+    "crates/larm-benchmark/src/lib.rs",
+    "crates/larm-benchmark/src/media.rs",
+    "crates/larm-benchmark/tests/media_real.rs",
+    "docs/implementation/STATE.md",
+    "docs/reports/P112_benchmarks-de-imagen-video-asr-y-tts.evidence.json",
+    "docs/reports/P112_benchmarks-de-imagen-video-asr-y-tts.md",
+    "tests/fixtures/media/image_8x8.png",
+    "tests/fixtures/media/manifest.json",
+    "tests/fixtures/media/tone_1s.wav",
+    "tools/p112_evidence.py"
+  ],
+  "tests": [
+    {
+      "id": "P112-CONTRACT-media-suites",
+      "kind": "CONTRACT",
+      "command": "cargo test -p larm-benchmark --lib media",
+      "fixture_hashes": [],
+      "expected": "oráculos del prompt: mock runtimes de imagen y habla con métricas coherentes (sec/image, images/min, RTF, latencia); negativos cerrados (batch 0, audio 0, proceso 0 — nada inventado); vídeo no comparable sin normalizar resolución; cada suite con versión propia y parámetros persistidos byte-idénticos (media_suite_params_invalid para JSON roto o sin versión); cancelación entre iteraciones sin huérfanos + timeout por iteración; fixtures media pequeños redistribuibles hashlocked contra el manifest",
+      "observed": "exit=0; Finished `test` profile [unoptimized + debuginfo] target(s) in 0.75s | Running unittests src\\lib.rs (target\\debug\\deps\\larm_benchmark-b00d4ab6225b6d09.exe)",
+      "result": "PASS",
+      "evidence_paths": [
+        "docs/reports/P112_runs/P112-CONTRACT-media-suites.log#sha256=1f302c3a7588051c6ef0be191f9ab94e609c59782a517228298456bf7f81b1c7"
+      ]
+    },
+    {
+      "id": "P112-REAL-asr-whisper-pc-ia",
+      "kind": "REAL",
+      "command": "cargo test -p larm-benchmark --test media_real",
+      "fixture_hashes": [],
+      "expected": "ASR REAL en el PC IA: whisper.cpp (build de P067) con ggml-tiny sobre jfk.wav (11.000 s leídos de la cabecera WAV, no hardcodeada); warmup + 5 repeticiones medidas con run_media_iterations (cancelación/timeout); RTF REAL 28.4-29.8 (mediano 29.3) sobre el total del runtime (369-387 ms); parámetros de suite ASR versionados y persistidos; imagen/vídeo/TTS BLOCKED con causa documentada (sin modelo SD de prueba P066, sin asset de vídeo, sin bundle TTS P074)",
+      "observed": "exit=0; Finished `test` profile [unoptimized + debuginfo] target(s) in 0.16s | Running tests\\media_real.rs (target\\debug\\deps\\media_real-fdf0e2f6b993668b.exe)",
+      "result": "PASS",
+      "evidence_paths": [
+        "docs/reports/P112_runs/P112-REAL-asr-whisper-pc-ia.log#sha256=76bae203165e1a848d7a08e27df730a8d6d63e53eaa2bff648f566a8d0a580d0"
+      ]
+    }
+  ],
+  "blockers": [
+    "benchmark REAL de imagen exige un modelo SD de prueba (P066 en BLOCKED_REAL — generación con modelo GB)",
+    "benchmark REAL de vídeo exige un runtime y asset de vídeo de prueba (ausentes en el PC IA)",
+    "benchmark REAL de TTS exige un bundle TTS (P074 en BLOCKED_REAL — modelos por decenas de MB)",
+    "dependencia P110 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P066 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P067 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P074 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)"
+  ],
+  "generated_at": "2026-11-21T02:03:28.935Z"
+}

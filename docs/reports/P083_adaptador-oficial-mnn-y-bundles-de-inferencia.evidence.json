@@ -1,0 +1,50 @@
+{
+  "prompt_id": "P083",
+  "status": "BLOCKED_REAL",
+  "host_id": "A9_Mega (Windows-11-10.0.26200-SP0)",
+  "environment_lock_hash": "73a9a32c864be998438fd047e13731e5a4b4595c4b799182e99e1f6fe4cbcd58",
+  "inputs_hash": "3c52f724f5a1dba28b420a67267a49b6629f9f4dc7fa709a7be3919a1564e73e",
+  "changed_files": [
+    "adapters/runtime/mnn/.python",
+    "adapters/runtime/mnn/core.py",
+    "adapters/runtime/mnn/tests/test_p083_core.py",
+    "docs/implementation/STATE.md",
+    "docs/reports/P083_adaptador-oficial-mnn-y-bundles-de-inferencia.evidence.json",
+    "docs/reports/P083_adaptador-oficial-mnn-y-bundles-de-inferencia.md",
+    "tools/p083_evidence.py",
+    "tools/run_python_tests.py"
+  ],
+  "tests": [
+    {
+      "id": "P083-REAL-probe-bundles-mock-pc-ia",
+      "kind": "REAL",
+      "command": "C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\.venv-mnn\\Scripts\\python.exe -X utf8 -m unittest discover -s adapters/runtime/mnn/tests -v",
+      "fixture_hashes": [],
+      "expected": "REAL sobre el PC IA: probe de versión/build hash REAL (MNN 3.6.2, sha256 del binding); bundles con backend/memoria documentados y negativos cerrados (mnn_backend_unsupported/mnn_memory_mode_invalid/mnn_bundle_model_invalid/mnn_bundle_capabilities_invalid); inferencia tipada con runtime inyectado (mock del oráculo) y backend efectivo registrado; fault injection del runtime propagada; input inválido cerrado",
+      "observed": "exit=0; ---------------------------------------------------------------------- | Ran 7 tests in 0.105s | OK",
+      "result": "PASS",
+      "evidence_paths": [
+        "docs/reports/P083_runs/P083-REAL-probe-bundles-mock-pc-ia.log#sha256=0e9dafef6a7e9f3f1b4bb67fdb5e15724c7899caa8abcc0619096a80f69bc0a5"
+      ]
+    },
+    {
+      "id": "P083-REAL-inferencia-binding",
+      "kind": "REAL",
+      "command": "inferencia real con el binding Python de MNN",
+      "fixture_hashes": [],
+      "expected": "carga y ejecución de un bundle .mnn real con el binding Python (expr/nn)",
+      "observed": "NO EJECUTADA: el binding Python de MNN 3.6.2 segfaulta en este host (py3.14/Windows) en expr.load y nn.load_module_from_file — observado con la transcripción; la inferencia real queda BLOCKED hasta un binding funcional (build MNN para py3.14/Windows)",
+      "result": "BLOCKED",
+      "evidence_paths": []
+    }
+  ],
+  "blockers": [
+    "inferencia real con el binding Python de MNN: segfault observado (py3.14/Windows) en expr.load/nn.load_module_from_file",
+    "dependencia P025 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P031 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P036 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P103 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P099 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)"
+  ],
+  "generated_at": "2026-11-19T19:27:15.150Z"
+}

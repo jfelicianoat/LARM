@@ -94,7 +94,170 @@ function transformationPeak(job: TransformationJob): bigint | null {
   return decimal(estimate?.temporary_peak_bytes) ?? decimal(estimate?.peak_extra_bytes);
 }
 
-export function DownloadsPage({ client, pollMs = 5000 }: { client: ApiClient; pollMs?: number }) {
+interface RestartPlan {
+  plan_id: string;
+  plan_hash: string;
+  resource_ids?: string[];
+  expires_at: string;
+  approval_required: boolean;
+}
+
+interface LocationOption {
+  id: string;
+  name: string;
+  state: string;
+}
+
+function RestartTransformationAction({ client, job, onRestarted }: {
+  client: ApiClient;
+  job: TransformationJob;
+  onRestarted: () => void;
+}) {
+  const storedRequest = object(job.metadata.request);
+  const storedFormat = typeof storedRequest?.target_format === "string" ? storedRequest.target_format : "";
+  const storedTarget = typeof storedRequest?.storage_location_id === "string" ? storedRequest.storage_location_id : "";
+
+  const [open, setOpen] = useState(false);
+  const [locations, setLocations] = useState<LocationOption[]>([]);
+  const [targetFormat, setTargetFormat] = useState(storedFormat);
+  const [targetId, setTargetId] = useState(storedTarget);
+  const [plan, setPlan] = useState<RestartPlan | null>(null);
+  const [confirmed, setConfirmed] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const openWizard = async () => {
+    setOpen(true);
+    setError(null);
+    if (!storedTarget && locations.length === 0) {
+      try {
+        const page = await client.get<{ items: LocationOption[] }>("/api/v1/storage-locations?limit=200");
+        const online = page.items.filter((item) => item.state === "ONLINE");
+        setLocations(online);
+        if (!targetId && online[0]) setTargetId(online[0].id);
+      } catch (e) {
+        setError(explain(e));
+      }
+    }
+  };
+
+  const prepare = async () => {
+    if (!targetFormat.trim() || !targetId) return;
+    setBusy(true);
+    setError(null);
+    setPlan(null);
+    setConfirmed(false);
+    try {
+      const prepared = await client.request<RestartPlan>({
+        method: "POST",
+        path: "/api/v1/transform-plans",
+        headers: { "Idempotency-Key": `transform-restart-plan-${crypto.randomUUID()}` },
+        body: {
+          input_variant_id: job.input_variant_id,
+          adapter_id: job.adapter_id,
+          tool_version: job.tool_version,
+          target_format: targetFormat.trim(),
+          parameters: job.parameters,
+          storage_location_id: targetId,
+          hard_budget_bytes: null,
+        },
+      });
+      setPlan(prepared);
+    } catch (e) {
+      setError(explain(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const executeRestart = async () => {
+    if (!plan || !confirmed) return;
+    setBusy(true);
+    setError(null);
+    try {
+      let approvalId: string | null = null;
+      if (plan.approval_required) {
+        const approval = await client.request<{ resource_id: string }>({
+          method: "POST",
+          path: "/api/v1/approvals",
+          headers: { "Idempotency-Key": `transform-restart-approval-${plan.plan_hash}` },
+          body: {
+            operation_digest: plan.plan_hash,
+            resource_ids: plan.resource_ids && plan.resource_ids.length > 0 ? plan.resource_ids : [job.input_variant_id],
+            code_hash: null,
+            permissions: {},
+            approved: true,
+          },
+        });
+        approvalId = approval.resource_id;
+      }
+      await client.request({
+        method: "POST",
+        path: `/api/v1/transformations/${encodeURIComponent(job.id)}/restart`,
+        headers: {
+          "If-Match": String(job.row_version),
+          "Idempotency-Key": `transform-restart-exec-${plan.plan_hash}`,
+        },
+        body: {
+          plan_id: plan.plan_id,
+          plan_hash: plan.plan_hash,
+          approval_id: approvalId,
+        },
+      });
+      setOpen(false);
+      onRestarted();
+    } catch (e) {
+      setError(explain(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return <div className="stack">
+    <p className="notice" role="status">
+      Para reiniciar hace falta validar de nuevo los archivos de entrada y calcular otro preflight.
+    </p>
+    {!open ? (
+      <div className="actions">
+        <button type="button" className="secondary" onClick={() => void openWizard()}>
+          Preparar nuevo preflight y reiniciar
+        </button>
+      </div>
+    ) : (
+      <div className="panel stack">
+        {!storedFormat && <>
+          <label htmlFor={`restart-format-${job.id}`}>Formato de salida</label>
+          <input id={`restart-format-${job.id}`} value={targetFormat} onChange={(e) => { setTargetFormat(e.target.value); setPlan(null); }} placeholder="GGUF" disabled={busy} />
+        </>}
+        {!storedTarget && locations.length > 0 && <>
+          <label htmlFor={`restart-target-${job.id}`}>Ubicación de destino</label>
+          <select id={`restart-target-${job.id}`} value={targetId} onChange={(e) => { setTargetId(e.target.value); setPlan(null); }} disabled={busy}>
+            {locations.map((loc) => <option key={loc.id} value={loc.id}>{loc.name}</option>)}
+          </select>
+        </>}
+        <div className="actions">
+          <button type="button" onClick={() => void prepare()} disabled={busy || !targetFormat.trim() || !targetId}>
+            {busy ? "Preparando…" : "Calcular preflight de reinicio"}
+          </button>
+          <button type="button" className="secondary" disabled={busy} onClick={() => setOpen(false)}>Cancelar</button>
+        </div>
+        {plan && <>
+          <p className="detail">Plan {plan.plan_id.slice(0, 8)} · caduca {new Date(plan.expires_at).toLocaleString("es-ES")}</p>
+          <label className="check-row">
+            <input type="checkbox" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} disabled={busy} />
+            Confirmo reiniciar esta transformación con el nuevo preflight.
+          </label>
+          <button type="button" disabled={busy || !confirmed} onClick={() => void executeRestart()}>
+            {busy ? "Reiniciando…" : "Confirmar reinicio"}
+          </button>
+        </>}
+        {error && <p role="alert" className="state-unknown">{error}</p>}
+      </div>
+    )}
+  </div>;
+}
+
+export function DownloadsPage({ client, pollMs = 5000, focusResourceId }: { client: ApiClient; pollMs?: number; focusResourceId?: string }) {
   const [tab, setTab] = useState<"downloads" | "transformations">("downloads");
   const [downloads, setDownloads] = useState<DownloadJob[] | null>(null);
   const [transformations, setTransformations] = useState<TransformationJob[] | null>(null);
@@ -160,9 +323,12 @@ export function DownloadsPage({ client, pollMs = 5000 }: { client: ApiClient; po
     if (transformResult.status === "fulfilled") {
       setTransformations(transformResult.value);
       setTransformError(null);
+      if (focusResourceId && transformResult.value.some((job) => job.id === focusResourceId)) {
+        setTab("transformations");
+      }
     } else setTransformError(explain(transformResult.reason));
     setRefreshing(false);
-  }, [client]);
+  }, [client, focusResourceId]);
 
   useEffect(() => {
     let active = true;
@@ -261,7 +427,13 @@ export function DownloadsPage({ client, pollMs = 5000 }: { client: ApiClient; po
                   <dt>Intento</dt><dd>{job.attempt}</dd>
                 </dl>
                 <details><summary>Parámetros</summary><pre className="transformation-parameters">{parameters}</pre></details>
-                {job.state === "FAILED_RECOVERABLE" && <p className="notice" role="status">Para reiniciar hace falta validar de nuevo los archivos de entrada y calcular otro preflight. El reinicio desde esta pantalla aún no está conectado.</p>}
+                {job.state === "FAILED_RECOVERABLE" && (
+                  <RestartTransformationAction
+                    client={client}
+                    job={job}
+                    onRestarted={() => setRefreshKey((value) => value + 1)}
+                  />
+                )}
                 {errorLabel(job.error) && <p className="panel-error" role="alert">{errorLabel(job.error)}</p>}
               </article>;
             })}

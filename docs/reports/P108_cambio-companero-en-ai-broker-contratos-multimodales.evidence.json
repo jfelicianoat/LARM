@@ -1,0 +1,54 @@
+{
+  "prompt_id": "P108",
+  "status": "BLOCKED_REAL",
+  "host_id": "A9_Mega (Windows-11-10.0.26300-SP0)",
+  "environment_lock_hash": "73a9a32c864be998438fd047e13731e5a4b4595c4b799182e99e1f6fe4cbcd58",
+  "inputs_hash": "00a4dcebd759d29ae851bc1c97f9332e5e767f91c75d5dc15dc7c2d197a25f70",
+  "changed_files": [
+    "../AI_Broker/app/capability_tasks.py",
+    "../AI_Broker/app/config.py",
+    "../AI_Broker/app/data/capability_contracts.json",
+    "../AI_Broker/app/main.py",
+    "../AI_Broker/app/schemas.py",
+    "../AI_Broker/scripts/larm_p108_real.py",
+    "../AI_Broker/tests/test_capability_tasks.py",
+    "docs/implementation/STATE.md",
+    "docs/reports/P108_cambio-companero-en-ai-broker-contratos-multimodales.evidence.json",
+    "docs/reports/P108_cambio-companero-en-ai-broker-contratos-multimodales.md",
+    "tools/p108_evidence.py"
+  ],
+  "tests": [
+    {
+      "id": "P108-BROKER-contract-capability-tasks",
+      "kind": "CONTRACT",
+      "command": "C:\\Procesos\\AI_Broker\\.venv\\Scripts\\python.exe -m pytest tests/test_capability_tasks.py -q",
+      "fixture_hashes": [],
+      "expected": "extensión capability-tasks en el repositorio AI Broker real: POST 202/replay 200/conflicto 409 al cambiar el cuerpo; GET con exactly 1 entregable final con SHA; DELETE cancela (terminal → 409); capacidad desconocida 404, del registro sin provider 409 (no anunciar unsupported), schema inválido 422 con claves del descriptor, cuota de medios 409, seed no soportada 422, nube prohibida 403, timeout FAILED, provider fallido FAILED con causa; sobre estricto sin campos desconocidos; capability_contracts de las 18 capacidades del paquete",
+      "observed": "exit=0; from starlette.testclient import TestClient as TestClient  # noqa | -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html | 15 passed, 1 warning in 0.32s",
+      "result": "PASS",
+      "evidence_paths": [
+        "docs/reports/P108_runs/P108-BROKER-contract-capability-tasks.log#sha256=30f043e4cb7833fe3c8ede3f5129957d647616b978a22292e1663c2a7d8fe608"
+      ]
+    },
+    {
+      "id": "P108-REAL-broker-pc-ia",
+      "kind": "REAL",
+      "command": "C:\\Procesos\\AI_Broker\\.venv\\Scripts\\python.exe scripts/larm_p108_real.py --out C:\\Procesos\\AI_Broker\\docs\\reports\\P108_runs",
+      "fixture_hashes": [],
+      "expected": "ciclo REAL en el PC IA: broker aislado real (uvicorn+SQLite) con la extensión encendida y Ollama real en loopback — text.generate REAL (seed 42, temperature 0, nemotron-3.5-bolt) COMPLETED con exactamente 1 entregable y SHA verificado; replay 200 real; conflicto 409 real; embedding.create REAL (bge-m3, shape [1,1024]) con SHA; negativos reales 404/409/403/422; discovery real con capability_tasks=true y 18 contratos; suite completa del broker 1422 PASS sin regresiones en /tasks y System1",
+      "observed": "exit=0; {\"timestamp\":\"2026-11-21T11:59:55.769363+00:00\",\"level\":\"INFO\",\"logger\":\"ai_broker.http\",\"message\":\"http.request\",\"method\":\"POST\",\"path\":\"/api/v1/capability-tasks\",\"status_code\":404,\"duration_ms\":3.508,\"client\":\"127.0.0.1\",\"event\":\"http.request\"} | {\"timestamp\":\"2026-11-21T11:59:55.771168+00:00\",\"level\":\"INFO\",\"logger\":\"ai_broker.http\",\"message\":\"http.request\",\"method\":\"POST\",\"path\":\"/api/v1/capability-tasks\",\"status_code\":409,\"duration_ms\":0.743,\"client\":\"127.0.0.1\",\"event\":\"http.request\"} | {\"timestamp\":\"2026-11-21T11:59:55.772699+00:00\",\"level\":\"INFO\",\"logger\":\"ai_broker.http\",\"message\":\"ht",
+      "result": "PASS",
+      "evidence_paths": [
+        "docs/reports/P108_runs/P108-REAL-broker-pc-ia.log#sha256=fdbd8420826504280a6e5bbca1cefcbdcf8fb8d43f29909e1a2df2fc619cffb6"
+      ]
+    }
+  ],
+  "blockers": [
+    "ASR/TTS/image/video/decision/generic REAL sin provider ejecutable en este PC (modelos GB o ausentes, P066/P074 en BLOCKED_REAL) — no se anuncian como ejecutables («no anunciar unsupported»)",
+    "dependencia P107 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P102 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P103 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P106 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)"
+  ],
+  "generated_at": "2026-11-21T11:59:56.172Z"
+}

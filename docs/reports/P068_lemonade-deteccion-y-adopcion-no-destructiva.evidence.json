@@ -1,0 +1,49 @@
+{
+  "prompt_id": "P068",
+  "status": "BLOCKED_REAL",
+  "host_id": "A9_Mega (Windows-11-10.0.26200-SP0)",
+  "environment_lock_hash": "73a9a32c864be998438fd047e13731e5a4b4595c4b799182e99e1f6fe4cbcd58",
+  "inputs_hash": "a74dd3c1b7eba1a99dc9b264f6961a5318dd4b53c30492947fda7d9a20fce2a2",
+  "changed_files": [
+    "adapters/runtime/lemonade/core.py",
+    "adapters/runtime/lemonade/tests/test_p068_core.py",
+    "docs/adapters/lemonade.md",
+    "docs/adapters/lemonade.md",
+    "docs/implementation/STATE.md",
+    "docs/reports/P068_lemonade-deteccion-y-adopcion-no-destructiva.evidence.json",
+    "docs/reports/P068_lemonade-deteccion-y-adopcion-no-destructiva.md",
+    "tools/p068_evidence.py"
+  ],
+  "tests": [
+    {
+      "id": "P068-REAL-mock-y-handshake-pc-ia",
+      "kind": "REAL",
+      "command": "C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\.venv-tools\\Scripts\\python.exe -X utf8 -m unittest discover -s adapters/runtime/lemonade/tests -v",
+      "fixture_hashes": [],
+      "expected": "REAL sobre el PC IA: detección en rutas conocidas (lemonade 11.9.0 instalado, ownership ADOPTED/ExternalHost); mock versions con diferencias de endpoints registradas (oráculo del prompt); handshake real de sólo lectura contra el host del PC IA (12 endpoints sondeados en los puertos 9000/13305: 6 http_200 en el puerto de gestión, 6 aceptados-sin-respuesta en el API — observado, no inferido); sanitización de secretos; política read-only sin pull/install/load/unload",
+      "observed": "exit=0; ---------------------------------------------------------------------- | Ran 4 tests in 18.822s | OK",
+      "result": "PASS",
+      "evidence_paths": [
+        "docs/reports/P068_runs/P068-REAL-mock-y-handshake-pc-ia.log#sha256=a7ed2cc3f1467c36014af5fa1a1db7d9978d5983a661bc185987be6e46529f56"
+      ]
+    },
+    {
+      "id": "P068-REAL-modelos-cargados",
+      "kind": "REAL",
+      "command": "handshake con modelos cargados y backends detallados",
+      "fixture_hashes": [],
+      "expected": "GET /api/v1/models y /app/_backends respondiendo con modelos cargados reales (exige que el operador cargue un modelo en Lemonade)",
+      "observed": "NO EJECUTADA: el handshake de sólo lectura está probado REAL; los endpoints de modelos/backends aceptan sin responder en la corrida (el API 9000 no completó HTTP en el plazo — observado) y la carga de modelos exige autorización del operador (req 5)",
+      "result": "BLOCKED",
+      "evidence_paths": []
+    }
+  ],
+  "blockers": [
+    "endpoints de modelos/backends respondiendo con modelos cargados: exige que el operador cargue un modelo en Lemonade (req 5: sólo probe read-only)",
+    "dependencia P025 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P030 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P045 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P099 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)"
+  ],
+  "generated_at": "2026-11-19T17:57:13.314Z"
+}

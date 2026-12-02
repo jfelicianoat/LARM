@@ -1,0 +1,63 @@
+{
+  "prompt_id": "P076",
+  "status": "BLOCKED_REAL",
+  "host_id": "A9_Mega (Windows-11-10.0.26200-SP0)",
+  "environment_lock_hash": "73a9a32c864be998438fd047e13731e5a4b4595c4b799182e99e1f6fe4cbcd58",
+  "inputs_hash": "344518a3adb5f993199d635036bfe32d55a19b8f17a165259638b63a22e964b9",
+  "changed_files": [
+    "adapters/runtime/foundry-local/core.py",
+    "adapters/runtime/foundry-local/tests/test_p076_core.py",
+    "adapters/source/foundry-local/catalog.py",
+    "adapters/source/foundry-local/tests/test_p076_catalog.py",
+    "docs/implementation/STATE.md",
+    "docs/reports/P076_foundry-local-host-adapter.evidence.json",
+    "docs/reports/P076_foundry-local-host-adapter.md",
+    "tools/p076_evidence.py",
+    "tools/run_python_tests.py"
+  ],
+  "tests": [
+    {
+      "id": "P076-REAL-mock-y-sonda-pc-ia",
+      "kind": "REAL",
+      "command": "C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\.venv-tools\\Scripts\\python.exe -X utf8 -m unittest discover -s adapters/runtime/foundry-local/tests -v",
+      "fixture_hashes": [],
+      "expected": "REAL sobre el PC IA con Foundry Local 0.14.0 instalado por winget: detección de instalación y versión; catálogo JSON real de 51 modelos; mock host/catalog para la cualificación del endpoint OpenAI (GET /v1/models 200 con variantes) y el rechazo cerrado de un endpoint no cualificado; variantes registradas con device/executionProvider efectivo y ownership HOST_MANAGED; endpoint real del servidor local con 101 variantes cualificadas",
+      "observed": "exit=0; ---------------------------------------------------------------------- | Ran 6 tests in 0.734s | OK",
+      "result": "PASS",
+      "evidence_paths": [
+        "docs/reports/P076_runs/P076-REAL-mock-y-sonda-pc-ia.log#sha256=4ac4672efa09b3e33b291bd4c58f38a3940097127ebe219d7317e8dde9c3b3d0"
+      ]
+    },
+    {
+      "id": "P076-CONTRACT-catalogo-fuente",
+      "kind": "CONTRACT",
+      "command": "C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\.venv-tools\\Scripts\\python.exe -X utf8 -m unittest discover -s adapters/source/foundry-local/tests -v",
+      "fixture_hashes": [],
+      "expected": "separación catálogo/fuente: candidatos con ownership HOST_MANAGED (sin duplicar el cache) y utilizables sólo cached o Public (lo que Foundry no expone no se inventa)",
+      "observed": "exit=0; ---------------------------------------------------------------------- | Ran 2 tests in 0.000s | OK",
+      "result": "PASS",
+      "evidence_paths": [
+        "docs/reports/P076_runs/P076-CONTRACT-catalogo-fuente.log#sha256=f7ff3936f5d0e32ffbbd7a20446bd2b8e8cf5e5e3698cd06098ffe7465c8ce01"
+      ]
+    },
+    {
+      "id": "P076-REAL-cualificacion-completa",
+      "kind": "REAL",
+      "command": "cualificación completa del host en el Runtime Adapter Protocol",
+      "fixture_hashes": [],
+      "expected": "registro del worker en el fixture p025, suites del host y quality gates P026/P099; inferencia real con un modelo descargado del catálogo",
+      "observed": "NO EJECUTADA: la detección, el catálogo y el endpoint están probados REAL en sólo lectura; la inferencia con modelos del catálogo exige descargar pesos de Foundry (cache HOST_MANAGED) y la cualificación completa exige el paquete del Runtime Adapter Protocol (P025/P030/P036/P099/P090 en BLOCKED_REAL)",
+      "result": "BLOCKED",
+      "evidence_paths": []
+    }
+  ],
+  "blockers": [
+    "cualificación completa del host (fixture p025, suites del host, quality gates P026/P099) e inferencia con modelos descargados en BLOCKED_REAL",
+    "dependencia P025 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P030 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P036 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P099 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P090 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)"
+  ],
+  "generated_at": "2026-11-17T21:52:19.102Z"
+}

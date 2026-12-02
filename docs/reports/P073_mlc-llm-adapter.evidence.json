@@ -1,0 +1,51 @@
+{
+  "prompt_id": "P073",
+  "status": "BLOCKED_REAL",
+  "host_id": "A9_Mega (Windows-11-10.0.26200-SP0)",
+  "environment_lock_hash": "73a9a32c864be998438fd047e13731e5a4b4595c4b799182e99e1f6fe4cbcd58",
+  "inputs_hash": "ecf24365a71d9c615c6fba5e95f17da305764917069e841d1fbf058651c1e2d0",
+  "changed_files": [
+    "adapters/runtime/mlc-llm/.python",
+    "adapters/runtime/mlc-llm/core.py",
+    "adapters/runtime/mlc-llm/tests/test_p073_core.py",
+    "docs/implementation/STATE.md",
+    "docs/reports/P073_mlc-llm-adapter.evidence.json",
+    "docs/reports/P073_mlc-llm-adapter.md",
+    "tools/p073_evidence.py"
+  ],
+  "tests": [
+    {
+      "id": "P073-REAL-vulkan-probe-y-planes-pc-ia",
+      "kind": "REAL",
+      "command": "C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\.venv-tools\\Scripts\\python.exe -X utf8 -m unittest discover -s adapters/runtime/mlc-llm/tests -v",
+      "fixture_hashes": [],
+      "expected": "REAL sobre el PC IA: vulkan probe real del host (GPU AMD Radeon 8060S observada por CIM, vulkaninfo disponible); compile plan dry-run determinista (mlc_llm compile --model --quantization --device -o) con cuantización/dispositivo no documentados fallando cerrado (mlc_quantization_unsupported/mlc_device_unsupported); serve plan dry-run (REST sólo tras pruebas de la versión instalada) con puerto inválido cerrado; parseo del serve help mock; runtime ausente como observación",
+      "observed": "exit=0; ---------------------------------------------------------------------- | Ran 6 tests in 0.267s | OK",
+      "result": "PASS",
+      "evidence_paths": [
+        "docs/reports/P073_runs/P073-REAL-vulkan-probe-y-planes-pc-ia.log#sha256=f8c58a898cbec357acc155294a94f69f69c60d920c90df090814e165cfacb3e7"
+      ]
+    },
+    {
+      "id": "P073-REAL-runtime-mlc",
+      "kind": "REAL",
+      "command": "runtime MLC real instalado y conversión/serving con Vulkan",
+      "fixture_hashes": [],
+      "expected": "instalación del runtime MLC (wheels Windows/Vulkan de mlc.ai), conversión/compilación real de un modelo y serving REST real",
+      "observed": "NO EJECUTADA: el índice de mlc.ai no expone wheels Windows CPU/Vulkan para los intérpretes del host (observado: No matching distribution) — el plan dry-run y el vulkan probe del host están probados REAL y la adquisición del runtime queda en BLOCKED",
+      "result": "BLOCKED",
+      "evidence_paths": []
+    }
+  ],
+  "blockers": [
+    "runtime MLC real (sin wheels Windows CPU/Vulkan en mlc.ai — observado) en BLOCKED_REAL",
+    "dependencia P025 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P031 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P036 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P093 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P103 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P099 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P090 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)"
+  ],
+  "generated_at": "2026-11-18T21:32:14.783Z"
+}

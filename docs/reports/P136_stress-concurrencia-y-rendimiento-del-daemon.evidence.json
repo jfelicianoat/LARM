@@ -1,0 +1,47 @@
+{
+  "prompt_id": "P136",
+  "status": "BLOCKED_REAL",
+  "host_id": "A9_Mega (Windows-11-10.0.26300-SP0)",
+  "environment_lock_hash": "73a9a32c864be998438fd047e13731e5a4b4595c4b799182e99e1f6fe4cbcd58",
+  "inputs_hash": "a52c786ac179bd331155dd1de8a2f0e686b4dc1bd07551208c4606b7076e1321",
+  "changed_files": [
+    "crates/larm-db/tests/stress_p136.rs",
+    "docs/implementation/STATE.md",
+    "docs/reports/P136_stress-concurrencia-y-rendimiento-del-daemon.evidence.json",
+    "docs/reports/P136_stress-concurrencia-y-rendimiento-del-daemon.md",
+    "docs/reports/performance-baseline.md",
+    "tests/stress/README.md",
+    "tools/p136_evidence.py"
+  ],
+  "tests": [
+    {
+      "id": "P136-CONTRACT-stress-script",
+      "kind": "CONTRACT",
+      "command": "cargo test -p larm-db --test stress_p136",
+      "fixture_hashes": [],
+      "expected": "oráculos del prompt: Stress script (1200 metadatos de modelos con 5 escritores paralelos + 8 Storage Locations sobre SQLite REAL — todos insertados sin deadlocks ni timeouts, lecturas concurrentes responden); No deadlocks (escritores paralelos con busy_timeout terminan <1s bajo plazo de 120s); No unbounded queues (562 eventos → el despacho toma exactamente MAX_DISPATCH_BATCH=512 y el resto queda pendiente); budgets iniciales MEDIDOS (latencia de escritura de secuencia ≈0.84ms con budget contractual 5ms de regresión)",
+      "observed": "exit=0; Finished `test` profile [unoptimized + debuginfo] target(s) in 0.99s | Running tests\\stress_p136.rs (target\\debug\\deps\\stress_p136-0877374877fd9aff.exe)",
+      "result": "PASS",
+      "evidence_paths": [
+        "docs/reports/P136_runs/P136-CONTRACT-stress-script.log#sha256=0fe5788ba7003e5c872be6be52a82e6720d327616db650cf581348b2e6ca440e"
+      ]
+    },
+    {
+      "id": "P136-REAL-stress-pc-ia",
+      "kind": "REAL",
+      "command": "cargo test -p larm-db --test stress_p136",
+      "fixture_hashes": [],
+      "expected": "stress REAL en el PC IA sobre SQLite migrada: contención de escritores paralelos resuelta por el SO/SQLite sin deadlocks, colas acotadas correctas y budgets medidos documentados en docs/reports/performance-baseline.md",
+      "observed": "exit=0; Finished `test` profile [unoptimized + debuginfo] target(s) in 0.18s | Running tests\\stress_p136.rs (target\\debug\\deps\\stress_p136-0877374877fd9aff.exe)",
+      "result": "PASS",
+      "evidence_paths": [
+        "docs/reports/P136_runs/P136-REAL-stress-pc-ia.log#sha256=dea12f2125fe68cec50f621b92a256e11dd473ea4ba1b28caf2e8a6e3d3a1204"
+      ]
+    }
+  ],
+  "blockers": [
+    "dependencia P135 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P135 en NOT_STARTED (contrato 00: el consumidor no se completa sin REAL_PASS)"
+  ],
+  "generated_at": "2026-11-23T00:23:08.108Z"
+}

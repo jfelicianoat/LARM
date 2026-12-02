@@ -1,0 +1,49 @@
+{
+  "prompt_id": "P105",
+  "status": "BLOCKED_REAL",
+  "host_id": "A9_Mega (Windows-11-10.0.26300-SP0)",
+  "environment_lock_hash": "73a9a32c864be998438fd047e13731e5a4b4595c4b799182e99e1f6fe4cbcd58",
+  "inputs_hash": "4cbd195bcdd94c109a5dc61a1d14f91c093150dfb483779e2c5fd9c5ec2a76f0",
+  "changed_files": [
+    "crates/larm-protocol/Cargo.toml",
+    "crates/larm-protocol/src/lib.rs",
+    "crates/larm-protocol/src/mcp_model/mod.rs",
+    "crates/larm-protocol/tests/mcp_model_real.rs",
+    "docs/implementation/STATE.md",
+    "docs/reports/P105_mcp-opcional-de-acceso-a-modelos.evidence.json",
+    "docs/reports/P105_mcp-opcional-de-acceso-a-modelos.md",
+    "tools/p105_evidence.py"
+  ],
+  "tests": [
+    {
+      "id": "P105-CONTRACT-mcp-model",
+      "kind": "CONTRACT",
+      "command": "cargo test -p larm-protocol --lib mcp_model",
+      "fixture_hashes": [],
+      "expected": "oráculos del prompt: Disabled default (global off y por-modelo off → mcp_model_disabled; sin lease → mcp_model_lease_required); capabilities derivadas del modelo contra el registro del contrato 08 sin tools inventadas (capability inexistente → mcp_model_capability_unsupported; alias → id canónico); Instance stop closes MCP (close_on_instance_stop y close_on_lease_release → mcp_model_server_closed; cierre ajeno no afecta; tool desconocida cerrado); Auth separation (pedir admin → mcp_model_admin_scope_forbidden; token POR LEASE distinto entre leases; scopes sólo por-capability del modelo)",
+      "observed": "exit=0; Finished `test` profile [unoptimized + debuginfo] target(s) in 1.30s | Running unittests src\\lib.rs (target\\debug\\deps\\larm_protocol-17f38bc41ce76bb1.exe)",
+      "result": "PASS",
+      "evidence_paths": [
+        "docs/reports/P105_runs/P105-CONTRACT-mcp-model.log#sha256=379686e2bfda8fb4d3fb781e5b7e2c9fbf66c73850945171e085a73d39de94d1"
+      ]
+    },
+    {
+      "id": "P105-REAL-traduccion-instance-pc-ia",
+      "kind": "REAL",
+      "command": "cargo test -p larm-protocol --test mcp_model_real",
+      "fixture_hashes": [],
+      "expected": "Model MCP REAL en el PC IA: KoboldCpp 1.124.2 con el GGUF de P094 como Runtime Instance real — default OFF verificado real; server abierto con lease de la instance real; tool text.generate derivada; invocación traducida 1:1 al endpoint real y RESPUESTA REAL del runtime (usage total_tokens); instance parada → MCP cerrado sin huérfanos (taskkill /T)",
+      "observed": "exit=0; Finished `test` profile [unoptimized + debuginfo] target(s) in 0.22s | Running tests\\mcp_model_real.rs (target\\debug\\deps\\mcp_model_real-39b1ddb1ef7d7099.exe)",
+      "result": "PASS",
+      "evidence_paths": [
+        "docs/reports/P105_runs/P105-REAL-traduccion-instance-pc-ia.log#sha256=11a7452365cd00362475b621644285122c3a1827c2721d681b8575fa251e7868"
+      ]
+    }
+  ],
+  "blockers": [
+    "dependencias P103/P102 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P103 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P102 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)"
+  ],
+  "generated_at": "2026-11-21T11:21:17.751Z"
+}

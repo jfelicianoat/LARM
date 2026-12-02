@@ -1,0 +1,50 @@
+{
+  "prompt_id": "P114",
+  "status": "BLOCKED_REAL",
+  "host_id": "A9_Mega (Windows-11-10.0.26300-SP0)",
+  "environment_lock_hash": "73a9a32c864be998438fd047e13731e5a4b4595c4b799182e99e1f6fe4cbcd58",
+  "inputs_hash": "3fdbfb3dd391d1db1f5858318567974c5b96699241ee04f626835cf51bde925a",
+  "changed_files": [
+    "crates/larm-core/Cargo.toml",
+    "crates/larm-core/src/integrations/agora.rs",
+    "crates/larm-core/src/integrations/mod.rs",
+    "crates/larm-core/src/lib.rs",
+    "docs/implementation/STATE.md",
+    "docs/integrations/agora.md",
+    "docs/reports/P114_agora-bridge-entre-pc-ia-y-pc-principal.evidence.json",
+    "docs/reports/P114_agora-bridge-entre-pc-ia-y-pc-principal.md",
+    "tools/p114_evidence.py"
+  ],
+  "tests": [
+    {
+      "id": "P114-CONTRACT-agora-bridge",
+      "kind": "CONTRACT",
+      "command": "cargo test -p larm-core --lib integrations",
+      "fixture_hashes": [],
+      "expected": "oráculos del prompt sobre el contrato fake de Agora: fake contract (perfil larm-evaluate-v1, HTTPS/Bearer/Idempotency-Key, identidad sólo por IDs sin rutas físicas, correlation end-to-end); duplicate delivery (misma identidad+correlación → misma clave → sin duplicado en cola ni en Agora — replay por clave); network down/retry (red caída → en cola, 5 intentos acotados → EXHAUSTED sin duplicar, red viva entrega pendientes en orden y el agotado no se re-encola); TECHNICALLY_READY→evaluation job (P114.2) y EVALUATION_COMPLETED→import result con external_reference sólo correlación, perfil incorrecto/contrato fuera de matriz/identidad incompleta cerrados",
+      "observed": "exit=0; Finished `test` profile [unoptimized + debuginfo] target(s) in 3.08s | Running unittests src\\lib.rs (target\\debug\\deps\\larm_core-96d25ac457f82638.exe)",
+      "result": "PASS",
+      "evidence_paths": [
+        "docs/reports/P114_runs/P114-CONTRACT-agora-bridge.log#sha256=327fb3bceeb2dab2b344672f3826aebce9a83c916bd60855ca513b048b66a465"
+      ]
+    },
+    {
+      "id": "P114-REAL-ciclo-ecosistema",
+      "kind": "REAL",
+      "command": "flujo real del ecosistema Agora→Runner→Lab/Drift→certificación importada (contrato 06)",
+      "fixture_hashes": [],
+      "expected": "ciclo distribuido completo con identidad, fingerprint, auth y artifacts sobre el Agora real del PC principal",
+      "observed": "NO EJECUTADA: el sistema Agora, Local AI Lab y Model Drift no existen en este PC (verificado en P118; el Agora local es otra instalación sin el contrato) — el emisor HTTP real se inyecta en HttpSender sin cambiar el bridge y la integración real queda pendiente de los repos compañeros",
+      "result": "BLOCKED",
+      "evidence_paths": []
+    }
+  ],
+  "blockers": [
+    "el sistema Agora del PC principal, Local AI Lab y Model Drift no existen en este PC (P118) — la integración real del ciclo del ecosistema queda pendiente de los repos compañeros",
+    "dependencias P113/P110/P118 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P113 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P110 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P118 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)"
+  ],
+  "generated_at": "2026-11-21T15:52:36.869Z"
+}

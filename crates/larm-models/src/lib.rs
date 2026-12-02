@@ -2,15 +2,19 @@
 #![forbid(unsafe_code)]
 
 pub mod acquisition;
+pub mod agora;
 pub mod bundle;
 pub mod identity;
 pub mod import;
 pub mod import_worker;
 pub mod lifecycle;
+pub mod lineage;
 pub mod rebuild;
 pub mod registry;
+pub mod revision_update;
 pub mod scan;
 pub mod search;
+pub mod system_role;
 pub mod verification;
 pub mod watcher;
 

@@ -27,8 +27,20 @@ def main() -> int:
     failed = []
     for name, start, top in suites():
         print(f"==> {name}", flush=True)
+        # Un adaptador cuyo worker exige un runtime Python concreto (p. ej.
+        # onnxruntime en el venv de Olive, P062) declara su intérprete en un
+        # fichero `.python` junto a tests/ con la ruta relativa al repo.
+        python = sys.executable
+        marker = start.parent / ".python"
+        if marker.is_file():
+            override = marker.read_text(encoding="utf-8").strip()
+            python = str((REPO / override).resolve())
+            if not Path(python).is_file():
+                print(f"FAIL: {name} (intérprete ausente: {override})", flush=True)
+                failed.append(name)
+                continue
         result = subprocess.run(
-            [sys.executable, "-m", "unittest", "discover", "-s", str(start), "-t", str(top), "-p", "test_*.py"],
+            [python, "-m", "unittest", "discover", "-s", str(start), "-t", str(top), "-p", "test_*.py"],
             cwd=top if name == "tools" else start.parent,
             env=env,
             check=False,

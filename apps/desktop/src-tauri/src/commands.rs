@@ -155,43 +155,82 @@ pub fn ping() -> &'static str {
     "pong"
 }
 
+const AGENT_STARTUP_FILE: &str = "LARM User Agent.cmd";
+
+fn agent_autostart_cmd_path_from(appdata: Option<&str>) -> Option<std::path::PathBuf> {
+    let appdata = appdata.filter(|value| !value.trim().is_empty())?;
+    Some(
+        std::path::PathBuf::from(appdata)
+            .join("Microsoft")
+            .join("Windows")
+            .join("Start Menu")
+            .join("Programs")
+            .join("Startup")
+            .join(AGENT_STARTUP_FILE),
+    )
+}
+
 /// Estado de instalación de los dos modos de daemon Windows (P137; spec
 /// §102): la tarea de logon del User Background Agent y el servicio opcional.
 /// Sólo consulta el estado del equipo; instalar/desinstalar es del CLI del
 /// operador (`larm-daemon install-agent` / `install-service`).
 #[tauri::command]
 pub fn larm_install_status() -> Result<serde_json::Value, String> {
-    let query = |program: &str, args: &[&str], absent: &[&str]| -> Result<bool, String> {
-        let output = std::process::Command::new(program)
-            .args(args)
-            .output()
-            .map_err(|e| format!("{program}: {e}"))?;
-        let text = format!(
-            "{}{}",
-            String::from_utf8_lossy(&output.stdout),
-            String::from_utf8_lossy(&output.stderr)
-        );
-        if output.status.success() {
-            Ok(true)
-        } else if absent.iter().any(|marker| text.contains(marker)) {
-            Ok(false)
-        } else {
-            Err(text.trim().to_string())
-        }
+    let query =
+        |program: &str, args: &[&str], non_present_markers: &[&str]| -> Result<bool, String> {
+            let output = std::process::Command::new(program)
+                .args(args)
+                .output()
+                .map_err(|e| format!("{program}: {e}"))?;
+            let text = format!(
+                "{}{}",
+                String::from_utf8_lossy(&output.stdout),
+                String::from_utf8_lossy(&output.stderr)
+            );
+            let lowered = text.to_lowercase();
+            if output.status.success() {
+                Ok(true)
+            } else if non_present_markers
+                .iter()
+                .any(|marker| lowered.contains(&marker.to_lowercase()))
+            {
+                Ok(false)
+            } else {
+                Err(text.trim().to_string())
+            }
+        };
+    let startup_cmd_present =
+        agent_autostart_cmd_path_from(std::env::var("APPDATA").ok().as_deref())
+            .is_some_and(|path| path.is_file());
+    let agent_task_registered = if startup_cmd_present {
+        true
+    } else {
+        query(
+            "schtasks",
+            &["/Query", "/TN", "LARMUserAgent"],
+            &[
+                "cannot find the file",
+                "no puede encontrar",
+                "no existe",
+                "does not exist",
+                "acceso denegado",
+                "access is denied",
+            ],
+        )
+        .unwrap_or(false)
     };
-    let agent_task_registered = query(
-        "schtasks",
-        &["/Query", "/TN", "LARMUserAgent"],
-        &[
-            "ERROR: The system cannot find the file",
-            "no existe",
-            "does not exist",
-        ],
-    )?;
     let service_registered = query(
         "sc",
         &["query", "LARM"],
-        &["1060", "does not exist", "no existe"],
+        &[
+            "1060",
+            "does not exist",
+            "no existe",
+            "no se puede abrir",
+            "acceso denegado",
+            "access is denied",
+            "openscmanager",
+        ],
     )?;
     Ok(serde_json::json!({
         "agent_task_registered": agent_task_registered,
@@ -321,5 +360,18 @@ mod tests {
     fn smoke_desactivado_sin_variable() {
         std::env::remove_var(SMOKE_ENV);
         assert!(!smoke_enabled());
+    }
+
+    #[test]
+    fn ruta_autostart_coincide_con_windows_agent_de_daemon() {
+        assert!(agent_autostart_cmd_path_from(None).is_none());
+        assert!(agent_autostart_cmd_path_from(Some("  ")).is_none());
+        let p = agent_autostart_cmd_path_from(Some("C:\\Users\\Alice\\AppData\\Roaming")).unwrap();
+        assert_eq!(
+            p,
+            std::path::PathBuf::from(
+                "C:\\Users\\Alice\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\Startup\\LARM User Agent.cmd"
+            )
+        );
     }
 }

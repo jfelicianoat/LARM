@@ -1,0 +1,48 @@
+{
+  "prompt_id": "P079",
+  "status": "BLOCKED_REAL",
+  "host_id": "A9_Mega (Windows-11-10.0.26200-SP0)",
+  "environment_lock_hash": "73a9a32c864be998438fd047e13731e5a4b4595c4b799182e99e1f6fe4cbcd58",
+  "inputs_hash": "f1bb522d1c1b88d4ec5ecfc5ce0c0a09955f3f10fa6c499814e13ba31b60e32d",
+  "changed_files": [
+    "adapters/runtime/lm-studio/core.py",
+    "adapters/runtime/lm-studio/tests/test_p079_core.py",
+    "docs/implementation/STATE.md",
+    "docs/reports/P079_lm-studio-host-adapter.evidence.json",
+    "docs/reports/P079_lm-studio-host-adapter.md",
+    "tools/p079_evidence.py"
+  ],
+  "tests": [
+    {
+      "id": "P079-REAL-mock-y-offline-pc-ia",
+      "kind": "REAL",
+      "command": "C:\\Procesos\\Local AI Runtime Manager — LARM\\larm\\.venv-tools\\Scripts\\python.exe -X utf8 -m unittest discover -s adapters/runtime/lm-studio/tests -v",
+      "fixture_hashes": [],
+      "expected": "REAL sobre el PC IA con un mock API de LM Studio (OpenAI-compatibles local): enumeración de modelos con ownership EXTERNAL/ADOPTED, cualificación de protocolo por modelo (chat completion mínimo), model mismatch rechazado ANTES de invocar (model_mismatch) y endpoint offline (endpoint_offline); sin GUI ni configuración interna",
+      "observed": "exit=0; ---------------------------------------------------------------------- | Ran 4 tests in 2.620s | OK",
+      "result": "PASS",
+      "evidence_paths": [
+        "docs/reports/P079_runs/P079-REAL-mock-y-offline-pc-ia.log#sha256=2355e07d0ff8d8e1ddabdd80cd6255ec606723b6289ed161eb3ea143f0f77ec6"
+      ]
+    },
+    {
+      "id": "P079-REAL-lm-studio-host",
+      "kind": "REAL",
+      "command": "conexión real a un host LM Studio local y cualificación completa",
+      "fixture_hashes": [],
+      "expected": "LM Studio instalado con su servidor local habilitado, probe real de /v1/models y chat completions reales; cualificación del Runtime Adapter Protocol",
+      "observed": "NO EJECUTADA: el cliente y sus oráculos están probados con el mock API; la conexión real exige la adquisición del producto (instalador GUI) y la cualificación completa el paquete del Runtime Adapter Protocol (P025/P031/P036/P099/P090 en BLOCKED_REAL)",
+      "result": "BLOCKED",
+      "evidence_paths": []
+    }
+  ],
+  "blockers": [
+    "host LM Studio real y cualificación completa del adaptador (p025/P026/P099) en BLOCKED_REAL",
+    "dependencia P025 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P030 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P036 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P099 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)",
+    "dependencia P090 en BLOCKED_REAL (contrato 00: el consumidor no se completa sin REAL_PASS)"
+  ],
+  "generated_at": "2026-11-17T23:03:29.152Z"
+}

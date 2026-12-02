@@ -1,0 +1,25 @@
+# P102 — Capability contracts multimodales para AI Broker
+
+Fecha: 2026-11-21.  
+Estado: **BLOCKED_REAL** — el registro de las 18 capacidades §20 con descriptores completos, aliases de sólo lectura, política unknown preserved, semántica por descriptor, cuotas de media, checked math de tensor, compatibilidad chat hacia atrás y la verificación REAL contra el paquete de contratos del PC IA están completos y PASS; el REAL_PASS del consumidor exige REAL_PASS de las 12 dependencias (contrato 00) y el canal async de capability-tasks es P108 en el repositorio AI Broker.
+
+## Implementación
+
+- **Registro de capacidades** (`crates/larm-domain/src/capability.rs`, área indicada por el prompt; spec §1/§20/§65, contrato 10 y `capability-contracts.json`): las **18 capacidades iniciales de §20** como descriptores canónicos versionados 1.0 — **no un enum rígido**: un id sin descriptor se **conserva** (`ResolvedCapability::Unknown` con la política del paquete `REQUIRE_SCHEMA_AND_QUALIFICATION`, oráculo *Unknown capability preserved*). **Aliases sólo lectura** (7 del paquete) — la resolución devuelve siempre el id canónico y un alias **no se puede registrar** (`capability_id_invalid`).
+- **CapabilityDescriptor** (P102.1): media types de input/output, `streaming`, **semántica del endpoint** (`ChatLike`/`SynchronousRpc`/`AsyncJob` — P102.3: *el descriptor lo especifica*), **cuota máxima de media** (`max_input_bytes`) y `protocol_endpoint`. Mapeo: `text.generate` único **chat-like con streaming**; media pesada (image.generate/image.upscale/video.generate/audio.transcribe/audio.translate/speech.synthesize) → **job asíncrono** (`job:/api/v1/capability-tasks`, flujo async sin streaming prometido — contrato 10; el canal se materializa en P108 en el repositorio AI Broker); vision/audio.classify/embedding/rerank/tool.call/generic.inference → RPC síncrono (`invoke:protocol.invoke`).
+- **Cuotas por descriptor** (P102.1): frame del chat = **1 MiB** (`adapters.frame_max_bytes` REAL de defaults.json), imagen 256 MiB, audio 512 MiB, vídeo 4 GiB, tensor 1 GiB — el media viaja como **artifact_ref con SHA**, sin fetch de URLs arbitrarias (contrato 10).
+- **Checked math de tensor** (contrato 10): `checked_tensor_bytes(shape, dtype_bytes)` con `checked_mul` en cada paso — overflow o total 0 → `None` **sin alocar**.
+- **Registro abierto con descriptor completo** (contrato 10): `validate_descriptor` exige id namespaced minúsculo, no alias, versión, schemas, endpoint, media types y cuota — incompleto → `capability_descriptor_incomplete` (audio.vad/kws/speaker/language requieren descriptor completo antes de anunciarse).
+- **Compatibilidad hacia atrás** (P102.4, oráculo *Chat backward compatibility*): `chat_backward_compatible` verifica que los endpoints heredados del chat (`text.generate` SSE, `embedding.create`/`decision.evaluate`) **no cambian** y que **ninguna capacidad de media se fuerza a chat** (P102.2 — sin routing en LARM); un cambio del endpoint se detecta.
+- **Documentación con ejemplos por capability** (P102.5): `docs/api/capabilities.md` — principios, tabla de las 18 con media types/semántica/cuota/endpoint y ejemplos JSON por familia (text.generate SSE, embedding, vision.ocr artifact_ref, image.generate job, audio.transcribe, generic.inference tensor, sherpa.vad registro nuevo).
+- Focal **7/7** en `larm-domain::capability` (oráculos: unknown preserved, async image job, chat backward compat, catálogo determinista, registro/negativos, checked math, aliases); `larm-domain` completo **233 PASS, 0 FAIL**.
+
+## Evidencia real (PC IA, 2026-11-21)
+
+`crates/larm-domain/tests/capability_real.rs` — **REAL en Windows/PC IA contra el paquete de contratos REAL** (`docs/contracts/capability-contracts.json`, `docs/contracts/schemas/larm.schema.json`, `docs/contracts/defaults.json`): las **18 capacidades del paquete coinciden EXACTAMENTE** con el catálogo del código (ids, flags de streaming, versiones y refs de schema carácter a carácter); los **7 aliases EXACTOS** con salida en id canónico; la política `REQUIRE_SCHEMA_AND_QUALIFICATION` es la del paquete; cada `input_schema_ref` del descriptor apunta a un **$defs existente del schema REAL** (nada apunta a schemas ausentes); la cuota del frame del chat es `adapters.frame_max_bytes` REAL; compatibilidad chat verificada sobre el catálogo real; checked math sobre shapes típicas (768×f32 = 3072 B). **2/2 corridas** PASS.
+
+## Verificación
+
+- Focal 7/7 + REAL 1/1 (2 corridas); `larm-domain` 233/233; clippy `-p larm-domain --all-targets -D warnings` y fmt limpios.
+- Evidence formal: **BLOCKED_REAL (2 PASS, 0 FAIL, 0 BLOCKED)** — `P102_capability-contracts-multimodales-para-ai-broker.evidence.json`; dependencias P101/P074/P066/P067/P071/P072/P073/P075/P077/P078/P082/P083 con informe (BLOCKED_REAL — el contrato 00 exige REAL_PASS para el REAL_PASS del consumidor); el canal async de capability-tasks queda registrado como bloqueo de P108 (repositorio AI Broker del PC IA).
+- **Puerta formal: `tools/check.ps1 -Prompt P102 -Real` → STATUS PASS (15 checks, 0 fallos)**, con recibo en `check_P102_real.json`.
